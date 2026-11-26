@@ -222,7 +222,7 @@ Review `InventoryReconciliationService.java` with focus on:
 
     #### Related
     - [Concepts — Structured Logging & Mapped Diagnostic Context (MDC)](concepts.md#2-structured-logging-mapped-diagnostic-context-mdc)
-    - [Questions — Q23 Incident Silent Failure](questions.md#q23-incident-asynchronous-payment-processing-fails-silently-for-10000-customers-while-grafana-error-dashboards-report-0-failure-rate-how-do-you-identify-the-defect-and-remediate)
+    - [Questions — Q23 Incident Silent Failure](questions.md#incident-asynchronous-payment-processing-fails-silently-for-10000-customers-while-grafana-error-dashboards-report-0-failure-rate-how-do-you-identify-the-defect-and-remediate)
 
 [View Solution & Correct Implementation](solutions.md#4-full-causal-exception-logging-and-symmetric-metrics)
 
@@ -278,7 +278,7 @@ Review `CheckoutLatencyTracker.java` with focus on:
 
     #### Related
     - [Concepts — Percentiles vs Arithmetic Averages](concepts.md#6-percentiles-vs-arithmetic-averages)
-    - [Questions — Q13 Percentiles vs Average Latency](questions.md#q13-why-does-arithmetic-average-latency-mislead-engineering-teams-and-how-do-percentiles-solve-this)
+    - [Questions — Q13 Percentiles vs Average Latency](questions.md#why-does-arithmetic-average-latency-mislead-engineering-teams-and-how-do-percentiles-solve-this)
 
 [View Solution & Correct Implementation](solutions.md#5-accurate-percentiles-and-slo-histograms)
 

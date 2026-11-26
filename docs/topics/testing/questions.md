@@ -5,7 +5,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
 <!-- --8<-- [start:basic] -->
 ## Basic
 
-### 1. What is the testing pyramid actually prescribing?
+### What is the testing pyramid actually prescribing?
 
 ??? question "Reveal answer"
     **Short Answer:** A distribution of cost, not a choice of framework: many fast in-process tests, fewer tests that cross a process boundary, very few end-to-end tests. The same 486 tests arranged as an inverted pyramid take almost four times as long to answer. [Concept](/topics/testing/concepts.md#1-the-testing-pyramid-is-a-statement-about-cost-not-frameworks)
@@ -15,7 +15,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
         --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q01TestingPyramidAndLevels.java"
         ```
 
-### 2. Unit, component, integration or end-to-end — what does each level observe?
+### Unit, component, integration or end-to-end — what does each level observe?
 
 ??? question "Reveal answer"
     **Short Answer:** The levels differ by how much real machinery is in the test, not by the framework used: unit tests one class or pure function, component tests real service logic with the boundary stubbed, integration tests the service plus real PostgreSQL or a broker, end-to-end tests the deployed system through its public API. A defect should be owned by the cheapest level that can observe it. [Concept](/topics/testing/concepts.md#2-test-levels-unit-component-contract-e2e)
@@ -25,7 +25,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
         --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q02UnitVsIntegrationVsComponentVsE2e.java"
         ```
 
-### 3. Why should a test assert behaviour instead of implementation?
+### Why should a test assert behaviour instead of implementation?
 
 ??? question "Reveal answer"
     **Short Answer:** A behaviour assertion describes what a caller can observe — the amount returned, the amount the customer is charged. An implementation assertion describes how the result was produced — the step count, which collaborator ran. Both pass today; only the behaviour assertion survives a behaviour-preserving refactor. [Concept](/topics/testing/concepts.md#3-assert-behaviour-not-implementation) · [Review](/topics/testing/code-review.md#asserting-implementation-not-behaviour)
@@ -35,7 +35,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
         --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q03BehaviourVsImplementationAssertions.java"
         ```
 
-### 4. Why is `Thread.sleep` banned in a test?
+### Why is `Thread.sleep` banned in a test?
 
 ??? question "Reveal answer"
     **Short Answer:** A sleep is a guess about how long work takes. Guess low and the assertion runs against unfinished work, so the test flakes on a loaded CI agent; guess high and every run pays the guess. Five hundred async assertions wasting 300 ms each is 150 seconds of suite time, and "just sleep longer" turns it into 900. [Concept](/topics/testing/concepts.md#11-awaitility-bounded-polling-instead-of-sleeps) · [Review](/topics/testing/code-review.md#sleep-based-async-assertions)
@@ -45,7 +45,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
         --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q04WhySleepInTestsIsHarmful.java"
         ```
 
-### 5. What are the test doubles — dummy, stub, spy, mock and fake?
+### What are the test doubles — dummy, stub, spy, mock and fake?
 
 ??? question "Reveal answer"
     **Short Answer:** The names describe roles in a test, not framework types: a dummy fills a parameter, a stub answers with canned data, a spy wraps a real object and records calls, a mock is a stub whose interactions the test also verifies, and a fake is a hand-written implementation with real behaviour. Only a fake has behaviour the production code actually exercises. [Concept](/topics/testing/concepts.md#4-test-doubles-dummy-stub-spy-mock-fake)
@@ -55,7 +55,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
         --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q05TestDoublesTaxonomy.java"
         ```
 
-### 6. What does Mockito strict stubs actually check?
+### What does Mockito strict stubs actually check?
 
 ??? question "Reveal answer"
     **Short Answer:** `MockitoExtension` opens a `MockitoSession` with `STRICT_STUBS` before the test and calls `finishMocking()` after it, so a stub that nothing used fails the test with `UnnecessaryStubbingException` even though every assertion passed. An argument mismatch is reported immediately instead of quietly returning `null`. [Concept](/topics/testing/concepts.md#5-mockito-strictness-and-argument-captors) · [Internals](/topics/testing/concepts.md#2-mockito-bytecode-proxies-and-strict-stub-detection)
@@ -65,7 +65,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
         --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q06MockitoStrictStubs.java"
         ```
 
-### 7. `@SpringBootTest` versus a test slice — what does each load?
+### `@SpringBootTest` versus a test slice — what does each load?
 
 ??? question "Reveal answer"
     **Short Answer:** `@SpringBootTest` loads the whole application: every bean and a real DataSource, with a mock web environment by default (`webEnvironment = MOCK`, so no embedded server starts unless you ask for `RANDOM_PORT`). A slice loads a curated auto-configuration — `@WebMvcTest` the web layer with the service replaced by a mock bean, `@DataJpaTest` JPA plus a DataSource, `@JsonTest` only the Jackson testers. Spring caches one context per context key, so slices are cheap only when the test classes share a key. [Concept](/topics/testing/concepts.md#8-spring-test-slices-webmvctest-datajpatest-springboottest)
@@ -75,7 +75,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
         --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q07SpringBootTestVsSliceTests.java"
         ```
 
-### 8. What makes a test deterministic, and what makes it flaky?
+### What makes a test deterministic, and what makes it flaky?
 
 ??? question "Reveal answer"
     **Short Answer:** Every input the test depends on must be a constant or injected. The clock, generated identifiers, iteration order and parallelism are the four usual leaks: inject a `Clock` instead of reading the wall clock, assert a property of an id (distinct) instead of its value, request ordering explicitly instead of assuming it. [Concept](/topics/testing/concepts.md#14-determinism-and-flaky-tests)
@@ -89,7 +89,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
 <!-- --8<-- [start:intermediate] -->
 ## Intermediate
 
-### 9. When do you need an argument captor rather than a plain verification?
+### When do you need an argument captor rather than a plain verification?
 
 ??? question "Reveal answer"
     **Short Answer:** `verify(mock).charge(new Money(3798))` proves the argument equals an expected value. An `ArgumentCaptor` hands the argument to the test when the expected value is not known up front — a generated id, a timestamp, a computed amount — and `getAllValues()` returns every captured argument in invocation order.
@@ -103,7 +103,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
         --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q09MockitoArgumentCaptorsAndVerification.java"
         ```
 
-### 10. How do JUnit 5 extensions and parameterized tests work?
+### How do JUnit 5 extensions and parameterized tests work?
 
 ??? question "Reveal answer"
     **Short Answer:** `@ParameterizedTest` is not a kind of `@Test`: it is a `@TestTemplate` extended by `ParameterizedTestExtension`, and each row of its source becomes one test invocation with its own lifecycle. An extension is a class the engine calls back at whichever lifecycle points it implements.
@@ -117,7 +117,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
         --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q10Junit5ExtensionsAndParameterizedTests.java"
         ```
 
-### 11. What does a Spring test slice contain, and how is that decided?
+### What does a Spring test slice contain, and how is that decided?
 
 ??? question "Reveal answer"
     **Short Answer:** A slice is `@OverrideAutoConfiguration(enabled = false)` plus a curated list of auto-configurations, so it is defined as much by what it leaves out as by what it loads. `@WebMvcTest` brings controllers, filters and advice with the service replaced by `@MockitoBean`; `@DataJpaTest` brings JPA plus a DataSource and is transactional.
@@ -131,7 +131,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
         --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q11SliceTestContentsAndAutoConfiguration.java"
         ```
 
-### 12. How does the Testcontainers lifecycle work, and what does `@ServiceConnection` do?
+### How does the Testcontainers lifecycle work, and what does `@ServiceConnection` do?
 
 ??? question "Reveal answer"
     **Short Answer:** The lifecycle question is how many containers the suite starts: `@Testcontainers` with an instance `@Container` field starts one around every test, a static field starts one per class, and a hand-started singleton published as a bean starts one per JVM. `@ServiceConnection` lets Boot derive the DataSource URL, credentials and driver from the running container, so no test hand-writes `@DynamicPropertySource`.
@@ -145,7 +145,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
         --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q12TestcontainersLifecycleAndServiceConnection.java"
         ```
 
-### 13. How does Awaitility's polling loop actually work?
+### How does Awaitility's polling loop actually work?
 
 ??? question "Reveal answer"
     **Short Answer:** `await().atMost(2, SECONDS).pollInterval(100, MILLISECONDS).untilAsserted(...)` is a bounded loop: wait the poll delay, evaluate, wait one poll interval, evaluate again, and stop the moment the condition holds or the ceiling is reached. `atMost` is a ceiling, not a delay, so the fast path costs a couple of poll intervals.
@@ -159,7 +159,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
         --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q13AwaitilityPollingMechanics.java"
         ```
 
-### 14. How does WireMock match stubs and verify requests?
+### How does WireMock match stubs and verify requests?
 
 ??? question "Reveal answer"
     **Short Answer:** A stub is a matching rule — method, URL pattern, headers, body — and a request that matches no stub gets `404 Request was not matched`, so a near miss fails loudly instead of returning an empty body. Verification is the mirror image: it counts the recorded requests that match a request pattern.
@@ -173,7 +173,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
         --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q14WiremockStubbingAndVerification.java"
         ```
 
-### 15. How do test data builders keep fixtures isolated?
+### How do test data builders keep fixtures isolated?
 
 ??? question "Reveal answer"
     **Short Answer:** The builder is the whole fixture: `anOrder("ORD-1001").withLine(...).build()` hands each test its own data, so no test can observe or change another test's input and no execution order is required. An immutable value can safely be shared where a shared builder cannot.
@@ -187,7 +187,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
         --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q15TestDataBuildersAndFixtureIsolation.java"
         ```
 
-### 16. How do ArchUnit rules express package dependencies?
+### How do ArchUnit rules express package dependencies?
 
 ??? question "Reveal answer"
     **Short Answer:** ArchUnit imports the compiled classes and evaluates rules over the resulting graph, so a rule reads as a sentence: `noClasses().that().resideInAPackage("..pricing..").should().dependOnClassesThat().resideInAPackage("..accounts..")`. A layered rule states the allowed direction once instead of one rule per package pair.
@@ -201,7 +201,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
         --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q16ArchunitRulesAndPackageDependencies.java"
         ```
 
-### 24. How do AssertJ custom assertions and `SoftAssertions` improve failure diagnostic clarity compared to chained multiple assertions?
+### How do AssertJ custom assertions and `SoftAssertions` improve failure diagnostic clarity compared to chained multiple assertions?
 
 ??? question "Reveal answer"
 
@@ -217,7 +217,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
         --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q24AssertJCustomAndSoftAssertions.java"
         ```
 
-### 25. How does `@Transactional` test rollback differ from explicit database cleanup (truncation), and why does `@Transactional` mask production commit and connection leaks?
+### How does `@Transactional` test rollback differ from explicit database cleanup (truncation), and why does `@Transactional` mask production commit and connection leaks?
 
 ??? question "Reveal answer"
 
@@ -237,7 +237,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
 <!-- --8<-- [start:senior] -->
 ## Senior
 
-### 17. A suite is green on a laptop and red in roughly one CI run in seven. How do you triage it?
+### A suite is green on a laptop and red in roughly one CI run in seven. How do you triage it?
 
 ??? question "Reveal answer"
     **Short Answer:** Rank the tests by measured failure rate, group them by cause, and fix the cause rather than the symptom.
@@ -259,7 +259,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
         --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q17FlakySuiteTriageAndDeterminismStrategy.java"
         ```
 
-### 18. Where do you draw the line between mocking, integration and contract tests?
+### Where do you draw the line between mocking, integration and contract tests?
 
 ??? question "Reveal answer"
     **Short Answer:** Double only at the boundary, and verify the boundary against something that speaks the protocol.
@@ -281,7 +281,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
         --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q18MockingVsIntegrationAndContractTesting.java"
         ```
 
-### 19. How do you run Testcontainers in CI at scale?
+### How do you run Testcontainers in CI at scale?
 
 ??? question "Reveal answer"
     **Short Answer:** Decide how many containers the suite starts, then how the work is sharded; those two numbers set the CI bill.
@@ -303,7 +303,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
         --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q19TestcontainersInCiAtScale.java"
         ```
 
-### 20. How does mutation testing with PIT expose weak assertions?
+### How does mutation testing with PIT expose weak assertions?
 
 ??? question "Reveal answer"
     **Short Answer:** It rewrites the bytecode one small mutation at a time and asks whether the suite notices; a mutant the suite still passes has survived.
@@ -325,7 +325,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
         --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q20MutationTestingWithPit.java"
         ```
 
-### 21. How do consumer-driven contracts stop a provider change from breaking its consumers?
+### How do consumer-driven contracts stop a provider change from breaking its consumers?
 
 ??? question "Reveal answer"
     **Short Answer:** The consumer publishes the interactions it relies on, and the provider verifies them in its own pipeline before either side is allowed to deploy.
@@ -347,7 +347,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
         --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q21ConsumerDrivenContractsInMicroservices.java"
         ```
 
-### 26. How does Spring TestContext Framework cache `ApplicationContext` across test classes, and why does `@DirtiesContext` destroy CI suite performance?
+### How does Spring TestContext Framework cache `ApplicationContext` across test classes, and why does `@DirtiesContext` destroy CI suite performance?
 
 ??? question "Reveal answer"
 
@@ -364,7 +364,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
     **Production Consideration:** Keep integration test configurations unified. Group test slices with identical base classes or shared meta-annotations, and monitor context cache size via JVM logs (`logging.level.org.springframework.test.context.cache=DEBUG`).
 
     **Follow-up Questions:**
-    - How does `@MockBean` fragment the Spring TestContext cache? See [Testing: Test Slices](#11-what-does-a-spring-test-slice-contain-and-how-is-that-decided)
+    - How does `@MockBean` fragment the Spring TestContext cache? See [Testing: Test Slices](#what-does-a-spring-test-slice-contain-and-how-is-that-decided)
     - How does Spring Boot 3.4+ `@MockitoBean` integrate with context caching? See [Testing: Modern Slices](/tracks/java25-boot4/testing/questions.md)
 
     ??? example "Example"
@@ -373,7 +373,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
         --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q26ApplicationContextCachingAndDirtiesContext.java"
         ```
 
-### 27. How does property-based testing differ from example-based unit testing in discovering edge cases, shrinking failures, and verifying invariants?
+### How does property-based testing differ from example-based unit testing in discovering edge cases, shrinking failures, and verifying invariants?
 
 ??? question "Reveal answer"
 
@@ -390,7 +390,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
     **Production Consideration:** Use property-based testing for high-risk core algorithmic domains: financial fee allocations, cryptography, custom protocol parsers, and distributed state machine transitions.
 
     **Follow-up Questions:**
-    - How do mutation tests (PIT) evaluate whether property-based tests have strong assertion boundaries? See [Testing: Mutation Testing](#20-how-does-mutation-testing-with-pit-expose-weak-assertions)
+    - How do mutation tests (PIT) evaluate whether property-based tests have strong assertion boundaries? See [Testing: Mutation Testing](#how-does-mutation-testing-with-pit-expose-weak-assertions)
     - How do fuzz testing tools integrate with property generators in CI? See [CI/CD: Security Pipelines](/topics/ci-cd/questions.md)
 
     ??? example "Example"
@@ -399,7 +399,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
         --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q27PropertyBasedTestingWithInvariants.java"
         ```
 
-### 28. How do you implement custom ArchUnit rules enforcing domain isolation (hexagonal architecture, zero cyclic dependencies, constructor injection only)?
+### How do you implement custom ArchUnit rules enforcing domain isolation (hexagonal architecture, zero cyclic dependencies, constructor injection only)?
 
 ??? question "Reveal answer"
 
@@ -409,7 +409,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
 
     **Internal Mechanism:** ArchUnit uses ASM to parse compiled `.class` files into a rich metamodel (`JavaClasses`, `JavaPackage`, `JavaField`). Rules traverse the dependency graph, asserting predicate conditions against imports, accessors, annotations, and inheritance hierarchies.
 
-    **Example:** [ArchUnit rules and package dependencies](#16-how-do-archunit-rules-express-package-dependencies).
+    **Example:** [ArchUnit rules and package dependencies](#how-do-archunit-rules-express-package-dependencies).
 
     **Common Mistake:** Setting package predicates too broadly or freezing architectural violations with `FreezingArchRule` permanently without scheduling technical debt remediation.
 
@@ -429,7 +429,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
 <!-- --8<-- [start:scenarios] -->
 ## Scenarios
 
-### 22. A test class is green locally but red in 3 of 20 CI runs, always with `Address already in use`. How do you diagnose and fix it?
+### A test class is green locally but red in 3 of 20 CI runs, always with `Address already in use`. How do you diagnose and fix it?
 
 ??? question "Reveal answer"
     **Short Answer:** Find the attribute that separates the red runs from the green ones, then remove the shared resource rather than the reproduction.
@@ -451,7 +451,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
         --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q22CiIntermittentFailureIncident.java"
         ```
 
-### 23. Integration tests are green, but one account lookup fails in production after a PostgreSQL upgrade. What went wrong, and how do you prevent it?
+### Integration tests are green, but one account lookup fails in production after a PostgreSQL upgrade. What went wrong, and how do you prevent it?
 
 ??? question "Reveal answer"
     **Short Answer:** The test asserted the substitute's semantics instead of the store's contract, so the suite was green about a database that does not exist.
@@ -473,7 +473,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
         --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q23PostUpgradeProductionFailureIncident.java"
         ```
 
-### 29. Production Incident: H2 in-memory test database passes, but production fails with PostgreSQL syntax error
+### Production Incident: H2 in-memory test database passes, but production fails with PostgreSQL syntax error
 
 ??? question "Reveal answer"
 
@@ -490,8 +490,8 @@ Four levels of interview questions covering the testing pyramid and test levels,
     **Production Consideration:** Banish H2 for database integration testing. Use Testcontainers with `@ServiceConnection` and execute real Flyway migrations against real PostgreSQL instances in CI.
 
     **Follow-up Questions:**
-    - How does `@ServiceConnection` automatically inject dynamic JDBC URLs into Spring Boot? See [Testing: Testcontainers Lifecycle](#12-how-does-the-testcontainers-lifecycle-work-and-what-does-serviceconnection-do)
-    - How do you optimize Testcontainers startup time in CI using reuse flags? See [Testing: Testcontainers in CI](#19-how-do-you-run-testcontainers-in-ci-at-scale)
+    - How does `@ServiceConnection` automatically inject dynamic JDBC URLs into Spring Boot? See [Testing: Testcontainers Lifecycle](#how-does-the-testcontainers-lifecycle-work-and-what-does-serviceconnection-do)
+    - How do you optimize Testcontainers startup time in CI using reuse flags? See [Testing: Testcontainers in CI](#how-do-you-run-testcontainers-in-ci-at-scale)
 
     ??? example "Example"
 
@@ -499,7 +499,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
         --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q29H2DialectMaskingPostgresSyntaxIncident.java"
         ```
 
-### 30. Production Incident: Concurrent test suite deadlocks due to shared mutable database fixtures
+### Production Incident: Concurrent test suite deadlocks due to shared mutable database fixtures
 
 ??? question "Reveal answer"
 
@@ -516,8 +516,8 @@ Four levels of interview questions covering the testing pyramid and test levels,
     **Production Consideration:** Enforce strict fixture isolation: each test must generate unique entities with random UUIDs or distinct sequences using Test Data Builders. Avoid static IDs in test fixtures, and isolate concurrent tests using randomized tenant schemas or table truncation.
 
     **Follow-up Questions:**
-    - How do Test Data Builders generate realistic, isolated domain entities? See [Testing: Test Data Builders](#15-how-do-test-data-builders-keep-fixtures-isolated)
-    - How do you configure JUnit 5 resource locks (`@ResourceLock`) for tests that must share physical state? See [Testing: JUnit 5 Extensions](#10-how-do-junit-5-extensions-and-parameterized-tests-work)
+    - How do Test Data Builders generate realistic, isolated domain entities? See [Testing: Test Data Builders](#how-do-test-data-builders-keep-fixtures-isolated)
+    - How do you configure JUnit 5 resource locks (`@ResourceLock`) for tests that must share physical state? See [Testing: JUnit 5 Extensions](#how-do-junit-5-extensions-and-parameterized-tests-work)
 
     ??? example "Example"
 
@@ -525,6 +525,100 @@ Four levels of interview questions covering the testing pyramid and test levels,
         --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q30ParallelTestDeadlockSharedFixturesIncident.java"
         ```
 <!-- --8<-- [end:scenarios] -->
+
+## Practice Q&A
+
+Quick-recall questions. Answers are collapsed; think before revealing. The canonical
+versions of these questions, with runnable example classes, live in the sections above.
+
+### How do you choose unit, integration, contract, architecture, and end-to-end tests?
+
+??? question "Reveal answer"
+    - **Place each assertion at the cheapest layer that faithfully exercises its risk.**
+    - **Mechanism:** units check local decisions; slices check framework boundaries; real infrastructure verifies persistence/broker semantics; contracts check wire compatibility; end-to-end tests check selected journeys.
+    - **Failure:** mocks prove configured interactions, not unique constraints or offset/commit behavior. A giant Spring context for every rule slows feedback and obscures failures.
+    - **Fix:** map invariants and failure windows to explicit tests; enforce dependency boundaries through ArchUnit; retain a small critical journey suite.
+    - **Trade-off:** coverage percentage does not measure semantic confidence; infrastructure tests cost more but are indispensable where correctness lives there.
+    - **Follow-up:** Which single missing test could permit a duplicate charge?
+    - **Takeaway:** Test the risk at its real boundary.
+
+### Why use PostgreSQL/Kafka Testcontainers rather than substitutes?
+
+??? question "Reveal answer"
+    - **Use the actual engine when isolation, SQL dialect, or broker semantics determine correctness.**
+    - **Mechanism:** containers exercise constraints, JSONB, locking, upserts, and acknowledgment behavior. Service connections can supply supported connection details to Boot auto-configuration.
+    - **Failure:** another database may support similarly named syntax with different semantics; mocked clients cannot reveal crash windows. Custom DataSources may ignore automatically supplied details.
+    - **Fix:** pin supported image versions, run real migrations, verify effective connection wiring, and separate fast tests from Docker-dependent tests.
+    - **Trade-off:** matching an engine version does not reproduce production storage, topology, load, or failover; retain additional qualification tests.
+    - **Follow-up:** How do shared containers avoid test state and lifecycle leakage?
+    - **Takeaway:** Similar APIs are not equivalent infrastructure semantics.
+
+### How do you verify asynchronous flows without sleeps?
+
+??? question "Reveal answer"
+    - **Await durable observable effects with bounded deadlines and useful failure diagnostics.**
+    - **Mechanism:** Awaitility repeatedly checks eventual conditions; unique identities isolate each test's records. Assert final state, emitted events, and dedup outcomes rather than internal call counts alone.
+    - **Failure:** the first successful assertion can pass before an erroneous second effect; a timeout alone does not explain which hop stalled.
+    - **Fix:** include duplicate, reorder, crash-after-commit, broker outage, poison message, and failed recovery-publication cases. Use consistency assertions over an observation window where needed.
+    - **Trade-off:** longer deadlines reduce false failures but slow diagnosis; deadlines should reflect a bounded test environment, not hide stuck logic.
+    - **Follow-up:** How do you prove exactly one durable effect after duplicate delivery?
+    - **Takeaway:** Await behavior, then verify its invariant.
+
+### How do you reproduce an idempotency race reliably?
+
+??? question "Reveal answer"
+    - **Coordinate contenders at the vulnerable boundary and inspect committed state.**
+    - **Mechanism:** latches/barriers release independent transactions against the same scoped key; database constraints resolve ownership across connections.
+    - **Failure:** a single connection or test-wide wrapping transaction serializes access unintentionally; stress repetition alone may never hit the crash gap.
+    - **Fix:** use separate sessions, start gates, deterministic fault hooks where available, and assertions for one business operation plus compatible responses. Test same key/different payload and different tenants too.
+    - **Trade-off:** deterministic interleavings target known bugs; repeated stress explores others but cannot prove all schedules. JVM memory-model risks need specialized reasoning/testing beyond DB races.
+    - **Follow-up:** What happens when the winning connection dies during commit?
+    - **Takeaway:** Force the interleaving and verify the durable invariant.
+
+### What contract tests are missing when services share Java event records?
+
+??? question "Reveal answer"
+    - **Shared source types do not prove independently deployed wire compatibility.**
+    - **Mechanism:** producer serialization and consumer deserialization vary with defaults, naming, enum handling, nullability, and library versions.
+    - **Failure:** the current monorepo compiles while an old deployed consumer rejects a new payload. Structural compatibility can still change business meaning.
+    - **Fix:** retain historical golden payloads, test old/new combinations, and enforce schema or consumer-driven contracts where appropriate; include malformed and unknown-field cases.
+    - **Trade-off:** shared contracts simplify development but encourage lockstep upgrades; explicit compatibility policy supports independent releases at extra test cost.
+    - **Follow-up:** How do retained events from three versions ago deserialize today?
+    - **Takeaway:** Test the wire contract across time.
+
+### How do you remove flakiness without weakening assertions?
+
+??? question "Reveal answer"
+    - **Control time, state, ordering, and dependencies instead of retrying tests blindly.**
+    - **Mechanism:** inject Clock, isolate topics/keys/schemas, seed randomness, bound waits, and own executor/container lifecycle.
+    - **Failure:** parallel tests share counters, fixed ports, or mutable fixtures; automatic retries make genuine races appear green.
+    - **Fix:** capture seeds, container output, thread dumps, and last observed state; reproduce the failure and fix the underlying nondeterminism. Quarantine only with tracked ownership and preserved coverage.
+    - **Trade-off:** deterministic tests are easier to diagnose but still need separate concurrency and fault qualification.
+    - **Follow-up:** Which test assumptions change when CI runs suites concurrently?
+    - **Takeaway:** A flaky test is a reliability defect, not harmless noise.
+
+### How do you design a safe and informative chaos experiment?
+
+??? question "Reveal answer"
+    - **Define steady state, a falsifiable hypothesis, blast radius, and stop conditions first.**
+    - **Mechanism:** introduce one controlled fault such as broker unavailability or dependency delay, then observe both user SLIs and durable business invariants through recovery.
+    - **Failure:** claiming no loss because HTTP stayed green ignores missing projections or compensation. Multiple uncontrolled faults make causality unclear.
+    - **Fix:** rehearse in isolated environments, constrain duration, record accepted operation identities, and reconcile after recovery. Obtain separate approval for disruptive production actions.
+    - **Trade-off:** realistic topology improves evidence but raises cost and risk; a single-node container outage cannot prove multi-node failover safety.
+    - **Follow-up:** How much recovery headroom is required to drain the backlog while new work continues?
+    - **Takeaway:** Chaos testing must prove recovery and correctness, not only survival.
+
+### How should web slices and full integration tests divide responsibility?
+
+??? question "Reveal answer"
+    - **Use slices for HTTP contracts and full infrastructure tests for transactional workflows.**
+    - **Mechanism:** `@WebMvcTest` focuses MVC wiring with explicit collaborators; `@SpringBootTest` can exercise the complete app plus container-backed dependencies.
+    - **Failure:** mocking the service proves validation but not outbox atomicity; replacing security accidentally makes an authorization test meaningless.
+    - **Fix:** assert invalid body/status/Problem Details in slices, with intentional security configuration. Test commit, broker delivery, and recovery separately through durable effects.
+    - **Trade-off:** full contexts cost startup time; excessive slicing can omit custom filters or advice unless imported. Supported service-connection integration must be verified for custom wiring.
+    - **Follow-up:** Why should a transactional test not hide the real commit boundary?
+    - **Takeaway:** Framework scope should match the assertion's promise.
+
 
 ## Related
 

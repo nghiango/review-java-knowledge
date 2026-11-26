@@ -5,7 +5,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
 <!-- --8<-- [start:basic] -->
 ## Basic
 
-### 1. What is Inversion of Control (IoC) and how does Dependency Injection (DI) relate to it?
+### What is Inversion of Control (IoC) and how does Dependency Injection (DI) relate to it?
 
 ??? question "Reveal answer"
     **Inversion of Control (IoC)** is a design principle where the control of object creation, configuration, and lifecycle management is delegated to an external container or framework rather than being hardcoded in application logic.
@@ -17,7 +17,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
         --8<-- "modules/04-spring-core/src/examples/java/lab/springcore/questions/Q01IocVsDiExample.java"
         ```
 
-### 2. Compare Constructor Injection, Setter Injection, and Field Injection. Why is Constructor Injection preferred?
+### Compare Constructor Injection, Setter Injection, and Field Injection. Why is Constructor Injection preferred?
 
 ??? question "Reveal answer"
     - **Constructor Injection**: Injects dependencies via constructor arguments. Fields can be declared `final`, guaranteeing immutability and complete initialization. Enables fast unit testing with standard `new` without Spring context.
@@ -29,7 +29,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
         --8<-- "modules/04-spring-core/src/examples/java/lab/springcore/questions/Q02ConstructorVsFieldInjectionExample.java"
         ```
 
-### 3. What is the difference between `ApplicationContext` and `BeanFactory` in Spring?
+### What is the difference between `ApplicationContext` and `BeanFactory` in Spring?
 
 ??? question "Reveal answer"
     `BeanFactory` is the root interface providing basic IoC and DI capabilities with lazy bean initialization.
@@ -41,7 +41,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
         --8<-- "modules/04-spring-core/src/examples/java/lab/springcore/questions/Q03ApplicationContextVsBeanFactoryExample.java"
         ```
 
-### 4. What are the standard Spring stereotype annotations and how do they differ?
+### What are the standard Spring stereotype annotations and how do they differ?
 
 ??? question "Reveal answer"
     - `@Component`: Generic stereotype for any Spring-managed component.
@@ -54,7 +54,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
         --8<-- "modules/04-spring-core/src/examples/java/lab/springcore/questions/Q04SpringStereotypesExample.java"
         ```
 
-### 5. When should you use `@Bean` versus `@Component`?
+### When should you use `@Bean` versus `@Component`?
 
 ??? question "Reveal answer"
     - `@Component`: Applied directly on classes you author within your codebase for automatic discovery via component scanning.
@@ -65,7 +65,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
         --8<-- "modules/04-spring-core/src/examples/java/lab/springcore/questions/Q05BeanVsComponentExample.java"
         ```
 
-### 6. What are the standard Spring bean scopes and how do `singleton` and `prototype` differ?
+### What are the standard Spring bean scopes and how do `singleton` and `prototype` differ?
 
 ??? question "Reveal answer"
     - **`singleton` (Default)**: A single shared instance is created per Spring `ApplicationContext`. All injections reference the same object.
@@ -77,7 +77,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
         --8<-- "modules/04-spring-core/src/examples/java/lab/springcore/questions/Q06SingletonVsPrototypeExample.java"
         ```
 
-### 7. What are the primary phases of the Spring Bean Lifecycle?
+### What are the primary phases of the Spring Bean Lifecycle?
 
 ??? question "Reveal answer"
     1. **Instantiation**: Constructor invocation.
@@ -91,7 +91,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
         --8<-- "modules/04-spring-core/src/examples/java/lab/springcore/questions/Q07BeanLifecyclePhasesExample.java"
         ```
 
-### 8. How does event-driven communication work in Spring Core?
+### How does event-driven communication work in Spring Core?
 
 ??? question "Reveal answer"
     Spring provides loosely-coupled event messaging:
@@ -108,7 +108,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
 <!-- --8<-- [start:intermediate] -->
 ## Intermediate
 
-### 9. What is the difference between `BeanPostProcessor` and `BeanFactoryPostProcessor`?
+### What is the difference between `BeanPostProcessor` and `BeanFactoryPostProcessor`?
 
 ??? question "Reveal answer"
     - **`BeanFactoryPostProcessor` (BFPP)**: Operates on `BeanDefinition` metadata **before** any bean instances are created. Used for modifying property values or reading configuration (e.g. `PropertySourcesPlaceholderConfigurer`, `ConfigurationClassPostProcessor`).
@@ -119,7 +119,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
         --8<-- "modules/04-spring-core/src/examples/java/lab/springcore/questions/Q09BppVsBfppExample.java"
         ```
 
-### 10. What does `@Configuration(proxyBeanMethods = true)` do versus `proxyBeanMethods = false` (Lite mode)?
+### What does `@Configuration(proxyBeanMethods = true)` do versus `proxyBeanMethods = false` (Lite mode)?
 
 ??? question "Reveal answer"
     - `proxyBeanMethods = true` (default): Spring enhances the `@Configuration` class at runtime using CGLIB. Direct inter-method calls between `@Bean` methods (e.g. `beanA()` calling `beanB()`) are intercepted to return the existing singleton instance from the container rather than invoking the method body multiple times.
@@ -130,7 +130,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
         --8<-- "modules/04-spring-core/src/examples/java/lab/springcore/questions/Q10ProxyBeanMethodsExample.java"
         ```
 
-### 11. How do JDK Dynamic Proxies differ from CGLIB Proxies in Spring?
+### How do JDK Dynamic Proxies differ from CGLIB Proxies in Spring?
 
 ??? question "Reveal answer"
     - **JDK Dynamic Proxies**: Created via `java.lang.reflect.Proxy`. Requires target classes to implement an interface; only methods declared in the interface are proxied.
@@ -141,7 +141,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
         --8<-- "modules/04-spring-core/src/examples/java/lab/springcore/questions/Q11JdkDynamicVsCglibProxyExample.java"
         ```
 
-### 12. What is the Spring AOP self-invocation problem and how is it resolved?
+### What is the Spring AOP self-invocation problem and how is it resolved?
 
 ??? question "Reveal answer"
     Spring AOP generates runtime proxies around beans. When method `A()` in `Service` calls method `B()` in the same class (`this.B()`), execution remains inside the target instance and never passes through the proxy interceptor chain. Consequently, `@Transactional`, `@Async`, or custom `@Aspect` annotations on `B()` are silently ignored.
@@ -153,7 +153,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
         --8<-- "modules/04-spring-core/src/examples/java/lab/springcore/questions/Q12SelfInvocationProxyBypassExample.java"
         ```
 
-### 13. What problem arises when injecting a Prototype bean into a Singleton bean, and how do you resolve it?
+### What problem arises when injecting a Prototype bean into a Singleton bean, and how do you resolve it?
 
 ??? question "Reveal answer"
     **Problem**: A singleton bean is instantiated and wired only once at startup. If a prototype bean is directly injected into a singleton constructor or field, Spring resolves it once during startup, causing the singleton to reuse the same prototype instance forever.
@@ -168,7 +168,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
         --8<-- "modules/04-spring-core/src/examples/java/lab/springcore/questions/Q13PrototypeInSingletonLookupExample.java"
         ```
 
-### 14. How does Spring resolve circular dependencies and why does constructor injection fail on cycles?
+### How does Spring resolve circular dependencies and why does constructor injection fail on cycles?
 
 ??? question "Reveal answer"
     Spring uses a **three-level cache** in `DefaultSingletonBeanRegistry` to resolve setter/field circular dependencies by exposing a partially initialized early instance/factory before property injection.
@@ -180,7 +180,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
         --8<-- "modules/04-spring-core/src/examples/java/lab/springcore/questions/Q14CircularDependencyResolutionExample.java"
         ```
 
-### 15. How do custom `@Conditional` annotations and `Condition` evaluations work in Spring?
+### How do custom `@Conditional` annotations and `Condition` evaluations work in Spring?
 
 ??? question "Reveal answer"
     Classes implement `org.springframework.context.annotation.Condition` and override `matches(ConditionContext, AnnotatedTypeMetadata)`. Spring evaluates the condition during configuration class parsing; if `matches()` returns `false`, the `@Bean` or `@Component` is skipped and excluded from the `ApplicationContext`.
@@ -190,7 +190,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
         --8<-- "modules/04-spring-core/src/examples/java/lab/springcore/questions/Q15CustomConditionalEvaluationExample.java"
         ```
 
-### 16. How does the Spring `Environment` hierarchy and profile resolution work?
+### How does the Spring `Environment` hierarchy and profile resolution work?
 
 ??? question "Reveal answer"
     Spring's `Environment` manages **Profiles** (active/default profiles for conditional bean activation via `@Profile`) and **Properties** from layered `PropertySource`s (JVM system properties, OS environment variables, application properties/YAML). Properties are resolved following strict precedence order from highest to lowest priority sources.
@@ -200,7 +200,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
         --8<-- "modules/04-spring-core/src/examples/java/lab/springcore/questions/Q16EnvironmentPropertySourceExample.java"
         ```
 
-### 24. What is the execution contract of BeanPostProcessor lifecycle hooks and early initialization hazards?
+### What is the execution contract of BeanPostProcessor lifecycle hooks and early initialization hazards?
 
 ??? question "Reveal answer"
 
@@ -216,7 +216,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
         --8<-- "modules/04-spring-core/src/examples/java/lab/springcore/questions/Q24BeanPostProcessorLifecycleExample.java"
         ```
 
-### 25. How does ConfigurationCondition evaluate ConfigurationPhase (PARSE_CONFIGURATION vs REGISTER_BEAN)?
+### How does ConfigurationCondition evaluate ConfigurationPhase (PARSE_CONFIGURATION vs REGISTER_BEAN)?
 
 ??? question "Reveal answer"
 
@@ -237,7 +237,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
 <!-- --8<-- [start:senior] -->
 ## Senior
 
-### 17. How do Pointcut expressions, `@Around` ProceedingJoinPoint, and `@Order` precedence work in Spring AOP?
+### How do Pointcut expressions, `@Around` ProceedingJoinPoint, and `@Order` precedence work in Spring AOP?
 
 ??? question "Reveal answer"
     - **Pointcut**: Defines execution match rules (`execution(* com.example.service..*.*(..))`, `@annotation(...)`).
@@ -249,7 +249,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
         --8<-- "modules/04-spring-core/src/examples/java/lab/springcore/questions/Q17AopPointcutAdviceOrderingExample.java"
         ```
 
-### 18. How do you implement a custom `BeanPostProcessor` to dynamically wrap beans in runtime proxies?
+### How do you implement a custom `BeanPostProcessor` to dynamically wrap beans in runtime proxies?
 
 ??? question "Reveal answer"
     Implement `BeanPostProcessor` and override `postProcessAfterInitialization(Object bean, String beanName)`. Inspect the bean class or its methods for custom annotations; if matching, return a `Proxy.newProxyInstance(...)` (JDK) or `Enhancer.create(...)` (CGLIB) wrapping the target instance.
@@ -259,7 +259,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
         --8<-- "modules/04-spring-core/src/examples/java/lab/springcore/questions/Q18CustomBeanPostProcessorProxyExample.java"
         ```
 
-### 19. How do Scoped Proxies (`ScopedProxyMode.TARGET_CLASS`) work under the hood?
+### How do Scoped Proxies (`ScopedProxyMode.TARGET_CLASS`) work under the hood?
 
 ??? question "Reveal answer"
     When a bean is marked with `ScopedProxyMode.TARGET_CLASS`, Spring generates a CGLIB proxy at container startup and injects the proxy into singletons. When a method is called on the proxy, its method interceptor resolves the active target instance dynamically from the current thread/session context and delegates the call.
@@ -269,7 +269,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
         --8<-- "modules/04-spring-core/src/examples/java/lab/springcore/questions/Q19ScopedProxiesTargetClassExample.java"
         ```
 
-### 20. How does `@TransactionalEventListener` differ from standard `@EventListener`?
+### How does `@TransactionalEventListener` differ from standard `@EventListener`?
 
 ??? question "Reveal answer"
     Standard `@EventListener` executes immediately and synchronously in the publisher's thread.
@@ -281,7 +281,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
         --8<-- "modules/04-spring-core/src/examples/java/lab/springcore/questions/Q20TransactionalEventListenerPhasesExample.java"
         ```
 
-### 21. How does `DefaultListableBeanFactory` register and merge `RootBeanDefinition` instances?
+### How does `DefaultListableBeanFactory` register and merge `RootBeanDefinition` instances?
 
 ??? question "Reveal answer"
     Spring parses configuration into generic `BeanDefinition`s and registers them by name in `DefaultListableBeanFactory`'s internal `beanDefinitionMap`. During instantiation, generic definitions are merged into `RootBeanDefinition`s, resolving parent-child inheritance hierarchies, overridden constructor arguments, and computed factory method metadata.
@@ -291,7 +291,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
         --8<-- "modules/04-spring-core/src/examples/java/lab/springcore/questions/Q21DefaultListableBeanFactoryInternalsExample.java"
         ```
 
-### 26. How does Spring's three-level singleton cache resolve circular dependencies and why does constructor injection prevent them?
+### How does Spring's three-level singleton cache resolve circular dependencies and why does constructor injection prevent them?
 
 ??? question "Reveal answer"
 
@@ -317,7 +317,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
         --8<-- "modules/04-spring-core/src/examples/java/lab/springcore/questions/Q26CircularDependencyResolutionExample.java"
         ```
 
-### 27. What are the mechanical limitations of CGLIB and JDK dynamic proxies regarding final methods and object identity?
+### What are the mechanical limitations of CGLIB and JDK dynamic proxies regarding final methods and object identity?
 
 ??? question "Reveal answer"
 
@@ -334,8 +334,8 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
     **Production Consideration:** Keep service classes and methods non-final when relying on CGLIB proxies, or use AspectJ compile-time/load-time weaving (LTW) when proxy limitations are unacceptable.
 
     **Follow-up Questions:**
-    - How does self-invocation bypass transactional interceptors regardless of proxy type? See [Spring Transactions: Proxy Bypass](/topics/spring-transactions/questions.md#1-how-does-springs-transactional-annotation-work-under-the-hood-and-why-does-self-invocation-bypass-it)
-    - What differences exist between Java interface reflection and bytecode subclassing? See [JVM: Bytecode Execution](/topics/jvm/questions.md#2-what-is-java-bytecode-and-how-does-the-jvm-execute-it)
+    - How does self-invocation bypass transactional interceptors regardless of proxy type? See [Spring Transactions: Proxy Bypass](/topics/spring-transactions/questions.md#how-does-springs-transactional-annotation-work-under-the-hood-and-why-does-self-invocation-bypass-it)
+    - What differences exist between Java interface reflection and bytecode subclassing? See [JVM: Bytecode Execution](/topics/jvm/questions.md#what-is-java-bytecode-and-how-does-the-jvm-execute-it)
 
     ??? example "Example"
 
@@ -343,7 +343,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
         --8<-- "modules/04-spring-core/src/examples/java/lab/springcore/questions/Q27ProxyMechanismsAndBypassingExample.java"
         ```
 
-### 28. How does Spring Framework 6 Ahead-Of-Time (AOT) engine compute RuntimeHints for GraalVM native images?
+### How does Spring Framework 6 Ahead-Of-Time (AOT) engine compute RuntimeHints for GraalVM native images?
 
 ??? question "Reveal answer"
 
@@ -360,7 +360,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
     **Production Consideration:** Implement `RuntimeHintsRegistrar` for third-party libraries and dynamic payloads parsed via reflection; test native compilation in CI via Spring Boot Native Test.
 
     **Follow-up Questions:**
-    - How does class loading and linking in JVM JIT mode differ from GraalVM native static compilation? See [JVM: Class Loading Lifecycle](/topics/jvm/questions.md#1-what-are-the-phases-of-the-class-loading-and-linking-lifecycle)
+    - How does class loading and linking in JVM JIT mode differ from GraalVM native static compilation? See [JVM: Class Loading Lifecycle](/topics/jvm/questions.md#what-are-the-phases-of-the-class-loading-and-linking-lifecycle)
     - What performance tradeoffs exist between JVM JIT peak throughput and GraalVM native startup speed? See [Performance: Startup vs Peak Throughput](/topics/performance/questions.md)
 
     ??? example "Example"
@@ -374,7 +374,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
 <!-- --8<-- [start:scenarios] -->
 ## Scenarios
 
-### 22. Production incident: An `@Audited` or `@Transactional` annotation is silently ignored in production. How do you diagnose and fix it?
+### Production incident: An `@Audited` or `@Transactional` annotation is silently ignored in production. How do you diagnose and fix it?
 
 ??? question "Reveal answer"
     **Symptom**: Transactions do not roll back or audit records are missing, but no exceptions are thrown.
@@ -388,7 +388,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
         --8<-- "modules/04-spring-core/src/examples/java/lab/springcore/questions/Q22SelfInvocationAspectFailureScenarioExample.java"
         ```
 
-### 23. Production incident: Spring Boot application crashes during startup due to health check / Kubernetes liveness timeout. How do you diagnose and fix it?
+### Production incident: Spring Boot application crashes during startup due to health check / Kubernetes liveness timeout. How do you diagnose and fix it?
 
 ??? question "Reveal answer"
     **Symptom**: Pod startup exceeds probe timeout or fails with `ApplicationContextException` on startup.
@@ -402,7 +402,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
         --8<-- "modules/04-spring-core/src/examples/java/lab/springcore/questions/Q23StartupBlockingInitScenarioExample.java"
         ```
 
-### 29. Production incident: Injecting prototype-scoped bean into a singleton service causes concurrent state contamination
+### Production incident: Injecting prototype-scoped bean into a singleton service causes concurrent state contamination
 
 ??? question "Reveal answer"
 
@@ -419,7 +419,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
     **Production Consideration:** Use `ObjectProvider<T>.getObject()`, `@Lookup` method injection, or scoped proxies (`ScopedProxyMode.TARGET_CLASS`) to resolve fresh instances dynamically upon invocation.
 
     **Follow-up Questions:**
-    - How does safe publication guarantee memory visibility when resolving beans via `ObjectProvider`? See [Concurrency: Safe Publication](/topics/concurrency/questions.md#21-what-constitutes-safe-publication-of-shared-objects-in-the-java-memory-model)
+    - How does safe publication guarantee memory visibility when resolving beans via `ObjectProvider`? See [Concurrency: Safe Publication](/topics/concurrency/questions.md#what-constitutes-safe-publication-of-shared-objects-in-the-java-memory-model)
     - What memory and lifecycle cleanup concerns arise with prototype beans since Spring does not invoke destruction callbacks on prototypes? See [Spring Core: Bean Scopes](/topics/spring-core/concepts.md#3-bean-scopes-scoped-proxies)
 
     ??? example "Example"
@@ -428,7 +428,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
         --8<-- "modules/04-spring-core/src/examples/java/lab/springcore/questions/Q29PrototypeInSingletonLeakScenarioExample.java"
         ```
 
-### 30. Production incident: Internal method call bypasses method-level security and auditing interceptors
+### Production incident: Internal method call bypasses method-level security and auditing interceptors
 
 ??? question "Reveal answer"
 
@@ -446,7 +446,7 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
 
     **Follow-up Questions:**
     - How does Spring Security evaluate method security annotations during proxy dispatch? See [Spring Security: Method Security](/topics/spring-security/questions.md)
-    - How does this same proxy bypass mechanism affect database transaction rollback? See [Spring Transactions: Self-Invocation Bypass](/topics/spring-transactions/questions.md#1-how-does-springs-transactional-annotation-work-under-the-hood-and-why-does-self-invocation-bypass-it)
+    - How does this same proxy bypass mechanism affect database transaction rollback? See [Spring Transactions: Self-Invocation Bypass](/topics/spring-transactions/questions.md#how-does-springs-transactional-annotation-work-under-the-hood-and-why-does-self-invocation-bypass-it)
 
     ??? example "Example"
 
@@ -455,6 +455,45 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
         ```
 
 <!-- --8<-- [end:scenarios] -->
+
+## Practice Q&A
+
+Quick-recall questions. Answers are collapsed; think before revealing. The canonical
+versions of these questions, with runnable example classes, live in the sections above.
+
+### Why prefer constructor injection, and when should a dependency be optional?
+
+??? question "Reveal answer"
+    - **Make required collaborators explicit and reject invalid wiring at startup.**
+    - **Mechanism:** constructor dependencies allow final fields and ordinary unit construction. Cycles expose unclear responsibilities rather than being hidden by late field injection.
+    - **Failure:** nullable optional beans scatter missing-dependency branches; disabling Redis may accidentally disable correctness rather than only performance.
+    - **Fix:** use a small interface with an explicit no-op or fallback implementation for genuinely optional behavior. Keep correctness-critical dependencies mandatory.
+    - **Trade-off:** too many constructor parameters usually reveal an oversized service; a dependency bag merely hides the design problem.
+    - **Follow-up:** When would `ObjectProvider` be better than resolving a bean during construction?
+    - **Takeaway:** Dependency structure should reveal operational requirements.
+
+### How do lifecycle callbacks interact with proxies?
+
+??? question "Reveal answer"
+    - **Initialization prepares a target; advice generally applies through the published proxy.**
+    - **Mechanism:** instantiation, dependency population, aware callbacks, and initialization processing precede normal use; bean post-processors can wrap targets. Some cycles involve early proxy references.
+    - **Failure:** expecting transactional advice on self-calls or initialization methods bypasses the intended boundary. Heavy startup I/O can stall the whole context.
+    - **Fix:** place advised work in a separate bean invoked after startup, with explicit readiness and failure handling. Manage shutdown via supported lifecycle callbacks.
+    - **Trade-off:** JDK proxies expose interface methods; class proxies cannot override final methods. Exact proxy configuration depends on framework and application settings.
+    - **Follow-up:** Why might an injected proxy not have the runtime type of the concrete class?
+    - **Takeaway:** Lifecycle execution and intercepted application calls are not interchangeable.
+
+### Why does injecting a prototype into a singleton not create a new object per call?
+
+??? question "Reveal answer"
+    - **Ordinary injection resolves a dependency once when the singleton is constructed.**
+    - **Mechanism:** prototype means a new instance per container lookup, not per method invocation; request scope requires an active web request.
+    - **Failure:** mutable prototype state becomes effectively shared; request-scoped work invoked from a scheduler has no request context. Prototype destruction is not fully container-managed.
+    - **Fix:** use `ObjectProvider`, a factory, or a scoped proxy when repeated contextual resolution is intentional; explicitly own cleanup for created resources.
+    - **Trade-off:** deferred lookup moves some errors to runtime and introduces lifecycle indirection. Prefer stateless singleton services where possible.
+    - **Follow-up:** How should async work receive request data without retaining a request-scoped bean?
+    - **Takeaway:** Scope is a lookup and lifetime contract, not a concurrency guarantee.
+
 
 ## Related
 

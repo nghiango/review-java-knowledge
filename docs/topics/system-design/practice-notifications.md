@@ -433,6 +433,6 @@ quota fairness, fallback semantics, and replay/region accounting before the next
 - [Practice sequence](practice.md)
 - [Concepts](concepts.md)
 - [Interview Questions](questions.md)
-- [Resilience mechanisms](../resilience/practice.md)
-- [Kafka delivery mechanisms](../kafka/practice.md)
+- [Resilience mechanisms](../resilience/questions.md#practice-qa)
+- [Kafka delivery mechanisms](../kafka/questions.md#practice-qa)
 - [Next: Flash Sales](practice-flash-sale.md)

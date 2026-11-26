@@ -2,7 +2,7 @@
 
 Finish [Flash Sales](practice-flash-sale.md), then complete this enforcement lifecycle before
 [File Processing](practice-files.md). Answer the prompt before revealing the reasoning and spoken
-answer. Algorithm mechanics are canonical in [Resilience](../resilience/practice.md); this case
+answer. Algorithm mechanics are canonical in [Resilience](../resilience/questions.md#practice-qa); this case
 composes them into a service with explicit failure and ownership semantics.
 
 ## Scenario and progression
@@ -435,6 +435,6 @@ clock behavior, durable failover, policy transition, and fallback before the fil
 - [Practice sequence](practice.md)
 - [Concepts](concepts.md)
 - [Interview Questions](questions.md)
-- [Resilience algorithms](../resilience/practice.md)
+- [Resilience algorithms](../resilience/questions.md#practice-qa)
 - [Flash-sale grant/ownership application](practice-flash-sale.md)
 - [Next: File Processing](practice-files.md)

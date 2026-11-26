@@ -2,8 +2,8 @@
 
 ## Core Java
 
-- [ ] Compare [for-loop versus Stream API](topics/core-java/practice.md#q5-when-does-a-stream-execute-and-when-is-a-loop-the-better-choice) across control flow, exceptions, state, allocation, and readability
-- [ ] Defend [sequential, parallel, and executor choices](topics/core-java/practice.md#q24-sequential-stream-parallel-stream-or-explicit-task-executor-for-a-production-workload) and validate equivalent work with representative measurements
+- [ ] Compare [for-loop versus Stream API](topics/core-java/questions.md#when-does-a-stream-execute-and-when-is-a-loop-the-better-choice) across control flow, exceptions, state, allocation, and readability
+- [ ] Defend [sequential, parallel, and executor choices](topics/core-java/questions.md#sequential-stream-parallel-stream-or-explicit-task-executor-for-a-production-workload) and validate equivalent work with representative measurements
 
 - [ ] Explain OOP, SOLID and composition versus inheritance with trade-offs
 - [ ] Define the `equals` / `hashCode` contract and identify mutable-key failures

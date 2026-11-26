@@ -3,7 +3,7 @@
 <!-- --8<-- [start:basic] -->
 ## Basic
 
-### 1. What is the architectural relationship between JPA and Hibernate?
+### What is the architectural relationship between JPA and Hibernate?
 
 ??? question "Reveal answer"
     JPA (Jakarta Persistence) is a vendor-neutral Java specification defining standard ORM interfaces (`EntityManager`, `Query`, `EntityTransaction`) and annotations (`@Entity`, `@Table`). Hibernate is the reference ORM implementation that implements the JPA standard while offering proprietary enhancements like `Session`, `StatelessSession`, and multi-tenancy.
@@ -13,7 +13,7 @@
         --8<-- "modules/08-jpa-hibernate/src/examples/java/lab/jpahibernate/questions/Q01JpaVsHibernate.java"
         ```
 
-### 2. What are the four entity lifecycle states in JPA and how do transitions occur?
+### What are the four entity lifecycle states in JPA and how do transitions occur?
 
 ??? question "Reveal answer"
     An entity instance exists in one of four states relative to the `PersistenceContext`:
@@ -27,7 +27,7 @@
         --8<-- "modules/08-jpa-hibernate/src/examples/java/lab/jpahibernate/questions/Q02EntityLifecycleStates.java"
         ```
 
-### 3. What are the differences between `@Id` generation strategies?
+### What are the differences between `@Id` generation strategies?
 
 ??? question "Reveal answer"
     - `IDENTITY`: Relies on database auto-increment columns (e.g. `BIGSERIAL`). Forces an immediate SQL `INSERT` on persist, disabling JDBC batching.
@@ -40,7 +40,7 @@
         --8<-- "modules/08-jpa-hibernate/src/examples/java/lab/jpahibernate/questions/Q03EntityMappingAnnotations.java"
         ```
 
-### 4. Why is `EnumType.STRING` preferred over `EnumType.ORDINAL` for enum mappings?
+### Why is `EnumType.STRING` preferred over `EnumType.ORDINAL` for enum mappings?
 
 ??? question "Reveal answer"
     `EnumType.ORDINAL` persists enum integer positions (`0, 1, 2`). Adding new enum constants or reordering them silently corrupts existing database records. `EnumType.STRING` persists the constant name as `VARCHAR`, ensuring database readability and safe enum schema evolution.
@@ -50,7 +50,7 @@
         --8<-- "modules/08-jpa-hibernate/src/examples/java/lab/jpahibernate/questions/Q04ColumnAndEnumMapping.java"
         ```
 
-### 5. How does `GenerationType.IDENTITY` affect Hibernate JDBC batching?
+### How does `GenerationType.IDENTITY` affect Hibernate JDBC batching?
 
 ??? question "Reveal answer"
     `GenerationType.IDENTITY` requires executing an immediate SQL `INSERT` statement during `em.persist()` to retrieve the database-generated ID via JDBC `getGeneratedKeys()`. This bypasses Hibernate's action queue and disables write-behind JDBC batching. In contrast, `GenerationType.SEQUENCE` allocates IDs in memory ahead of time and batches all inserts during flush.
@@ -60,7 +60,7 @@
         --8<-- "modules/08-jpa-hibernate/src/examples/java/lab/jpahibernate/questions/Q05IdGenerationStrategies.java"
         ```
 
-### 6. What are the default `FetchType` values for JPA associations?
+### What are the default `FetchType` values for JPA associations?
 
 ??? question "Reveal answer"
     According to the JPA specification:
@@ -78,7 +78,7 @@
 <!-- --8<-- [start:intermediate] -->
 ## Intermediate
 
-### 7. What is the difference between Hibernate First-Level and Second-Level Caches?
+### What is the difference between Hibernate First-Level and Second-Level Caches?
 
 ??? question "Reveal answer"
     - **First-Level (L1) Cache:** Session-scoped, non-thread-safe, always enabled. Functions as an identity map for managed entities loaded in the current transaction.
@@ -89,7 +89,7 @@
         --8<-- "modules/08-jpa-hibernate/src/examples/java/lab/jpahibernate/questions/Q07FirstVsSecondLevelCache.java"
         ```
 
-### 8. How does Hibernate's automatic dirty checking work?
+### How does Hibernate's automatic dirty checking work?
 
 ??? question "Reveal answer"
     When an entity is loaded, Hibernate clones its property values into an internal snapshot array. During flush, Hibernate compares the entity's current in-memory fields with the snapshot array. If any field differs, an `UPDATE` statement is automatically generated and queued without requiring explicit `save()` or `update()` invocations.
@@ -99,7 +99,7 @@
         --8<-- "modules/08-jpa-hibernate/src/examples/java/lab/jpahibernate/questions/Q08DirtyCheckingMechanism.java"
         ```
 
-### 9. What is the difference between `FlushModeType.AUTO` and `FlushModeType.COMMIT`?
+### What is the difference between `FlushModeType.AUTO` and `FlushModeType.COMMIT`?
 
 ??? question "Reveal answer"
     - `FlushModeType.AUTO` (default): Flushes pending mutations before queries whose tables overlap with dirty entities, and before transaction commit.
@@ -110,7 +110,7 @@
         --8<-- "modules/08-jpa-hibernate/src/examples/java/lab/jpahibernate/questions/Q09FlushModeTypeSemantics.java"
         ```
 
-### 10. What causes the N+1 query problem and how is it resolved?
+### What causes the N+1 query problem and how is it resolved?
 
 ??? question "Reveal answer"
     Loading $N$ parent entities and accessing an uninitialized lazy association in a loop triggers 1 parent query followed by $N$ secondary queries. It is resolved using `JOIN FETCH` in JPQL, `@EntityGraph`, `@BatchSize`, or DTO projection queries.
@@ -120,7 +120,7 @@
         --8<-- "modules/08-jpa-hibernate/src/examples/java/lab/jpahibernate/questions/Q10NPlusOneProblem.java"
         ```
 
-### 11. What is the difference between `@JoinColumn` and `mappedBy`?
+### What is the difference between `@JoinColumn` and `mappedBy`?
 
 ??? question "Reveal answer"
     - `@JoinColumn`: Declares the **owning side** of the relationship, which physically controls and updates the foreign key column in SQL.
@@ -131,7 +131,7 @@
         --8<-- "modules/08-jpa-hibernate/src/examples/java/lab/jpahibernate/questions/Q11OwningSideAndMappedBy.java"
         ```
 
-### 12. What is the difference between `CascadeType.REMOVE` and `orphanRemoval = true`?
+### What is the difference between `CascadeType.REMOVE` and `orphanRemoval = true`?
 
 ??? question "Reveal answer"
     - `CascadeType.REMOVE`: Triggers a child delete only when the parent entity itself is deleted via `em.remove(parent)`.
@@ -142,7 +142,7 @@
         --8<-- "modules/08-jpa-hibernate/src/examples/java/lab/jpahibernate/questions/Q12CascadeAndOrphanRemoval.java"
         ```
 
-### 13. Why is using a generated `@Id` in `hashCode()` an anti-pattern?
+### Why is using a generated `@Id` in `hashCode()` an anti-pattern?
 
 ??? question "Reveal answer"
     A transient entity has a `null` ID before persist. If added to a `HashSet` prior to database insertion, its hash code is computed based on `null` (0). When persisted, Hibernate assigns a generated ID, mutating the object's `hashCode()` and causing `set.contains()` or `set.remove()` to fail due to hash bucket mismatch.
@@ -152,7 +152,7 @@
         --8<-- "modules/08-jpa-hibernate/src/examples/java/lab/jpahibernate/questions/Q13EntityEqualsHashCode.java"
         ```
 
-### 14. When should you choose JPQL, Criteria API, or Native SQL?
+### When should you choose JPQL, Criteria API, or Native SQL?
 
 ??? question "Reveal answer"
     - **JPQL:** Best for static, database-agnostic queries mapped to domain entities.
@@ -164,7 +164,7 @@
         --8<-- "modules/08-jpa-hibernate/src/examples/java/lab/jpahibernate/questions/Q14JpqlVsCriteriaVsNative.java"
         ```
 
-### 24. What is the execution sequence of Hibernate ActionQueue during flush and how can it cause constraint violations?
+### What is the execution sequence of Hibernate ActionQueue during flush and how can it cause constraint violations?
 
 ??? question "Reveal answer"
 
@@ -180,7 +180,7 @@
         --8<-- "modules/08-jpa-hibernate/src/examples/java/lab/jpahibernate/questions/Q24HibernateActionQueueOrderingExample.java"
         ```
 
-### 25. How are Second-Level Cache regions partitioned and why does the Query Cache invalidate frequently?
+### How are Second-Level Cache regions partitioned and why does the Query Cache invalidate frequently?
 
 ??? question "Reveal answer"
 
@@ -201,7 +201,7 @@
 <!-- --8<-- [start:senior] -->
 ## Senior
 
-### 15. How do Optimistic Locking and Pessimistic Locking differ in JPA?
+### How do Optimistic Locking and Pessimistic Locking differ in JPA?
 
 ??? question "Reveal answer"
     - **Optimistic Locking:** Uses `@Version` to verify at update time that the row has not been modified by another transaction. Throws `OptimisticLockException` on conflict. Ideal for read-heavy, low-contention systems.
@@ -212,7 +212,7 @@
         --8<-- "modules/08-jpa-hibernate/src/examples/java/lab/jpahibernate/questions/Q15OptimisticVsPessimisticLocking.java"
         ```
 
-### 16. Why is Open Session in View (OSIV) disabled in high-throughput production systems?
+### Why is Open Session in View (OSIV) disabled in high-throughput production systems?
 
 ??? question "Reveal answer"
     OSIV binds the `EntityManager` and its underlying database connection to the entire HTTP request lifecycle. Slow template rendering or third-party HTTP calls keep database connections held open, rapidly exhausting the HikariCP connection pool. Disabling OSIV ensures connections are returned to the pool immediately upon service transaction completion.
@@ -222,7 +222,7 @@
         --8<-- "modules/08-jpa-hibernate/src/examples/java/lab/jpahibernate/questions/Q16OpenSessionInViewPitfalls.java"
         ```
 
-### 17. What are the trade-offs of using `@DynamicUpdate`?
+### What are the trade-offs of using `@DynamicUpdate`?
 
 ??? question "Reveal answer"
     By default, Hibernate uses precompiled static `UPDATE` statements containing all columns, maximizing database statement cache hit ratios. `@DynamicUpdate` generates dynamic SQL containing only dirty columns at runtime. While this reduces network payload size, it incurs CPU overhead calculating dynamic SQL strings and prevents database prepared statement reuse.
@@ -232,7 +232,7 @@
         --8<-- "modules/08-jpa-hibernate/src/examples/java/lab/jpahibernate/questions/Q17DynamicUpdateAndBytecodeEnhancement.java"
         ```
 
-### 18. How do you configure and optimize Hibernate JDBC batching?
+### How do you configure and optimize Hibernate JDBC batching?
 
 ??? question "Reveal answer"
     Configure `hibernate.jdbc.batch_size` (e.g. 50), `hibernate.order_inserts=true`, and `hibernate.order_updates=true`. Ensure entity primary keys use `GenerationType.SEQUENCE` with `allocationSize` matching the batch size, avoiding `IDENTITY` generation which interrupts the batch queue.
@@ -242,7 +242,7 @@
         --8<-- "modules/08-jpa-hibernate/src/examples/java/lab/jpahibernate/questions/Q18HibernateJdbcBatching.java"
         ```
 
-### 19. Compare JPA inheritance strategies (`SINGLE_TABLE`, `JOINED`, `TABLE_PER_CLASS`).
+### Compare JPA inheritance strategies (`SINGLE_TABLE`, `JOINED`, `TABLE_PER_CLASS`).
 
 ??? question "Reveal answer"
     - `SINGLE_TABLE` (default): Fast queries without joins, but all subclass columns must be nullable.
@@ -254,7 +254,7 @@
         --8<-- "modules/08-jpa-hibernate/src/examples/java/lab/jpahibernate/questions/Q19InheritanceMappingStrategies.java"
         ```
 
-### 20. How do you process large datasets without exhausting JVM heap memory?
+### How do you process large datasets without exhausting JVM heap memory?
 
 ??? question "Reveal answer"
     Standard `EntityManager` queries load all managed entities into the L1 cache, leading to `OutOfMemoryError`. To process millions of records safely, use Hibernate's `StatelessSession` (which bypasses L1 cache, dirty checking, and cascades) or execute paginated batches with periodic `em.flush()` and `em.clear()`.
@@ -264,7 +264,7 @@
         --8<-- "modules/08-jpa-hibernate/src/examples/java/lab/jpahibernate/questions/Q20LargeDatasetProcessing.java"
         ```
 
-### 26. Why does accessing lazy associations fail outside transactions when OSIV is disabled, and how do you design read-only queries with DTO projections or EntityGraphs?
+### Why does accessing lazy associations fail outside transactions when OSIV is disabled, and how do you design read-only queries with DTO projections or EntityGraphs?
 
 ??? question "Reveal answer"
 
@@ -281,8 +281,8 @@
     **Production Consideration:** For read-only endpoints, perform DTO mapping inside the transactional service boundary using `JOIN FETCH` / `@EntityGraph`, or query constructor DTO expressions directly (`SELECT new com.example.OrderResponse(...)`) to bypass entity state loading completely.
 
     **Follow-up Questions:**
-    - How does transaction boundary scoping interact with HikariCP connection borrowing? See [Spring Transactions: Proxy Mechanism](/topics/spring-transactions/questions.md#1-how-does-springs-transactional-annotation-work-under-the-hood-and-why-does-self-invocation-bypass-it)
-    - How do DTO projections prevent Mass Assignment and serialization recursion? See [REST API: DTO Validation](/topics/rest-api/questions.md#16-what-is-mass-assignment-vulnerability-cwe-915-and-how-do-dtos-prevent-it)
+    - How does transaction boundary scoping interact with HikariCP connection borrowing? See [Spring Transactions: Proxy Mechanism](/topics/spring-transactions/questions.md#how-does-springs-transactional-annotation-work-under-the-hood-and-why-does-self-invocation-bypass-it)
+    - How do DTO projections prevent Mass Assignment and serialization recursion? See [REST API: DTO Validation](/topics/rest-api/questions.md#what-is-mass-assignment-vulnerability-cwe-915-and-how-do-dtos-prevent-it)
 
     ??? example "Example"
 
@@ -290,7 +290,7 @@
         --8<-- "modules/08-jpa-hibernate/src/examples/java/lab/jpahibernate/questions/Q26OsivDisabledLazyLoadingExample.java"
         ```
 
-### 27. Why is combining JOIN FETCH on a to-many association with pagination dangerous, and how do you redesign it using two-phase ID pagination or batch fetching?
+### Why is combining JOIN FETCH on a to-many association with pagination dangerous, and how do you redesign it using two-phase ID pagination or batch fetching?
 
 ??? question "Reveal answer"
 
@@ -307,8 +307,8 @@
     **Production Consideration:** Use **Two-Phase ID Pagination**: first query a page of parent IDs (`SELECT o.id FROM Order o ORDER BY o.id DESC`), then fetch orders and items via `WHERE o.id IN (:ids)`. Alternatively, use `@BatchSize(size = 20)` or `hibernate.default_batch_fetch_size: 20` to eliminate N+1 queries while preserving standard pagination.
 
     **Follow-up Questions:**
-    - How does Keyset pagination optimize large-scale pagination over OFFSET pagination? See [Database / SQL: Keyset Pagination](/topics/database-sql/questions.md#15-why-does-offset-pagination-fail-at-scale-and-how-does-keyset-pagination-resolve-it)
-    - How does Hibernate batch fetching group collection loads across multiple entities? See [JPA / Hibernate: N+1 Problem](/topics/jpa-hibernate/questions.md#10-what-causes-the-n1-query-problem-and-how-is-it-resolved)
+    - How does Keyset pagination optimize large-scale pagination over OFFSET pagination? See [Database / SQL: Keyset Pagination](/topics/database-sql/questions.md#why-does-offset-pagination-fail-at-scale-and-how-does-keyset-pagination-resolve-it)
+    - How does Hibernate batch fetching group collection loads across multiple entities? See [JPA / Hibernate: N+1 Problem](/topics/jpa-hibernate/questions.md#what-causes-the-n1-query-problem-and-how-is-it-resolved)
 
     ??? example "Example"
 
@@ -316,7 +316,7 @@
         --8<-- "modules/08-jpa-hibernate/src/examples/java/lab/jpahibernate/questions/Q27JoinFetchPaginationHazardExample.java"
         ```
 
-### 28. How does Hibernate StatelessSession process large datasets without First-Level Cache overhead or dirty checking?
+### How does Hibernate StatelessSession process large datasets without First-Level Cache overhead or dirty checking?
 
 ??? question "Reveal answer"
 
@@ -333,8 +333,8 @@
     **Production Consideration:** Use `StatelessSession` for batch ETL pipelines, data migrations, and large analytical export jobs where ORM persistence context overhead provides no value.
 
     **Follow-up Questions:**
-    - How do CTEs and recursive SQL queries process hierarchical datasets directly in the database engine? See [Database / SQL: CTEs and Hierarchical Queries](/topics/database-sql/questions.md#20-when-should-you-use-common-table-expressions-ctes-and-recursive-queries)
-    - What JVM GC tuning and heap sizing strategies prevent memory fragmentation during large batch streaming? See [JVM: Memory Layout and Sizing](/topics/jvm/questions.md#3-how-is-jvm-memory-divided-between-stack-and-heap)
+    - How do CTEs and recursive SQL queries process hierarchical datasets directly in the database engine? See [Database / SQL: CTEs and Hierarchical Queries](/topics/database-sql/questions.md#when-should-you-use-common-table-expressions-ctes-and-recursive-queries)
+    - What JVM GC tuning and heap sizing strategies prevent memory fragmentation during large batch streaming? See [JVM: Memory Layout and Sizing](/topics/jvm/questions.md#how-is-jvm-memory-divided-between-stack-and-heap)
 
     ??? example "Example"
 
@@ -347,7 +347,7 @@
 <!-- --8<-- [start:scenarios] -->
 ## Production Scenarios
 
-### 21. How do you handle high-concurrency inventory reservation without overselling?
+### How do you handle high-concurrency inventory reservation without overselling?
 
 ??? question "Reveal answer"
     Under high-contention flash sales, optimistic locking causes severe retry storms. The recommended production pattern is an atomic database-level SQL update:
@@ -361,7 +361,7 @@
         --8<-- "modules/08-jpa-hibernate/src/examples/java/lab/jpahibernate/questions/Q21ConcurrentInventoryReservation.java"
         ```
 
-### 22. How do you diagnose and prevent memory leaks in batch processing jobs?
+### How do you diagnose and prevent memory leaks in batch processing jobs?
 
 ??? question "Reveal answer"
     In long-running batch jobs, entities accumulated in the First-Level cache are never garbage collected until session closure. Diagnosing involves analyzing heap dumps for large `StatefulPersistenceContext` maps. Prevention requires clearing the session (`em.clear()`) after batch flushes or utilizing `StatelessSession`.
@@ -371,7 +371,7 @@
         --8<-- "modules/08-jpa-hibernate/src/examples/java/lab/jpahibernate/questions/Q22BatchMemoryLeakPrevention.java"
         ```
 
-### 23. How do you resolve `MultipleBagFetchException` when migrating legacy queries?
+### How do you resolve `MultipleBagFetchException` when migrating legacy queries?
 
 ??? question "Reveal answer"
     Hibernate throws `MultipleBagFetchException` when a query attempts to `JOIN FETCH` two or more `List` collections simultaneously, as this generates a Cartesian product. Resolve this by changing one collection type to `Set`, or preferably, splitting the retrieval into sequential queries using `@BatchSize` or separate entity graph queries.
@@ -381,7 +381,7 @@
         --8<-- "modules/08-jpa-hibernate/src/examples/java/lab/jpahibernate/questions/Q23MultipleBagFetchExceptionMigration.java"
         ```
 
-### 29. Production Incident: Batch processing job crashes with OutOfMemoryError due to un-cleared PersistenceContext
+### Production Incident: Batch processing job crashes with OutOfMemoryError due to un-cleared PersistenceContext
 
 ??? question "Reveal answer"
 
@@ -398,7 +398,7 @@
     **Production Consideration:** Implement chunk-based processing with periodic `em.flush()` (sending pending SQL writes to the socket) followed immediately by `em.clear()` (evicting all managed entities from the 1st-level cache), or execute the batch job via `StatelessSession`.
 
     **Follow-up Questions:**
-    - How do heap dumps and memory profiling tools identify large PersistenceContext object graphs? See [JVM: Memory Error Taxonomy](/topics/jvm/questions.md#8-what-are-the-different-types-and-causes-of-outofmemoryerror)
+    - How do heap dumps and memory profiling tools identify large PersistenceContext object graphs? See [JVM: Memory Error Taxonomy](/topics/jvm/questions.md#what-are-the-different-types-and-causes-of-outofmemoryerror)
     - How does Spring Batch implement chunk-oriented processing with commit intervals? See [Spring Boot: Starters and Batch](/topics/spring-boot/questions.md)
 
     ??? example "Example"
@@ -407,7 +407,7 @@
         --8<-- "modules/08-jpa-hibernate/src/examples/java/lab/jpahibernate/questions/Q29PersistenceContextBatchLeakScenarioExample.java"
         ```
 
-### 30. Production Incident: Flash sale concurrent orders oversell inventory due to un-synchronized check-then-act queries
+### Production Incident: Flash sale concurrent orders oversell inventory due to un-synchronized check-then-act queries
 
 ??? question "Reveal answer"
 
@@ -428,8 +428,8 @@
     If updating entity aggregates, use `@Version` optimistic locking (retrying on `OptimisticLockException`) or `LockModeType.PESSIMISTIC_WRITE` (`SELECT ... FOR UPDATE`).
 
     **Follow-up Questions:**
-    - What differences exist between `SELECT FOR UPDATE`, `NOWAIT`, and `SKIP LOCKED` in PostgreSQL? See [Database / SQL: Locking Hierarchy](/topics/database-sql/questions.md#13-what-is-the-difference-between-select-for-update-nowait-and-skip-locked)
-    - How do atomic CAS primitives prevent race conditions in in-memory concurrency? See [Concurrency: Atomic Variables and CAS](/topics/concurrency/questions.md#10-how-do-atomic-variables-and-compare-and-swap-cas-work-and-how-is-the-aba-problem-prevented)
+    - What differences exist between `SELECT FOR UPDATE`, `NOWAIT`, and `SKIP LOCKED` in PostgreSQL? See [Database / SQL: Locking Hierarchy](/topics/database-sql/questions.md#what-is-the-difference-between-select-for-update-nowait-and-skip-locked)
+    - How do atomic CAS primitives prevent race conditions in in-memory concurrency? See [Concurrency: Atomic Variables and CAS](/topics/concurrency/questions.md#how-do-atomic-variables-and-compare-and-swap-cas-work-and-how-is-the-aba-problem-prevented)
 
     ??? example "Example"
 
@@ -438,3 +438,102 @@
         ```
 
 <!-- --8<-- [end:scenarios] -->
+
+## Practice Q&A
+
+Quick-recall questions. Answers are collapsed; think before revealing. The canonical
+versions of these questions, with runnable example classes, live in the sections above.
+
+### Two `EntityManager`s load the same customer by id. What do `==` and `equals()` return, and why does that hurt `Set<Customer>`? (`Customer` overrides neither `equals()` nor `hashCode()`.)
+
+```java
+Customer c1 = entityManager1.find(Customer.class, 123L);
+Customer c2 = entityManager2.find(Customer.class, 123L);
+
+System.out.println(c1 == c2);
+System.out.println(c1.equals(c2));
+```
+
+Also relevant: [Core Java](../core-java/index.md)
+
+??? question "Reveal answer"
+    - **Both `==` and `equals()` return `false` — each persistence context holds its own instance.**
+    - Every `EntityManager` keeps its own **first-level cache** (an identity map), so the same row becomes **two objects**.
+    - `==` compares **references**, and `equals()` is not overridden, so it compares references too → **both `false`**.
+    - A `Set<Customer>` decides membership with `equals()`/`hashCode()`, so the same customer counts as **two elements** — duplicates, and `contains()`/`remove()` silently miss.
+    - **Fix:** base `equals()`/`hashCode()` on a **stable business key** (never the generated id), or compare **ids** across transaction boundaries.
+    - **Takeaway:** One row, one object — but only inside **one** persistence context.
+
+### With OSIV disabled (`open-in-view: false`), an endpoint calls `order.getItems()` in the controller and crashes. Would `@Transactional` on `orderService.getOrder(id)` fix it, and what are two production solutions?
+
+```java
+@GetMapping("/orders/{id}")
+public OrderResponse getOrder(@PathVariable Long id) {
+    Order order = orderService.getOrder(id);
+    return new OrderResponse(order.getId(), order.getItems().stream().map(OrderItem::getName).toList());
+}
+```
+
+Merged from: Question 1 (temporary-practise.md)  
+Canonical: [Q26 — OSIV disabled lazy loading & DTO projections](questions.md#why-does-accessing-lazy-associations-fail-outside-transactions-when-osiv-is-disabled-and-how-do-you-design-read-only-queries-with-dto-projections-or-entitygraphs)  
+Also relevant: [Spring Transactions](../spring-transactions/index.md)
+
+??? question "Reveal answer"
+    - **No, adding `@Transactional` to `getOrder()` does not fix it — the transaction terminates and the persistence context closes before the controller accesses items.**
+    - With OSIV disabled, the entity is detached the moment the service returns.
+    - Accessing `order.getItems()` outside the transaction throws `LazyInitializationException`.
+    - Adding `@Transactional` only to `getOrder()` ends the session before the view/controller layer executes.
+    - **Fix 1:** Perform entity access and DTO mapping inside the transactional service boundary using `JOIN FETCH` or `@EntityGraph`.
+    - **Fix 2:** Use direct constructor DTO projection (`record OrderResponse(...)`) in the query to avoid loading entity state.
+    - **Takeaway:** Never let entities escape transactional boundaries when OSIV is disabled; map to DTOs inside the service.
+
+### Why is combining `JOIN FETCH` on a `@OneToMany` collection with `Pageable` problematic, and how do you redesign it?
+
+```java
+@Query("""
+    SELECT o
+    FROM Order o
+    JOIN FETCH o.items
+""")
+Page<Order> findAllWithItems(Pageable pageable);
+```
+
+Merged from: Question 2 (temporary-practise.md)  
+Canonical: [Q27 — JOIN FETCH pagination hazard & two-phase ID paging](questions.md#why-is-combining-join-fetch-on-a-to-many-association-with-pagination-dangerous-and-how-do-you-redesign-it-using-two-phase-id-pagination-or-batch-fetching)  
+Also relevant: [Database / SQL](../database-sql/index.md)
+
+??? question "Reveal answer"
+    - **It forces Hibernate to perform in-memory pagination (`HHH000104`), loading all matching rows into the JVM heap and risking `OutOfMemoryError`.**
+    - A to-many fetch join multiplies parent entity rows by the number of child items (e.g. 100 orders with 10 items = 1,000 SQL rows).
+    - Applying database `LIMIT` and `OFFSET` directly would slice across child items, returning incomplete collections and incorrect parent page counts.
+    - To prevent corrupt data, Hibernate fetches the entire unpaged result set into memory and applies pagination in RAM.
+    - **Fix 1:** Two-phase ID pagination: first page the root Order IDs (`SELECT o.id FROM Order o ORDER BY o.id DESC`), then fetch orders and items via `WHERE o.id IN (:ids)`.
+    - **Fix 2:** Use batch fetching (`@BatchSize` or `hibernate.default_batch_fetch_size: 20`) without `JOIN FETCH` on the pageable query.
+    - **Takeaway:** Never fetch-join to-many collections in pageable queries; paginate IDs first, then batch-fetch children.
+
+### When should an aggregate use Spring Data JDBC, JPA, or explicit SQL?
+
+Source: interview-prep §4 persistence comparison. Its jOOQ design is case-study context, not a new lab dependency.
+
+??? question "Reveal answer"
+    - **Choose from aggregate behavior and query needs, not a blanket ORM preference.**
+    - **Mechanism:** JPA provides persistence contexts, dirty checking, associations, and fetch plans; Spring Data JDBC uses a simpler aggregate model; explicit JDBC or a SQL DSL gives precise query control.
+    - **Failure:** treating JDBC aggregate saves as universally minimal updates can cause unexpected work; JPA lazy loading can hide query count and boundary errors. SQL code generation does not prove runtime schema compatibility.
+    - **Fix:** inspect actual SQL, define aggregate boundaries, use projections for reads, and test locking, batching, and transaction participation against PostgreSQL.
+    - **Trade-off:** SQL control costs mapping and portability; JPA can efficiently express PostgreSQL queries with deliberate native SQL and fetching. Neither guarantees or prevents N+1 by itself.
+    - **Follow-up:** Do the chosen repositories share the same transaction manager and physical connection?
+    - **Takeaway:** Persistence tools must serve a measured access pattern.
+
+### How do you detect and remove N+1 without creating a pagination problem?
+
+Source: interview-prep §10 N+1.
+Also relevant: [Database / SQL](../database-sql/index.md)
+
+??? question "Reveal answer"
+    - **Measure query count at realistic cardinality, then choose an explicit fetch strategy.**
+    - **Mechanism:** one parent query plus one child query per parent multiplies network and database overhead. It can occur in hand-written repository loops as well as ORM lazy loading.
+    - **Diagnosis/Fix:** observe SQL and counts; use DTO projections, batch IN queries, an appropriate fetch join/entity graph, or a maintained read model. Fetching a to-many collection with pagination needs a separate strategy such as ID paging.
+    - **Failure:** eager-everything replaces many queries with excessive rows or still issues additional queries. Denormalization avoids joins only for the reads it actually supports.
+    - **Trade-off:** join multiplication increases bytes and memory; batching trades round trips for bounded extra queries. Assert behavior for both small and large collections.
+    - **Follow-up:** How do you preserve parent page order after a two-phase fetch?
+    - **Takeaway:** Optimize total work and result correctness, not merely query count.

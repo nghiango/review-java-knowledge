@@ -7,23 +7,25 @@ argument-hint: "[scratch-file]"
 # Distributing Practice Questions
 
 A scratch file (e.g. `docs/temporary-practise.md`) collects raw practice Q&As. This skill turns it
-into per-topic practice pages under `docs/topics/<slug>/practice.md` — de-duplicated and rewritten
-so the answers are easy to recall.
+into a `## Practice Q&A` section inside each topic's `docs/topics/<slug>/questions.md` —
+de-duplicated and rewritten so the answers are easy to recall.
 
 **REQUIRED READING:** `docs/spec/curriculum.md` (slug registry) and
-`docs/spec/documentation-conventions.md`. The canonical banks
-(`docs/topics/<slug>/questions.md`) are a **different deliverable** — see Rules.
+`docs/spec/documentation-conventions.md`. The canonical bank lives in the level sections of the same page — the `## Practice Q&A`
+section is the lightweight recall counterpart (see Rules).
 
 ## Output shape
 
-One page per topic that receives at least one question: `docs/topics/<slug>/practice.md`
+Append to the `## Practice Q&A` section of `docs/topics/<slug>/questions.md` (create the
+section before `## Related`, or at the end if there is none):
 
 ````markdown
-# <Topic> — Practice Q&A
+## Practice Q&A
 
-Quick-recall questions. Answers are collapsed; think before revealing.
+Quick-recall questions. Answers are collapsed; think before revealing. The canonical
+versions of these questions, with runnable example classes, live in the sections above.
 
-### Q1. <Primary question>
+### <Primary question>
 
 ```java
 <the source question's code block, if it had one>
@@ -36,31 +38,26 @@ Also relevant: [Core Java](../core-java/index.md)
 ??? question "Reveal answer"
     <easy-to-remember answer>
 
-### Q2. ...
-
-## Related
-
-- [Concepts](concepts.md)
-- [Interview Questions](questions.md)
+### <Next question> ...
 ````
 
 - `<slug>` is taken **verbatim** from the curriculum slug registry; the folder must already exist.
-- Numbering restarts per page: `### Q1.`, `### Q2.`, …
+- Headings are stable titles — **no numbering** (`### <question>`). Numbers in headings break
+  anchors whenever questions are added or reordered.
 - **Keep the question's code block.** Carry the source snippet's code over unchanged, and give the
   fence a language tag (`java`, `text`, `sql`, …) if it has none. The question's remaining prose goes
   in the heading; the code block sits directly under it. A concrete snippet is what makes the
   question understandable at a glance — only the **prose** has to stay short.
-- `Merged from:`, `Canonical:` and `Also relevant:` go **directly under the `### Qn.` heading** (after
+- `Merged from:`, `Canonical:` and `Also relevant:` go **directly under the `###` heading** (after
   the code block), above the admonition — they are provenance, not answer text, so they stay visible
   while the answer is collapsed. Emit each line only when it applies. `Merged from:` lists scratch
   variants only — updating an existing practice question in place does not add it.
-- `Canonical:` links the same-intent question in that topic's `questions.md` (anchor to its heading)
+- `Canonical:` links the same-intent canonical question **in the same page** (`#<heading-anchor>`)
   when one exists; omit it otherwise.
 - `Also relevant:` links the sibling topic's **`index.md`** when the question also belongs to a
   second topic — never a concept page, never a second copy of the question.
-- Nav entry: label it `Practice Q&A` and place it **directly after that topic's `Interview Questions`**
-  line. Link it from `docs/topics/<slug>/index.md`.
-- End every page with `## Related` linking at least `concepts.md` and `questions.md`.
+- No separate nav entry — the section ships inside `Interview Questions`. Link it from
+  `docs/topics/<slug>/index.md` as `(questions.md#practice-qa)` where useful.
 
 ## Steps
 
@@ -72,13 +69,14 @@ Also relevant: [Core Java](../core-java/index.md)
    complete code block of the variants — shortening applies to the prose, never to the code. Record
    the variants under it as `Merged from: Q1 + Q2`.
 4. **Check the repo for collisions.** *Same intent* means the same concept **and** the same expected
-   answer — a related-but-different question stays separate. An existing `practice.md` question with
-   the same intent is updated in place, never duplicated. A match in the canonical `questions.md` is
-   **not** a reason to skip the practice question, and **never** a reason to edit `questions.md` —
-   add a `Canonical:` link instead (see Rules).
+   answer — a related-but-different question stays separate. An existing `## Practice Q&A` question
+   with the same intent is updated in place, never duplicated. A match in the canonical sections is
+   **not** a reason to skip the practice question, and **never** a reason to edit the canonical
+   sections — add a `Canonical:` link instead (see Rules).
 5. **Rewrite each answer** using the Answer contract below.
-6. **Write or update** `docs/topics/<slug>/practice.md` for every topic that received a question.
-7. **Wire it up:** add the `Practice Q&A` nav entry and link the page from the topic `index.md`.
+6. **Append or update** the `## Practice Q&A` section of `docs/topics/<slug>/questions.md` for every
+   topic that received a question.
+7. **Wire it up:** link the section from the topic `index.md` (`questions.md#practice-qa`).
 8. **Report** the distribution table (below). Leave the scratch file in place unless asked to clear it.
 
 ## Answer contract (easy-to-remember)
@@ -109,9 +107,9 @@ This deliberately differs from the canonical `questions.md` reveal contract (whi
 
 | Rule | Why |
 |---|---|
-| Write `practice.md`, never `questions.md` | `questions.md` is the canonical bank: level sections, `--8<--` example classes, sequential numbering. Practice pages are lightweight recall aids. |
-| A `questions.md` match is linked, not merged | The canonical bank keeps its own levels and example classes; the practice page stays a recall aid. |
-| The practice page answers; it does not re-explain | `concepts.md` is the canonical explanation — link it, never repeat it. |
+| Practice Q&A lives in `questions.md`, never a separate page | One canonical bank per topic: level sections with `--8<--` example classes above, the `## Practice Q&A` recall section at the bottom. |
+| A canonical-section match is linked, not merged | The canonical sections keep their own levels and example classes; the practice section stays a recall aid. |
+| The practice section answers; it does not re-explain | `concepts.md` is the canonical explanation — link it, never repeat it. |
 | One primary slug per question | A question stored under two topics drifts; questions are found by topic. |
 | Slug from the registry, verbatim | Never invent a topic folder — route an off-topic question to the nearest existing slug. |
 | Merged questions keep the clearest wording | The Primary Question is what gets recalled, so its **prose** must be short. |
@@ -133,13 +131,13 @@ Plus one summary line: `N scratch Q&As → M unique questions across K topics`.
 
 ## Common mistakes
 
-- Routing practice questions into `questions.md` and inheriting its example-class and numbering work.
-- Editing `questions.md` to "avoid duplication" — link the canonical question instead.
+- Putting practice Q&A in a separate `practice.md` page — it belongs in `questions.md`.
+- Adding numbers back into headings (`### Q3. ...`) — they rot the moment questions are reordered.
+- Editing the canonical sections to "avoid duplication" — link the canonical question instead.
 - Answering "what is X" but never "so what breaks / what do I do instead".
 - Merging duplicates by keeping the *longest* question instead of the clearest.
 - Stripping the code block out of a question while shortening its prose — the example is what makes
   the question concrete.
-- Duplicating an existing `practice.md` question instead of updating it in place.
-- A new page left out of `mkdocs.yml` nav, so it never appears in the site.
+- Duplicating an existing Practice Q&A question instead of updating it in place.
 - Treating the scratch file as a real page — adding it to nav or linking it.
 - Inventing a slug folder for an off-topic question instead of routing it to the nearest topic.

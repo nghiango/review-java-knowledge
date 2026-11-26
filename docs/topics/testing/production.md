@@ -191,4 +191,4 @@ development loop never pays any of these costs.
 - [Reliability issues](../../issues/reliability.md)
 - [Maintainability issues](../../issues/maintainability.md)
 - [Database and JPA issues](../../issues/database.md)
-- [Interview questions: CI intermittent failure scenario](questions.md#22-a-test-class-is-green-locally-but-red-in-3-of-20-ci-runs-always-with-address-already-in-use-how-do-you-diagnose-and-fix-it)
+- [Interview questions: CI intermittent failure scenario](questions.md#a-test-class-is-green-locally-but-red-in-3-of-20-ci-runs-always-with-address-already-in-use-how-do-you-diagnose-and-fix-it)

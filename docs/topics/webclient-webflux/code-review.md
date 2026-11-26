@@ -163,7 +163,7 @@ Review `NotificationBatchSender.java` with focus on:
 
     #### Related
     - [Internals — Reactor Netty Connection Pool State Machine](concepts.md#4-reactor-netty-connection-pool-state-machine)
-    - [Questions — Q12 FlatMap Concurrency Limiting](questions.md#q12-how-does-fluxflatmapmapper-maxconcurrency-enforce-concurrency-limits-compared-to-default-unbound-concurrency)
+    - [Questions — Q12 FlatMap Concurrency Limiting](questions.md#how-does-fluxflatmapmapper-maxconcurrency-enforce-concurrency-limits-compared-to-default-unbound-concurrency)
 
 [View Solution & Correct Implementation](solutions.md#3-bounded-flatmap-concurrency-and-error-isolation)
 
@@ -217,7 +217,7 @@ Review `CarrierTrackingClient.java` with focus on:
 
     #### Related
     - [Concepts — Critical WebClient Invariants](concepts.md#critical-webclient-invariants)
-    - [Questions — Q08 WebClient Timeout Basics](questions.md#q08-how-do-you-configure-basic-connect-and-response-timeouts-on-webclient)
+    - [Questions — Q08 WebClient Timeout Basics](questions.md#how-do-you-configure-basic-connect-and-response-timeouts-on-webclient)
 
 [View Solution & Correct Implementation](solutions.md#4-configuring-webclient-timeouts)
 
@@ -273,7 +273,7 @@ Review `CartPricingEngine.java` with focus on:
 
     #### Related
     - [Concepts — Project Reactor: Mono and Flux](concepts.md#4-project-reactor-mono-and-flux)
-    - [Questions — Q13 Reactive Error Handling Strategies](questions.md#q13-what-is-the-difference-between-onerrorresume-onerrorreturn-and-onerrormap)
+    - [Questions — Q13 Reactive Error Handling Strategies](questions.md#what-is-the-difference-between-onerrorresume-onerrorreturn-and-onerrormap)
 
 [View Solution & Correct Implementation](solutions.md#5-reactive-error-handling-and-graceful-degradation)
 

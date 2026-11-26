@@ -7,7 +7,7 @@ Senior Java and backend engineer interview questions covering AWS architecture, 
 <!-- --8<-- [start:basic] -->
 ## Basic Concepts (1–8)
 
-### 1. What are the key architectural and operational differences between Amazon EC2, Amazon ECS, and AWS Lambda for running Java backend workloads?
+### What are the key architectural and operational differences between Amazon EC2, Amazon ECS, and AWS Lambda for running Java backend workloads?
 
 What factors determine when to deploy a Spring Boot service to EC2, ECS (Fargate), or AWS Lambda?
 
@@ -41,7 +41,7 @@ What factors determine when to deploy a Spring Boot service to EC2, ECS (Fargate
 
 ---
 
-### 2. What is the difference between IAM Identity-Based Policies and Resource-Based Policies?
+### What is the difference between IAM Identity-Based Policies and Resource-Based Policies?
 
 How do they evaluate access when an IAM role in Account A attempts to read an S3 bucket in Account B?
 
@@ -76,7 +76,7 @@ How do they evaluate access when an IAM role in Account A attempts to read an S3
 
 ---
 
-### 3. How does Amazon S3 consistency work, and when should you use S3 Bucket Policies versus IAM Policies?
+### How does Amazon S3 consistency work, and when should you use S3 Bucket Policies versus IAM Policies?
 
 What consistency guarantees does S3 provide for PUT, DELETE, and GET operations?
 
@@ -115,7 +115,7 @@ What consistency guarantees does S3 provide for PUT, DELETE, and GET operations?
 
 ---
 
-### 4. What is the fundamental operational difference between an Amazon RDS Multi-AZ deployment and an Amazon RDS Read Replica?
+### What is the fundamental operational difference between an Amazon RDS Multi-AZ deployment and an Amazon RDS Read Replica?
 
 Can you execute read queries against a Multi-AZ standby replica?
 
@@ -145,7 +145,7 @@ Can you execute read queries against a Multi-AZ standby replica?
 
 ---
 
-### 5. What are the differences between Amazon SQS Standard Queues and Amazon SQS FIFO Queues?
+### What are the differences between Amazon SQS Standard Queues and Amazon SQS FIFO Queues?
 
 What are the throughput limits and ordering guarantees of each?
 
@@ -175,7 +175,7 @@ What are the throughput limits and ordering guarantees of each?
 
 ---
 
-### 6. Explain the networking architecture of an Amazon VPC: Public Subnets, Private Subnets, Route Tables, and NAT Gateways.
+### Explain the networking architecture of an Amazon VPC: Public Subnets, Private Subnets, Route Tables, and NAT Gateways.
 
 Why should Spring Boot microservices never be placed in a Public Subnet?
 
@@ -207,7 +207,7 @@ Why should Spring Boot microservices never be placed in a Public Subnet?
 
 ---
 
-### 7. How do CloudWatch Logs, CloudWatch Metrics, and CloudWatch Alarms integrate with Spring Boot applications?
+### How do CloudWatch Logs, CloudWatch Metrics, and CloudWatch Alarms integrate with Spring Boot applications?
 
 How does high cardinality impact CloudWatch custom metric billing?
 
@@ -237,7 +237,7 @@ How does high cardinality impact CloudWatch custom metric billing?
 
 ---
 
-### 8. What are the primary differences between an Application Load Balancer (ALB) and a Network Load Balancer (NLB)?
+### What are the primary differences between an Application Load Balancer (ALB) and a Network Load Balancer (NLB)?
 
 When would you choose an NLB over an ALB for a backend Java service?
 
@@ -282,7 +282,7 @@ When would you choose an NLB over an ALB for a backend Java service?
 <!-- --8<-- [start:intermediate] -->
 ## Intermediate Production Architecture (9–16)
 
-### 9. What is the difference between an ECS Task Role and an ECS Task Execution Role?
+### What is the difference between an ECS Task Role and an ECS Task Execution Role?
 
 If your Spring Boot application cannot decrypt an AWS KMS key at runtime, which role is misconfigured?
 
@@ -314,7 +314,7 @@ If your Spring Boot application cannot decrypt an AWS KMS key at runtime, which 
 
 ---
 
-### 10. How does AWS Lambda SnapStart eliminate cold start latency for Java microservices, and what concurrency or state pitfalls must engineers avoid?
+### How does AWS Lambda SnapStart eliminate cold start latency for Java microservices, and what concurrency or state pitfalls must engineers avoid?
 
 Why does `SecureRandom` require special attention when using SnapStart?
 
@@ -355,7 +355,7 @@ Why does `SecureRandom` require special attention when using SnapStart?
 
 ---
 
-### 11. When should you use AWS Secrets Manager versus AWS Systems Manager (SSM) Parameter Store for Spring Boot configuration?
+### When should you use AWS Secrets Manager versus AWS Systems Manager (SSM) Parameter Store for Spring Boot configuration?
 
 What are the cost and operational differences, particularly regarding automated rotation?
 
@@ -383,7 +383,7 @@ What are the cost and operational differences, particularly regarding automated 
 
 ---
 
-### 12. How do SQS Visibility Timeout, Long Polling (`WaitTimeSeconds`), and Dead Letter Queues (DLQs) interact in high-throughput consumers?
+### How do SQS Visibility Timeout, Long Polling (`WaitTimeSeconds`), and Dead Letter Queues (DLQs) interact in high-throughput consumers?
 
 What happens if a worker takes 45 seconds to process a message when Visibility Timeout is set to 30 seconds?
 
@@ -415,7 +415,7 @@ What happens if a worker takes 45 seconds to process a message when Visibility T
 
 ---
 
-### 13. What makes Amazon Aurora's storage architecture fundamentally different from standard Amazon RDS PostgreSQL?
+### What makes Amazon Aurora's storage architecture fundamentally different from standard Amazon RDS PostgreSQL?
 
 Why does Aurora provide faster crash recovery and negligible read replica replication lag?
 
@@ -445,7 +445,7 @@ Why does Aurora provide faster crash recovery and negligible read replica replic
 
 ---
 
-### 14. What is the difference between an Amazon VPC Gateway Endpoint and an Interface Endpoint (AWS PrivateLink)?
+### What is the difference between an Amazon VPC Gateway Endpoint and an Interface Endpoint (AWS PrivateLink)?
 
 Which AWS services use Gateway Endpoints, and what are the cost implications?
 
@@ -473,7 +473,7 @@ Which AWS services use Gateway Endpoints, and what are the cost implications?
 
 ---
 
-### 15. How does the SNS-to-SQS Fanout pattern work, and how do you implement message filtering without code changes?
+### How does the SNS-to-SQS Fanout pattern work, and how do you implement message filtering without code changes?
 
 What happens to other subscribers if one subscriber queue fills up or crashes?
 
@@ -504,7 +504,7 @@ What happens to other subscribers if one subscriber queue fills up or crashes?
 
 ---
 
-### 16. How does Envelope Encryption work with AWS KMS, and why do backend applications not send bulk data directly to KMS for encryption?
+### How does Envelope Encryption work with AWS KMS, and why do backend applications not send bulk data directly to KMS for encryption?
 
 What are the performance and payload constraints of the `kms:Encrypt` API?
 
@@ -537,7 +537,7 @@ What are the performance and payload constraints of the `kms:Encrypt` API?
 
 ---
 
-### 24. How does AWS EKS Pod Identity simplify IAM authentication compared to legacy IRSA (IAM Roles for Service Accounts)?
+### How does AWS EKS Pod Identity simplify IAM authentication compared to legacy IRSA (IAM Roles for Service Accounts)?
 
 How does the EKS Pod Identity agent avoid OIDC trust policy overhead and STS role assumption latency?
 
@@ -563,7 +563,7 @@ How does the EKS Pod Identity agent avoid OIDC trust policy overhead and STS rol
 
 ---
 
-### 25. How does AWS Lambda SnapStart eliminate Java cold starts, and what are its operational constraints?
+### How does AWS Lambda SnapStart eliminate Java cold starts, and what are its operational constraints?
 
 How does Firecracker VM snapshot restoration interact with cryptographic randomness and network sockets?
 
@@ -605,7 +605,7 @@ How does Firecracker VM snapshot restoration interact with cryptographic randomn
 <!-- --8<-- [start:senior] -->
 ## Senior Production Engineering (17–21, 26–28)
 
-### 17. How does IAM Roles for Service Accounts (IRSA) work internally on Amazon EKS, and how does it prevent pod-to-node privilege escalation?
+### How does IAM Roles for Service Accounts (IRSA) work internally on Amazon EKS, and how does it prevent pod-to-node privilege escalation?
 
 Trace the authentication handshake between a Spring Boot pod, Kubernetes, and AWS STS.
 
@@ -644,7 +644,7 @@ Trace the authentication handshake between a Spring Boot pod, Kubernetes, and AW
 
 ---
 
-### 18. How should Amazon RDS Proxy be sized and configured when connecting from Spring Boot applications running HikariCP?
+### How should Amazon RDS Proxy be sized and configured when connecting from Spring Boot applications running HikariCP?
 
 Why does setting `maximumPoolSize = 50` per replica across 20 autoscaled ECS tasks create a connection crisis without RDS Proxy?
 
@@ -674,7 +674,7 @@ Why does setting `maximumPoolSize = 50` per replica across 20 autoscaled ECS tas
 
 ---
 
-### 19. How do you synchronize an ALB Target Group's Deregistration Delay with Spring Boot's graceful shutdown lifecycle during zero-downtime deployments?
+### How do you synchronize an ALB Target Group's Deregistration Delay with Spring Boot's graceful shutdown lifecycle during zero-downtime deployments?
 
 What causes intermittent HTTP 502 Bad Gateway errors during rolling updates if these parameters are misaligned?
 
@@ -719,7 +719,7 @@ What causes intermittent HTTP 502 Bad Gateway errors during rolling updates if t
 
 ---
 
-### 20. How do you design a resilient cross-region disaster recovery architecture for an enterprise Spring Boot service on AWS?
+### How do you design a resilient cross-region disaster recovery architecture for an enterprise Spring Boot service on AWS?
 
 Compare Active-Passive (Warm Standby / Pilot Light) versus Active-Active architectures in terms of RPO, RTO, and data consistency.
 
@@ -756,7 +756,7 @@ Compare Active-Passive (Warm Standby / Pilot Light) versus Active-Active archite
 
 ---
 
-### 21. How do AWS Organizations, Service Control Policies (SCPs), and Cross-Account IAM Roles enforce multi-account security boundaries in enterprise environments?
+### How do AWS Organizations, Service Control Policies (SCPs), and Cross-Account IAM Roles enforce multi-account security boundaries in enterprise environments?
 
 Why should production and non-production environments never share the same AWS account?
 
@@ -802,7 +802,7 @@ Why should production and non-production environments never share the same AWS a
 
 ---
 
-### 26. How do you implement AWS KMS Data Key Caching in high-throughput Spring Boot microservices to prevent KMS rate limit throttling?
+### How do you implement AWS KMS Data Key Caching in high-throughput Spring Boot microservices to prevent KMS rate limit throttling?
 
 What are the security trade-offs of caching plaintext data keys in JVM memory?
 
@@ -830,7 +830,7 @@ What are the security trade-offs of caching plaintext data keys in JVM memory?
 
 ---
 
-### 27. How does AWS Transit Gateway compare with direct Multi-AZ / Multi-Region VPC Peering for enterprise microservice architectures?
+### How does AWS Transit Gateway compare with direct Multi-AZ / Multi-Region VPC Peering for enterprise microservice architectures?
 
 Compare routing topologies, network throughput limits, latency overhead, and cross-AZ data transfer costs.
 
@@ -858,7 +858,7 @@ Compare routing topologies, network throughput limits, latency overhead, and cro
 
 ---
 
-### 28. How do you design an Amazon DynamoDB Single-Table schema for high-throughput transactional order workflows?
+### How do you design an Amazon DynamoDB Single-Table schema for high-throughput transactional order workflows?
 
 How do Global Secondary Index (GSI) overloading and partition key hashing prevent hot partitions?
 
@@ -891,7 +891,7 @@ How do Global Secondary Index (GSI) overloading and partition key hashing preven
 <!-- --8<-- [start:scenarios] -->
 ## Production Incident Scenarios (22–23, 29–30)
 
-### 22. Production Incident: A rolling deployment of a new Spring Boot service revision triggers a 3-minute burst of HTTP 502 Bad Gateway errors on the Application Load Balancer. The ECS tasks are green and passing health checks. What happened and how do you resolve it?
+### Production Incident: A rolling deployment of a new Spring Boot service revision triggers a 3-minute burst of HTTP 502 Bad Gateway errors on the Application Load Balancer. The ECS tasks are green and passing health checks. What happened and how do you resolve it?
 
 Walk through the diagnostic telemetry, root cause analysis, and architectural remediation.
 
@@ -941,7 +941,7 @@ Walk through the diagnostic telemetry, root cause analysis, and architectural re
 
 ---
 
-### 23. Production Incident: An Amazon RDS PostgreSQL Multi-AZ primary instance suffers a hardware hypervisor failure. The standby is promoted to primary within 75 seconds, but the Spring Boot backend remains down for 25 minutes throwing `SocketTimeoutException` and connection acquisition failures. Why did the service fail to recover, and how do you fix it?
+### Production Incident: An Amazon RDS PostgreSQL Multi-AZ primary instance suffers a hardware hypervisor failure. The standby is promoted to primary within 75 seconds, but the Spring Boot backend remains down for 25 minutes throwing `SocketTimeoutException` and connection acquisition failures. Why did the service fail to recover, and how do you fix it?
 
 Explain the failure mode involving JVM DNS resolution, HikariCP connection validation, and operating system TCP keepalives.
 
@@ -977,7 +977,7 @@ Explain the failure mode involving JVM DNS resolution, HikariCP connection valid
 
 ---
 
-### 29. Production Incident: EKS Spring Boot pods suffer 5-second HTTP request latency spikes due to CoreDNS UDP connection throttling and conntrack table exhaustion. What happened and how do you resolve it?
+### Production Incident: EKS Spring Boot pods suffer 5-second HTTP request latency spikes due to CoreDNS UDP connection throttling and conntrack table exhaustion. What happened and how do you resolve it?
 
 Explain the Linux glibc DNS resolver 5-second timeout, UDP packet drop under high conntrack load, and NodeLocal DNSCache remediation.
 
@@ -1017,7 +1017,7 @@ Explain the Linux glibc DNS resolver 5-second timeout, UDP packet drop under hig
 
 ---
 
-### 30. Production Incident: Amazon RDS PostgreSQL storage fills to 100% and triggers database read-only freeze due to an abandoned logical replication slot. What happened and how do you resolve it?
+### Production Incident: Amazon RDS PostgreSQL storage fills to 100% and triggers database read-only freeze due to an abandoned logical replication slot. What happened and how do you resolve it?
 
 Explain Write-Ahead Logging (WAL) retention mechanics, CDC consumers (Debezium), and automated CloudWatch alarms.
 

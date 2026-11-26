@@ -5,7 +5,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
 <!-- --8<-- [start:basic] -->
 ## Basic
 
-### 1. How does Spring's `@Transactional` annotation work under the hood and why does self-invocation bypass it?
+### How does Spring's `@Transactional` annotation work under the hood and why does self-invocation bypass it?
 
 ??? question "Reveal answer"
     Spring uses AOP proxies (JDK dynamic proxies or CGLIB subclassing) to intercept calls to `@Transactional` methods. The `TransactionInterceptor` wraps the invocation, begins a transaction via `PlatformTransactionManager`, executes the target method, and commits or rolls back based on the outcome.
@@ -17,7 +17,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
         --8<-- "modules/07-spring-transactions/src/examples/java/lab/springtransactions/questions/Q01TransactionalProxyMechanismExample.java"
         ```
 
-### 2. What is the role of `PlatformTransactionManager` and `TransactionDefinition`?
+### What is the role of `PlatformTransactionManager` and `TransactionDefinition`?
 
 ??? question "Reveal answer"
     - `PlatformTransactionManager`: The central SPI in Spring transaction management providing methods `getTransaction(definition)`, `commit(status)`, and `rollback(status)`.
@@ -28,7 +28,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
         --8<-- "modules/07-spring-transactions/src/examples/java/lab/springtransactions/questions/Q02PlatformTransactionManagerExample.java"
         ```
 
-### 3. Compare `Propagation.REQUIRED` and `Propagation.REQUIRES_NEW`. What are the connection pool implications of each?
+### Compare `Propagation.REQUIRED` and `Propagation.REQUIRES_NEW`. What are the connection pool implications of each?
 
 ??? question "Reveal answer"
     - `Propagation.REQUIRED` (default): Participates in the existing transaction or creates a new one if none exists. Reuses the same physical database connection ($1$ connection).
@@ -39,7 +39,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
         --8<-- "modules/07-spring-transactions/src/examples/java/lab/springtransactions/questions/Q03PropagationRequiredVsRequiresNewExample.java"
         ```
 
-### 4. What are database isolation levels and which concurrency anomalies does each prevent?
+### What are database isolation levels and which concurrency anomalies does each prevent?
 
 ??? question "Reveal answer"
     - `READ_UNCOMMITTED`: Allows dirty reads, non-repeatable reads, phantom reads.
@@ -52,7 +52,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
         --8<-- "modules/07-spring-transactions/src/examples/java/lab/springtransactions/questions/Q04IsolationLevelsAnomaliesExample.java"
         ```
 
-### 5. What are Spring's default rollback rules and how do checked exceptions behave?
+### What are Spring's default rollback rules and how do checked exceptions behave?
 
 ??? question "Reveal answer"
     By default, Spring rolls back transactions **only on unchecked exceptions** (`RuntimeException` and `Error`).
@@ -64,7 +64,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
         --8<-- "modules/07-spring-transactions/src/examples/java/lab/springtransactions/questions/Q05RollbackRulesCheckedVsUncheckedExample.java"
         ```
 
-### 6. What performance optimizations does `@Transactional(readOnly = true)` enable?
+### What performance optimizations does `@Transactional(readOnly = true)` enable?
 
 ??? question "Reveal answer"
     1. **Hibernate Optimization**: Sets `FlushMode.MANUAL`, disabling dirty checking snapshots and reducing CPU/memory overhead during commit.
@@ -76,7 +76,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
         --8<-- "modules/07-spring-transactions/src/examples/java/lab/springtransactions/questions/Q06ReadOnlyTransactionOptimizationExample.java"
         ```
 
-### 7. When should you use `TransactionTemplate` over declarative `@Transactional`?
+### When should you use `TransactionTemplate` over declarative `@Transactional`?
 
 ??? question "Reveal answer"
     `TransactionTemplate` provides programmatic transaction demarcation. Use it when:
@@ -89,7 +89,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
         --8<-- "modules/07-spring-transactions/src/examples/java/lab/springtransactions/questions/Q07TransactionTemplateProgrammaticExample.java"
         ```
 
-### 8. How should HikariCP connection pools be sized in production?
+### How should HikariCP connection pools be sized in production?
 
 ??? question "Reveal answer"
     HikariCP pool sizing follows the PostgreSQL empirical formula:
@@ -106,7 +106,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
 <!-- --8<-- [start:intermediate] -->
 ## Intermediate
 
-### 9. What is `TransactionSynchronizationManager` and how do lifecycle hooks work?
+### What is `TransactionSynchronizationManager` and how do lifecycle hooks work?
 
 ??? question "Reveal answer"
     `TransactionSynchronizationManager` manages `ThreadLocal` transaction state and registered `TransactionSynchronization` callbacks:
@@ -119,7 +119,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
         --8<-- "modules/07-spring-transactions/src/examples/java/lab/springtransactions/questions/Q09TransactionSynchronizationManagerExample.java"
         ```
 
-### 10. How does `@TransactionalEventListener` differ from standard `@EventListener`?
+### How does `@TransactionalEventListener` differ from standard `@EventListener`?
 
 ??? question "Reveal answer"
     Standard `@EventListener` executes immediately when `eventPublisher.publishEvent()` is called, regardless of active transaction state.
@@ -131,7 +131,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
         --8<-- "modules/07-spring-transactions/src/examples/java/lab/springtransactions/questions/Q10TransactionalEventListenerPhasesExample.java"
         ```
 
-### 11. How do transaction timeouts work and what happens when a query exceeds the timeout?
+### How do transaction timeouts work and what happens when a query exceeds the timeout?
 
 ??? question "Reveal answer"
     The `timeout` attribute sets the maximum allowable execution duration (in seconds) for the transaction.
@@ -143,7 +143,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
         --8<-- "modules/07-spring-transactions/src/examples/java/lab/springtransactions/questions/Q11TransactionTimeoutCancellationExample.java"
         ```
 
-### 12. How does `Propagation.NESTED` work with JDBC Savepoints?
+### How does `Propagation.NESTED` work with JDBC Savepoints?
 
 ??? question "Reveal answer"
     `Propagation.NESTED` executes within the existing physical database connection using JDBC **Savepoints**.
@@ -155,7 +155,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
         --8<-- "modules/07-spring-transactions/src/examples/java/lab/springtransactions/questions/Q12NestedPropagationSavepointsExample.java"
         ```
 
-### 13. What causes `UnexpectedRollbackException` and how do you prevent it?
+### What causes `UnexpectedRollbackException` and how do you prevent it?
 
 ??? question "Reveal answer"
     When `ServiceA` calls `ServiceB` (both `Propagation.REQUIRED`), they share one physical transaction. If `ServiceB` throws a `RuntimeException`, Spring marks the transaction as **`rollback-only`**.
@@ -167,7 +167,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
         --8<-- "modules/07-spring-transactions/src/examples/java/lab/springtransactions/questions/Q13UnexpectedRollbackExceptionExample.java"
         ```
 
-### 14. What happens when `@Async` is combined with `@Transactional`?
+### What happens when `@Async` is combined with `@Transactional`?
 
 ??? question "Reveal answer"
     `@Async` methods execute in a separate worker thread from a thread pool. Because Spring stores transaction state in `ThreadLocal` variables (`TransactionSynchronizationManager`), the calling transaction context is **not propagated** to the async thread.
@@ -179,7 +179,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
         --8<-- "modules/07-spring-transactions/src/examples/java/lab/springtransactions/questions/Q14AsyncMultithreadTransactionBoundaryExample.java"
         ```
 
-### 15. How does HikariCP connection leak detection work?
+### How does HikariCP connection leak detection work?
 
 ??? question "Reveal answer"
     Setting `leakDetectionThreshold` (e.g. `5000` ms) instructs HikariCP to track open connections. If a thread holds a connection without closing it longer than the threshold, HikariCP logs a warning stack trace showing where the connection was acquired, pinpointing unclosed connections or excessively long transactions.
@@ -189,7 +189,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
         --8<-- "modules/07-spring-transactions/src/examples/java/lab/springtransactions/questions/Q15HikariConnectionLeakDetectionExample.java"
         ```
 
-### 16. How does dynamic read-write splitting work with `AbstractRoutingDataSource`?
+### How does dynamic read-write splitting work with `AbstractRoutingDataSource`?
 
 ??? question "Reveal answer"
     `AbstractRoutingDataSource` dynamically selects a target `DataSource` at runtime.
@@ -201,7 +201,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
         --8<-- "modules/07-spring-transactions/src/examples/java/lab/springtransactions/questions/Q16ReadOnlyRoutingDataSourceExample.java"
         ```
 
-### 24. What is the contract of TransactionSynchronization lifecycle callbacks (beforeCommit, afterCommit, afterCompletion)?
+### What is the contract of TransactionSynchronization lifecycle callbacks (beforeCommit, afterCommit, afterCompletion)?
 
 ??? question "Reveal answer"
 
@@ -217,7 +217,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
         --8<-- "modules/07-spring-transactions/src/examples/java/lab/springtransactions/questions/Q24SynchronizationCallbackPhasesExample.java"
         ```
 
-### 25. How do you design replication-lag safe read-write splitting with AbstractRoutingDataSource?
+### How do you design replication-lag safe read-write splitting with AbstractRoutingDataSource?
 
 ??? question "Reveal answer"
 
@@ -238,7 +238,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
 <!-- --8<-- [start:senior] -->
 ## Senior
 
-### 17. What are the limitations of `ChainedTransactionManager` across multiple databases?
+### What are the limitations of `ChainedTransactionManager` across multiple databases?
 
 ??? question "Reveal answer"
     `ChainedTransactionManager` commits transactions sequentially in a best-effort 1PC pattern.
@@ -250,7 +250,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
         --8<-- "modules/07-spring-transactions/src/examples/java/lab/springtransactions/questions/Q17CustomTransactionManagerChainingExample.java"
         ```
 
-### 18. Contrast Two-Phase Commit (2PC / XA) with the Saga pattern for distributed transactions.
+### Contrast Two-Phase Commit (2PC / XA) with the Saga pattern for distributed transactions.
 
 ??? question "Reveal answer"
     - **2PC / XA**: Synchronously coordinates resource managers with prepare and commit phases. Guarantees ACID consistency across databases, but holds distributed locks, creating high latency, single-point-of-failure risks, and low scalability.
@@ -261,7 +261,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
         --8<-- "modules/07-spring-transactions/src/examples/java/lab/springtransactions/questions/Q18DistributedSagaVsTwoPhaseCommitExample.java"
         ```
 
-### 19. How does `ThreadLocal` transaction state behave across thread boundaries and virtual threads?
+### How does `ThreadLocal` transaction state behave across thread boundaries and virtual threads?
 
 ??? question "Reveal answer"
     `TransactionSynchronizationManager` relies on standard `ThreadLocal` instances. When offloading work to executors, child threads do not inherit transaction state unless explicit `TaskDecorator`s or context copiers are configured.
@@ -273,7 +273,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
         --8<-- "modules/07-spring-transactions/src/examples/java/lab/springtransactions/questions/Q19ThreadLocalTransactionStatePropagationExample.java"
         ```
 
-### 20. How does the Transactional Outbox Pattern ensure atomic database updates and event publishing?
+### How does the Transactional Outbox Pattern ensure atomic database updates and event publishing?
 
 ??? question "Reveal answer"
     The Transactional Outbox Pattern inserts both the business entity record and an outbox message record into the **same local database transaction**.
@@ -285,7 +285,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
         --8<-- "modules/07-spring-transactions/src/examples/java/lab/springtransactions/questions/Q20TransactionalOutboxPatternExample.java"
         ```
 
-### 21. How do you implement programmatic savepoint rollback using `TransactionStatus`?
+### How do you implement programmatic savepoint rollback using `TransactionStatus`?
 
 ??? question "Reveal answer"
     `TransactionStatus` provides `createSavepoint()`, `rollbackToSavepoint(savepoint)`, and `releaseSavepoint(savepoint)`.
@@ -297,7 +297,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
         --8<-- "modules/07-spring-transactions/src/examples/java/lab/springtransactions/questions/Q21ProgrammaticSavepointRollbackExample.java"
         ```
 
-### 26. How does the Transactional Outbox Pattern guarantee atomic event emission and what are the trade-offs of CDC vs polling?
+### How does the Transactional Outbox Pattern guarantee atomic event emission and what are the trade-offs of CDC vs polling?
 
 ??? question "Reveal answer"
 
@@ -325,7 +325,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
         --8<-- "modules/07-spring-transactions/src/examples/java/lab/springtransactions/questions/Q26CdcOutboxWalVsPollerExample.java"
         ```
 
-### 27. What causes heuristic hazards in XA Two-Phase Commit and why do modern microservices adopt Sagas?
+### What causes heuristic hazards in XA Two-Phase Commit and why do modern microservices adopt Sagas?
 
 ??? question "Reveal answer"
 
@@ -351,7 +351,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
         --8<-- "modules/07-spring-transactions/src/examples/java/lab/springtransactions/questions/Q27XaTwoPhaseCommitHeuristicHazardExample.java"
         ```
 
-### 28. How does HikariCP detect connection leaks using leakDetectionThreshold and thread stack tracing?
+### How does HikariCP detect connection leaks using leakDetectionThreshold and thread stack tracing?
 
 ??? question "Reveal answer"
 
@@ -368,7 +368,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
     **Production Consideration:** Set `leakDetectionThreshold` to 2–3 times the expected p99 transaction duration (e.g. 5000ms–10000ms) in staging and production to detect leaked connections before the pool starves.
 
     **Follow-up Questions:**
-    - How is the optimal database connection pool size calculated using the HikariCP formula? See [Database / SQL: Connection Pool Sizing](/topics/database-sql/questions.md#19-how-do-you-calculate-optimal-database-connection-pool-sizing-hikaricp-formula)
+    - How is the optimal database connection pool size calculated using the HikariCP formula? See [Database / SQL: Connection Pool Sizing](/topics/database-sql/questions.md#how-do-you-calculate-optimal-database-connection-pool-sizing-hikaricp-formula)
     - What Micrometer pool metrics monitor pending connection acquisition threads? See [Observability: Connection Pool Telemetry](/topics/observability/questions.md)
 
     ??? example "Example"
@@ -382,7 +382,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
 <!-- --8<-- [start:scenarios] -->
 ## Production Scenarios
 
-### 22. Production Incident: HikariCP connection pool starvation from slow third-party API in `@Transactional`. How do you diagnose and remediate?
+### Production Incident: HikariCP connection pool starvation from slow third-party API in `@Transactional`. How do you diagnose and remediate?
 
 ??? question "Reveal answer"
     **Symptom**: All microservice endpoints start timing out with `HikariPool - Connection is not available, request timed out after 30000ms`. Database CPU and I/O remain near zero.
@@ -399,7 +399,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
         --8<-- "modules/07-spring-transactions/src/examples/java/lab/springtransactions/questions/Q22HikariPoolStarvationScenarioExample.java"
         ```
 
-### 23. Data Incident: `UnexpectedRollbackException` and silent partial commit in multi-service propagation failure. How do you diagnose and remediate?
+### Data Incident: `UnexpectedRollbackException` and silent partial commit in multi-service propagation failure. How do you diagnose and remediate?
 
 ??? question "Reveal answer"
     **Symptom**: `UnexpectedRollbackException: Transaction silently rolled back because it has been marked as rollback-only` logged in production; parent service believed order creation succeeded because it caught the exception.
@@ -415,7 +415,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
         --8<-- "modules/07-spring-transactions/src/examples/java/lab/springtransactions/questions/Q23UnexpectedRollbackMultiServiceScenarioExample.java"
         ```
 
-### 29. Production Incident: Silent partial commit and UnexpectedRollbackException from swallowed exceptions in nested transactions
+### Production Incident: Silent partial commit and UnexpectedRollbackException from swallowed exceptions in nested transactions
 
 ??? question "Reveal answer"
 
@@ -432,8 +432,8 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
     **Production Consideration:** Use `Propagation.REQUIRES_NEW` if inner service failure should allow outer transactions to commit, or use programmatic Savepoints (`Propagation.NESTED`) to rollback only the inner work.
 
     **Follow-up Questions:**
-    - How does the JPA PersistenceContext react when a transaction is marked rollback-only? See [JPA / Hibernate: Entity Lifecycle](/topics/jpa-hibernate/questions.md#2-what-are-the-four-entity-lifecycle-states-in-jpa-and-how-do-transitions-occur)
-    - How do checked exceptions behave under default Spring rollback rules? See [Spring Transactions: Rollback Rules](/topics/spring-transactions/questions.md#5-what-are-springs-default-rollback-rules-and-how-do-checked-exceptions-behave)
+    - How does the JPA PersistenceContext react when a transaction is marked rollback-only? See [JPA / Hibernate: Entity Lifecycle](/topics/jpa-hibernate/questions.md#what-are-the-four-entity-lifecycle-states-in-jpa-and-how-do-transitions-occur)
+    - How do checked exceptions behave under default Spring rollback rules? See [Spring Transactions: Rollback Rules](/topics/spring-transactions/questions.md#what-are-springs-default-rollback-rules-and-how-do-checked-exceptions-behave)
 
     ??? example "Example"
 
@@ -441,7 +441,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
         --8<-- "modules/07-spring-transactions/src/examples/java/lab/springtransactions/questions/Q29PartialCommitSilentFailureScenarioExample.java"
         ```
 
-### 30. Production Incident: HikariCP connection pool starvation caused by un-timed remote HTTP calls inside @Transactional
+### Production Incident: HikariCP connection pool starvation caused by un-timed remote HTTP calls inside @Transactional
 
 ??? question "Reveal answer"
 
@@ -458,7 +458,7 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
     **Production Consideration:** Keep transactions as short as possible. Use `TransactionTemplate` or separate transactional services for database operations, and execute all external network I/O strictly outside transaction boundaries.
 
     **Follow-up Questions:**
-    - How does Tomcat worker thread starvation interact with HikariCP connection pool exhaustion? See [Spring MVC: Tomcat Worker Starvation](/topics/spring-mvc/questions.md#29-production-incident-tomcat-http-thread-pool-starvation-caused-by-un-timed-synchronous-downstream-calls)
+    - How does Tomcat worker thread starvation interact with HikariCP connection pool exhaustion? See [Spring MVC: Tomcat Worker Starvation](/topics/spring-mvc/questions.md#production-incident-tomcat-http-thread-pool-starvation-caused-by-un-timed-synchronous-downstream-calls)
     - How do circuit breakers and timeouts isolate downstream latency spikes? See [Resilience: Fault Tolerance Patterns](/topics/resilience/questions.md)
 
     ??? example "Example"
@@ -468,3 +468,69 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
         ```
 
 <!-- --8<-- [end:scenarios] -->
+
+## Practice Q&A
+
+Quick-recall questions. Answers are collapsed; think before revealing. The canonical
+versions of these questions, with runnable example classes, live in the sections above.
+
+### What does `@Transactional` do, and how should propagation be chosen?
+
+Merged from: §4 propagation + §15 REQUIRES_NEW risks
+
+??? question "Reveal answer"
+    - **A transaction interceptor applies a local resource boundary according to the selected manager.**
+    - **Mechanism:** REQUIRED joins or creates; REQUIRES_NEW suspends the outer scope and starts independently; NESTED usually uses savepoints where supported. SUPPORTS, MANDATORY, NOT_SUPPORTED, and NEVER constrain participation.
+    - **Failure:** an inner independent commit survives outer rollback; a suspended transaction may retain its connection while another is acquired, exhausting the pool.
+    - **Fix:** choose propagation from business atomicity, not annotation convenience. Test outer/inner failure combinations and manager capabilities against PostgreSQL.
+    - **Trade-off:** savepoints do not supply independent durability; not every manager supports nested semantics. Reactive transaction context differs from thread-bound JDBC.
+    - **Follow-up:** When can REQUIRED return normally inside but produce `UnexpectedRollbackException` outside?
+    - **Takeaway:** Draw commit boundaries before writing annotations.
+
+### Does `readOnly=true` guarantee fresh reads or prevent writes?
+
+Merged from: §4 read-only routing + §15 lazy-connection follow-up
+
+??? question "Reveal answer"
+    - **Read-only is a framework/driver hint and possibly a routing signal, not a universal write prohibition.**
+    - **Mechanism:** managers/providers may adjust JDBC settings and ORM flush behavior. A routing DataSource can choose a replica using transaction metadata, but must defer physical acquisition until that metadata exists.
+    - **Failure:** eager acquisition chooses the primary before the flag is established; replica reads violate read-your-writes even when monitored lag is small.
+    - **Fix:** verify acquisition timing and routing with integration tests, use a lazy connection proxy where needed, and keep correctness-critical reads on an appropriate consistency path.
+    - **Trade-off:** provider-specific read-only optimizations are not equivalent to skipping every dirty check; immutable reads still need freshness guarantees.
+    - **Follow-up:** What happens when a read-only method joins an existing write transaction?
+    - **Takeaway:** Routing and consistency are separate from the annotation's name.
+
+### Why does self-invocation bypass transactional advice?
+
+??? question "Reveal answer"
+    - **Proxy advice runs when a call crosses the proxy, not an internal `this` call.**
+    - **Mechanism:** JDK or class proxies intercept eligible external calls; private methods are not overridden, and final methods cannot receive class-proxy advice.
+    - **Failure:** a requested REQUIRES_NEW boundary silently does not occur. The same structural trap affects proxy-based caching and async execution.
+    - **Fix:** extract a separate service with an explicit responsibility or use `TransactionTemplate`. Self-proxy injection and weaving are options, but add coupling or operational complexity.
+    - **Verify:** assert observable commit/rollback behavior rather than merely checking that an annotation exists.
+    - **Follow-up:** Why might a mock-based unit test never detect this defect?
+    - **Takeaway:** Test the call path through the actual container boundary.
+
+### How do you guarantee rollback for a checked business failure?
+
+Merged from: §2 checked exceptions + §18.2
+
+??? question "Reveal answer"
+    - **Configure the rollback rule explicitly and let the relevant failure cross the boundary.**
+    - **Mechanism:** default Spring declarative behavior rolls back for unchecked exceptions and Error, not ordinary checked exceptions; explicit rules or configured global defaults can change this.
+    - **Failure:** catching and returning success can commit partial work; an already rollback-only transaction cannot be repaired by swallowing the exception.
+    - **Fix:** choose a narrow `rollbackFor` or a deliberate consistent policy; test the resulting database state after the proxied method exits.
+    - **Trade-off:** broad rollback on every Exception can roll back work for expected non-fatal outcomes. Compensating external effects remain necessary because local rollback cannot undo HTTP calls.
+    - **Follow-up:** Which exception rule wins when broad rollback and narrow no-rollback rules overlap?
+    - **Takeaway:** Rollback is a business contract, not an exception naming convention.
+
+### Are after-commit listeners a reliable replacement for an outbox?
+
+??? question "Reveal answer"
+    - **After-commit ordering prevents premature effects but does not make delivery durable.**
+    - **Mechanism:** a transactional listener runs at its configured completion phase; without a transaction it normally does not run unless fallback execution is enabled.
+    - **Failure:** a process dies after commit but before cache invalidation or event publication. A listener failure cannot undo the committed business transaction.
+    - **Fix:** use after-commit for best-effort local actions; persist must-deliver intent in the same transaction through an outbox. Any new transactional write after completion needs an appropriate new boundary.
+    - **Trade-off:** synchronous listeners add response latency; async listeners require bounded execution and context propagation. Neither is inherently recoverable after a crash.
+    - **Follow-up:** How do you prevent a failed listener from making the client retry an already-committed order?
+    - **Takeaway:** Correct timing is not durable delivery.

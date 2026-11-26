@@ -17,7 +17,7 @@ Discover how Hibernate tracks entity modifications through snapshot comparison, 
 
 The [question bank](questions.md) spans 23 structured questions across Basic, Intermediate, Senior, and Production Scenario levels with dedicated runnable code examples.
 
-Quick-recall drilling with collapsed answers lives in [Practice Q&A](practice.md).
+Quick-recall drilling with collapsed answers lives in [Practice Q&A](questions.md#practice-qa).
 
 ## Common Production Problems
 

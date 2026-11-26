@@ -5,7 +5,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
 <!-- --8<-- [start:basic] -->
 ## Basic
 
-### 1. What is the difference between safe and idempotent HTTP methods?
+### What is the difference between safe and idempotent HTTP methods?
 
 ??? question "Reveal answer"
     - **Safe Methods**: Read-only operations that do not modify server state (`GET`, `HEAD`, `OPTIONS`). Clients can issue them repeatedly without side effects.
@@ -17,7 +17,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
         --8<-- "modules/10-rest-api/src/examples/java/lab/restapi/questions/Q01HttpMethodsSemantics.java"
         ```
 
-### 2. When should a REST API return HTTP status codes `200`, `201`, `204`, `400`, `404`, and `422`?
+### When should a REST API return HTTP status codes `200`, `201`, `204`, `400`, `404`, and `422`?
 
 ??? question "Reveal answer"
     - `200 OK`: Standard successful response containing a body representation.
@@ -32,7 +32,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
         --8<-- "modules/10-rest-api/src/examples/java/lab/restapi/questions/Q02HttpStatusCodesOverview.java"
         ```
 
-### 3. What is the fundamental difference between `PUT` and `PATCH` in REST APIs?
+### What is the fundamental difference between `PUT` and `PATCH` in REST APIs?
 
 ??? question "Reveal answer"
     - `PUT` performs a **complete replacement** of the target resource. The client must transmit the full state representation. Any existing fields omitted from the payload are cleared or set to defaults.
@@ -43,7 +43,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
         --8<-- "modules/10-rest-api/src/examples/java/lab/restapi/questions/Q03PutVsPatch.java"
         ```
 
-### 4. What is the difference between REST and RPC style APIs?
+### What is the difference between REST and RPC style APIs?
 
 ??? question "Reveal answer"
     - **REST (Representational State Transfer)**: Resource-oriented. Models domain objects as nouns (`/api/orders`, `/api/users/42`) and uses standardized HTTP verbs (`GET`, `POST`, `PUT`, `DELETE`) for operations.
@@ -54,7 +54,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
         --8<-- "modules/10-rest-api/src/examples/java/lab/restapi/questions/Q04RestVsRpc.java"
         ```
 
-### 5. When should Path Variables be used versus Query Parameters?
+### When should Path Variables be used versus Query Parameters?
 
 ??? question "Reveal answer"
     - **Path Variables (`@PathVariable`)**: Used to identify specific resources or establish hierarchical identity (`/api/departments/{deptId}/employees/{empId}`). They are integral to the resource identity.
@@ -65,7 +65,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
         --8<-- "modules/10-rest-api/src/examples/java/lab/restapi/questions/Q05PathVariablesVsQueryParams.java"
         ```
 
-### 6. How do HTTP caching headers (`Cache-Control`, `ETag`, `Last-Modified`) work in RESTful services?
+### How do HTTP caching headers (`Cache-Control`, `ETag`, `Last-Modified`) work in RESTful services?
 
 ??? question "Reveal answer"
     - `Cache-Control`: Directs clients and intermediary CDNs/proxies on caching policies (`max-age`, `no-cache`, `no-store`, `must-revalidate`, `public`, `private`).
@@ -81,7 +81,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
 <!-- --8<-- [start:intermediate] -->
 ## Intermediate
 
-### 7. What is RFC 9457 Problem Details and how does Spring Boot 3+ support it?
+### What is RFC 9457 Problem Details and how does Spring Boot 3+ support it?
 
 ??? question "Reveal answer"
     RFC 9457 standardizes HTTP error payloads using `application/problem+json`. Standard members include `type`, `title`, `status`, `detail`, and `instance`, along with custom extension properties.
@@ -93,7 +93,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
         --8<-- "modules/10-rest-api/src/examples/java/lab/restapi/questions/Q07ProblemDetailsRfc9457.java"
         ```
 
-### 8. How do you implement robust idempotency for mutating `POST` endpoints?
+### How do you implement robust idempotency for mutating `POST` endpoints?
 
 ??? question "Reveal answer"
     1. Clients supply a unique `Idempotency-Key` UUID header.
@@ -107,7 +107,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
         --8<-- "modules/10-rest-api/src/examples/java/lab/restapi/questions/Q08IdempotentPostImplementation.java"
         ```
 
-### 9. How do `ETag` and `If-Match` headers prevent the "Lost Update" problem?
+### How do `ETag` and `If-Match` headers prevent the "Lost Update" problem?
 
 ??? question "Reveal answer"
     When clients read a shared resource, the server emits an `ETag: "<version>"`. When submitting updates via `PUT` or `PATCH`, the client must send `If-Match: "<version>"`.
@@ -119,7 +119,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
         --8<-- "modules/10-rest-api/src/examples/java/lab/restapi/questions/Q09OptimisticConcurrencyEtag.java"
         ```
 
-### 10. What are the trade-offs between Offset-based and Keyset (Cursor) pagination?
+### What are the trade-offs between Offset-based and Keyset (Cursor) pagination?
 
 ??? question "Reveal answer"
     - **Offset-based (`OFFSET N LIMIT M`)**: Simple to implement and supports jumping to page $N$. However, DB must scan and discard $N$ rows ($O(N + M)$), resulting in severe latency on deep pages and pagination drift if records are inserted during browsing.
@@ -130,7 +130,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
         --8<-- "modules/10-rest-api/src/examples/java/lab/restapi/questions/Q10PaginationStrategies.java"
         ```
 
-### 11. What are the common API versioning strategies and their trade-offs?
+### What are the common API versioning strategies and their trade-offs?
 
 ??? question "Reveal answer"
     1. **URI Path (`/api/v1/orders`)**: Most transparent, easily cached by CDNs and browser bookmarks, but creates URL proliferation.
@@ -143,7 +143,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
         --8<-- "modules/10-rest-api/src/examples/java/lab/restapi/questions/Q11ApiVersioningStrategies.java"
         ```
 
-### 12. How does request body validation work in Spring MVC and how are errors formatted?
+### How does request body validation work in Spring MVC and how are errors formatted?
 
 ??? question "Reveal answer"
     Annotating `@RequestBody` with `@Valid` triggers Jakarta Bean Validation. If invalid, Spring raises `MethodArgumentNotValidException`.
@@ -155,7 +155,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
         --8<-- "modules/10-rest-api/src/examples/java/lab/restapi/questions/Q12RequestBodyValidation.java"
         ```
 
-### 13. What is HATEOAS (Hypermedia As The Engine Of Application State)?
+### What is HATEOAS (Hypermedia As The Engine Of Application State)?
 
 ??? question "Reveal answer"
     HATEOAS represents Richardson Maturity Model Level 3. API responses embed hypermedia links (`_links`) alongside data, allowing clients to dynamically discover possible navigation transitions (e.g. `self`, `cancel`, `payment`, `receipt`) based on the current state of the resource.
@@ -165,7 +165,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
         --8<-- "modules/10-rest-api/src/examples/java/lab/restapi/questions/Q13HateoasHypermedia.java"
         ```
 
-### 24. How does RFC 9457 Problem Details format structured validation errors and custom extension properties?
+### How does RFC 9457 Problem Details format structured validation errors and custom extension properties?
 
 ??? question "Reveal answer"
 
@@ -181,7 +181,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
         --8<-- "modules/10-rest-api/src/examples/java/lab/restapi/questions/Q24ProblemDetailFieldErrorsExample.java"
         ```
 
-### 25. What is the IETF Idempotency-Key specification and how does it prevent duplicate mutating operations?
+### What is the IETF Idempotency-Key specification and how does it prevent duplicate mutating operations?
 
 ??? question "Reveal answer"
 
@@ -202,7 +202,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
 <!-- --8<-- [start:senior] -->
 ## Senior
 
-### 14. How should REST APIs handle bulk and batch operations with partial failures?
+### How should REST APIs handle bulk and batch operations with partial failures?
 
 ??? question "Reveal answer"
     - **All-or-Nothing Transactional**: Single transaction rollback on any failure, returning `400 Bad Request` or `422 Unprocessable Entity`.
@@ -213,7 +213,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
         --8<-- "modules/10-rest-api/src/examples/java/lab/restapi/questions/Q14BulkAndBatchOperations.java"
         ```
 
-### 15. What algorithms are used for API Rate Limiting and how does the server communicate limit exhaustion?
+### What algorithms are used for API Rate Limiting and how does the server communicate limit exhaustion?
 
 ??? question "Reveal answer"
     - **Algorithms**: Token Bucket, Leaky Bucket, Fixed Window Counter, Sliding Window Log/Counter.
@@ -224,7 +224,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
         --8<-- "modules/10-rest-api/src/examples/java/lab/restapi/questions/Q15RateLimitingAlgorithms.java"
         ```
 
-### 16. What is Mass Assignment vulnerability (CWE-915) and how do DTOs prevent it?
+### What is Mass Assignment vulnerability (CWE-915) and how do DTOs prevent it?
 
 ??? question "Reveal answer"
     Mass Assignment occurs when client HTTP request bodies are deserialized directly into persistent domain entities. Attackers add unexposed entity fields (e.g. `role: "ADMIN"`, `verified: true`, `balance: 99999`) to escalate privileges.
@@ -236,7 +236,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
         --8<-- "modules/10-rest-api/src/examples/java/lab/restapi/questions/Q16SecurityDtoMassAssignment.java"
         ```
 
-### 17. What standard HTTP security headers should every production REST API enforce?
+### What standard HTTP security headers should every production REST API enforce?
 
 ??? question "Reveal answer"
     - `Strict-Transport-Security` (HSTS): Enforces HTTPS connections.
@@ -250,7 +250,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
         --8<-- "modules/10-rest-api/src/examples/java/lab/restapi/questions/Q17RestApiSecurityHeaders.java"
         ```
 
-### 18. How do you design asynchronous long-running operations in REST?
+### How do you design asynchronous long-running operations in REST?
 
 ??? question "Reveal answer"
     1. Client triggers operation via `POST /api/reports`.
@@ -263,7 +263,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
         --8<-- "modules/10-rest-api/src/examples/java/lab/restapi/questions/Q18AsyncLongRunningRestOperations.java"
         ```
 
-### 19. How does Spring MVC internally execute HTTP Content Negotiation?
+### How does Spring MVC internally execute HTTP Content Negotiation?
 
 ??? question "Reveal answer"
     Spring MVC uses `ContentNegotiationManager` to determine the requested media types from `Accept` headers. It then iterates registered `HttpMessageConverter` beans and checks `canWrite(Class, MediaType)`. The first converter capable of writing the target object in the negotiated media type serializes the response.
@@ -273,7 +273,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
         --8<-- "modules/10-rest-api/src/examples/java/lab/restapi/questions/Q19ContentNegotiationInternals.java"
         ```
 
-### 26. What are the protocol differences between Strong and Weak ETags and how do they prevent Lost Updates via If-Match?
+### What are the protocol differences between Strong and Weak ETags and how do they prevent Lost Updates via If-Match?
 
 ??? question "Reveal answer"
 
@@ -290,8 +290,8 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
     **Production Consideration:** Generate Strong ETags using SHA-256 hashes of the canonical database representation or entity `@Version` numbers.
 
     **Follow-up Questions:**
-    - How do database isolation levels and write skew relate to HTTP conditional updates? See [Database / SQL: Isolation Anomalies](/topics/database-sql/questions.md#9-what-are-the-four-database-isolation-levels-and-their-corresponding-anomalies)
-    - How does Spring MVC support conditional requests with ShallowEtagHeaderFilter? See [Spring MVC: Caching Headers](/topics/spring-mvc/questions.md#16-how-do-http-caching-headers-cache-control-etag-work-in-spring-mvc)
+    - How do database isolation levels and write skew relate to HTTP conditional updates? See [Database / SQL: Isolation Anomalies](/topics/database-sql/questions.md#what-are-the-four-database-isolation-levels-and-their-corresponding-anomalies)
+    - How does Spring MVC support conditional requests with ShallowEtagHeaderFilter? See [Spring MVC: Caching Headers](/topics/spring-mvc/questions.md#how-do-http-caching-headers-cache-control-etag-work-in-spring-mvc)
 
     ??? example "Example"
 
@@ -299,7 +299,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
         --8<-- "modules/10-rest-api/src/examples/java/lab/restapi/questions/Q26StrongVsWeakEtagConditionalsExample.java"
         ```
 
-### 27. When should asynchronous REST APIs use polling status endpoints vs webhook callback delivery?
+### When should asynchronous REST APIs use polling status endpoints vs webhook callback delivery?
 
 ??? question "Reveal answer"
 
@@ -309,14 +309,14 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
 
     **Internal Mechanism:** Webhook dispatchers sign payloads with HMAC-SHA256 (`X-Hub-Signature-256`) using a shared secret; the client recalculates the hash to verify authenticity before processing.
 
-    **Example:** [Asynchronous REST operations](/topics/rest-api/questions.md#18-how-do-you-design-asynchronous-long-running-operations-in-rest).
+    **Example:** [Asynchronous REST operations](/topics/rest-api/questions.md#how-do-you-design-asynchronous-long-running-operations-in-rest).
 
     **Common Mistake:** Implementing webhooks without retry backoff or dead-letter queues, permanently dropping events when client webhooks experience transient downtime.
 
     **Production Consideration:** Support both: return `202 Accepted` with a polling `Location` URL, while optionally accepting a `callback_url` in the initial request body.
 
     **Follow-up Questions:**
-    - How does Servlet 3.0+ async processing release container worker threads while long jobs run? See [Spring MVC: Servlet Async Thread Model](/topics/spring-mvc/questions.md#18-how-does-servlet-30-asynchronous-request-processing-decouple-container-worker-threads)
+    - How does Servlet 3.0+ async processing release container worker threads while long jobs run? See [Spring MVC: Servlet Async Thread Model](/topics/spring-mvc/questions.md#how-does-servlet-30-asynchronous-request-processing-decouple-container-worker-threads)
     - How do circuit breakers protect outgoing webhook delivery services from cascading timeouts? See [Resilience: Fault Tolerance Patterns](/topics/resilience/questions.md)
 
     ??? example "Example"
@@ -325,7 +325,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
         --8<-- "modules/10-rest-api/src/examples/java/lab/restapi/questions/Q27WebhookVsPollingAsyncPatternExample.java"
         ```
 
-### 28. How does Jackson polymorphic deserialization introduce security vulnerabilities and how do type discriminators fix them?
+### How does Jackson polymorphic deserialization introduce security vulnerabilities and how do type discriminators fix them?
 
 ??? question "Reveal answer"
 
@@ -342,7 +342,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
     **Production Consideration:** Enforce strict type validation using Java records and sealed interface hierarchies with `@JsonTypeInfo(use = Id.NAME)` and `@JsonSubTypes`.
 
     **Follow-up Questions:**
-    - How do Java serialization filters (`jdk.serialFilter`) defend against legacy RMI gadget chains? See [Core Java: Serialization Security](/topics/core-java/questions.md#6-legacy-java-native-serialization-introduces-remote-code-execution-and-invariant-bypass-risks-how-do-you-safely-eliminate-it)
+    - How do Java serialization filters (`jdk.serialFilter`) defend against legacy RMI gadget chains? See [Core Java: Serialization Security](/topics/core-java/questions.md#legacy-java-native-serialization-introduces-remote-code-execution-and-invariant-bypass-risks-how-do-you-safely-eliminate-it)
     - How does Spring Security authenticate and authorize token payloads before deserialization? See [Spring Security: Authentication](/topics/spring-security/questions.md)
 
     ??? example "Example"
@@ -356,7 +356,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
 <!-- --8<-- [start:scenarios] -->
 ## Scenario
 
-### 20. Production Incident: Network timeout retry storm causes duplicate payment charges. How do you diagnose and fix it?
+### Production Incident: Network timeout retry storm causes duplicate payment charges. How do you diagnose and fix it?
 
 ??? question "Reveal answer"
     - **Root Cause**: Mobile/gateway clients encountered transient network timeouts on `POST /api/payments/charges` and automatically retried. Because the endpoint lacked idempotency controls, each retry created a new payment transaction.
@@ -367,7 +367,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
         --8<-- "modules/10-rest-api/src/examples/java/lab/restapi/questions/Q20PaymentDuplicateRetryIncident.java"
         ```
 
-### 21. Production Incident: Catalog search endpoint triggers JVM OutOfMemoryError and database CPU saturation. How do you resolve it?
+### Production Incident: Catalog search endpoint triggers JVM OutOfMemoryError and database CPU saturation. How do you resolve it?
 
 ??? question "Reveal answer"
     - **Root Cause**: `GET /api/catalog` allowed unbounded queries (`findAll()` without limit) or deep offset pagination (`offset=500000`), loading hundreds of thousands of rows into JVM heap memory.
@@ -378,7 +378,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
         --8<-- "modules/10-rest-api/src/examples/java/lab/restapi/questions/Q21UnboundedListOomIncident.java"
         ```
 
-### 22. Production Incident: Concurrent users overwrite each other's changes in collaborative document editing. How do you remediate?
+### Production Incident: Concurrent users overwrite each other's changes in collaborative document editing. How do you remediate?
 
 ??? question "Reveal answer"
     - **Root Cause**: The API allowed blind `PUT` operations without version validation, creating the classic "Lost Update" race condition where the last writer silently overwrites earlier changes.
@@ -389,7 +389,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
         --8<-- "modules/10-rest-api/src/examples/java/lab/restapi/questions/Q22LostUpdateCollaborativeEditingIncident.java"
         ```
 
-### 23. Production Incident: Flash sale traffic spike brings down checkout API. How do you design distributed rate limiting?
+### Production Incident: Flash sale traffic spike brings down checkout API. How do you design distributed rate limiting?
 
 ??? question "Reveal answer"
     - **Root Cause**: Flash sale traffic overwhelmed payment gateways and database connection pools.
@@ -400,7 +400,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
         --8<-- "modules/10-rest-api/src/examples/java/lab/restapi/questions/Q23DistributedRateLimitingOutage.java"
         ```
 
-### 29. Production Incident: Payment timeout retry storm causes multi-charge transactions due to missing idempotency keys
+### Production Incident: Payment timeout retry storm causes multi-charge transactions due to missing idempotency keys
 
 ??? question "Reveal answer"
 
@@ -417,7 +417,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
     **Production Consideration:** Require an `Idempotency-Key` header on all non-safe mutating requests. Store the key in Redis with a short distributed lock (e.g. 10s) and long-lived response cache (e.g. 24 hours). Return the cached response with the original HTTP status on any replay.
 
     **Follow-up Questions:**
-    - How does the Transactional Outbox Pattern ensure atomic payment state and event publishing? See [Spring Transactions: Transactional Outbox](/topics/spring-transactions/questions.md#26-how-does-the-transactional-outbox-pattern-guarantee-atomic-event-emission-and-what-are-the-trade-offs-of-cdc-vs-polling)
+    - How does the Transactional Outbox Pattern ensure atomic payment state and event publishing? See [Spring Transactions: Transactional Outbox](/topics/spring-transactions/questions.md#how-does-the-transactional-outbox-pattern-guarantee-atomic-event-emission-and-what-are-the-trade-offs-of-cdc-vs-polling)
     - How do distributed Redis locks (`SET NX PX`) prevent race conditions between simultaneous retries? See [Caching / Redis: Distributed Locks](/topics/caching-redis/questions.md)
 
     ??? example "Example"
@@ -426,7 +426,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
         --8<-- "modules/10-rest-api/src/examples/java/lab/restapi/questions/Q29RetryStormPaymentDuplicateScenarioExample.java"
         ```
 
-### 30. Production Incident: Deeply nested relational API expansion causes JVM heap memory saturation and high GC pauses
+### Production Incident: Deeply nested relational API expansion causes JVM heap memory saturation and high GC pauses
 
 ??? question "Reveal answer"
 
@@ -443,8 +443,8 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
     **Production Consideration:** Limit expansion depth to a maximum of 2 levels; enforce strict pagination on all child collections (`max_items=20`); and compute payload complexity budgets at the API gateway before executing queries.
 
     **Follow-up Questions:**
-    - Why does combining JOIN FETCH on collections with Spring Data pagination cause memory leaks? See [JPA / Hibernate: JOIN FETCH Pagination Hazard](/topics/jpa-hibernate/questions.md#27-why-is-combining-join-fetch-on-a-to-many-association-with-pagination-dangerous-and-how-do-you-redesign-it-using-two-phase-id-pagination-or-batch-fetching)
-    - How do JVM garbage collectors (G1 vs ZGC) respond to massive object allocation spikes? See [JVM: Garbage Collection](/topics/jvm/questions.md#3-how-is-jvm-memory-divided-between-stack-and-heap)
+    - Why does combining JOIN FETCH on collections with Spring Data pagination cause memory leaks? See [JPA / Hibernate: JOIN FETCH Pagination Hazard](/topics/jpa-hibernate/questions.md#why-is-combining-join-fetch-on-a-to-many-association-with-pagination-dangerous-and-how-do-you-redesign-it-using-two-phase-id-pagination-or-batch-fetching)
+    - How do JVM garbage collectors (G1 vs ZGC) respond to massive object allocation spikes? See [JVM: Garbage Collection](/topics/jvm/questions.md#how-is-jvm-memory-divided-between-stack-and-heap)
 
     ??? example "Example"
 
@@ -453,3 +453,33 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
         ```
 
 <!-- --8<-- [end:scenarios] -->
+
+## Practice Q&A
+
+Quick-recall questions. Answers are collapsed; think before revealing. The canonical
+versions of these questions, with runnable example classes, live in the sections above.
+
+### How do you implement an idempotency state machine without a commit gap?
+
+??? question "Reveal answer"
+    - **Atomically connect a scoped operation identity to its committed business result.**
+    - **Mechanism:** a unique `(principal/tenant, key)` reservation excludes duplicate execution; a canonical request fingerprint rejects key reuse for different intent; completed requests replay a stable result.
+    - **Failure:** business commit followed by independent completion can leave IN_PROGRESS forever. A lease takeover without checking prior business outcome can create another order.
+    - **Fix:** commit business state and durable completion together where possible; otherwise persist operation identity in the business record and reconcile unknown outcomes before retrying. Fence competing owners.
+    - **Trade-off:** define retention, in-progress responses, result replay authorization, and which failures may be retried. A lease alone does not close the business-effect gap.
+    - **Follow-up:** How does a retry after credential or ownership changes avoid exposing an old response?
+    - **Takeaway:** Idempotency is durable identity plus atomic outcome, not just a cached response.
+
+### How should an API expose stable, safe error details?
+
+Merged from: §4 REST errors + §18.1
+Also relevant: [Spring MVC](../spring-mvc/index.md)
+
+??? question "Reveal answer"
+    - **Map domain failures to documented HTTP semantics using a stable Problem Details contract.**
+    - **Mechanism:** `@RestControllerAdvice` maps controller/service errors; security/filter errors may need their own entry point or handler. RFC 9457 defines standard fields and allows extensions.
+    - **Failure:** raw exception messages expose SQL or secrets; returning 200 prevents meaningful retries and monitoring. Not every exception is a safe client error.
+    - **Fix:** classify validation, authentication, authorization, conflict, dependency failure, and defects; expose safe codes and correlation IDs; log server failures once with protected detail.
+    - **Trade-off:** 409 versus 422 for idempotency mismatch is a contract choice requiring documentation; correlation identifiers must be bounded and sanitized.
+    - **Follow-up:** How do clients evolve without parsing human-readable error text?
+    - **Takeaway:** Error responses are a versioned public API.

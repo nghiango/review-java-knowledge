@@ -6,7 +6,7 @@
 
 ---
 
-### 1. What does `Stream::gather` add that `map` and `filter` cannot do?
+### What does `Stream::gather` add that `map` and `filter` cannot do?
 
 ??? question "Reveal answer"
 
@@ -24,7 +24,7 @@
 
 ---
 
-### 2. What is the purpose of unnamed variables and patterns (`_`) in Java 25?
+### What is the purpose of unnamed variables and patterns (`_`) in Java 25?
 
 ??? question "Reveal answer"
 
@@ -42,7 +42,7 @@
 
 ---
 
-### 3. What does the Foreign Function & Memory (FFM) API replace in backend architectures?
+### What does the Foreign Function & Memory (FFM) API replace in backend architectures?
 
 ??? question "Reveal answer"
 
@@ -60,7 +60,7 @@
 
 ---
 
-### 4. What happens to `System.getSecurityManager()` on Java 25?
+### What happens to `System.getSecurityManager()` on Java 25?
 
 ??? question "Reveal answer"
 
@@ -78,7 +78,7 @@
 
 ---
 
-### 5. What are Scoped Values and how do they improve on `ThreadLocal`?
+### What are Scoped Values and how do they improve on `ThreadLocal`?
 
 ??? question "Reveal answer"
 
@@ -96,7 +96,7 @@
 
 ---
 
-### 6. What do flexible constructor bodies allow in Java 25?
+### What do flexible constructor bodies allow in Java 25?
 
 ??? question "Reveal answer"
 
@@ -114,7 +114,7 @@
 
 ---
 
-### 7. Why do `sun.misc.Unsafe` memory methods emit warnings in Java 25?
+### Why do `sun.misc.Unsafe` memory methods emit warnings in Java 25?
 
 ??? question "Reveal answer"
 
@@ -132,7 +132,7 @@
 
 ---
 
-### 8. What is a compact source file and instance `main` method?
+### What is a compact source file and instance `main` method?
 
 ??? question "Reveal answer"
 
@@ -150,7 +150,7 @@
 
 ---
 
-### 9. How do `windowFixed`, `windowSliding`, `scan`, and `fold` differ in Stream Gatherers?
+### How do `windowFixed`, `windowSliding`, `scan`, and `fold` differ in Stream Gatherers?
 
 ??? question "Reveal answer"
 
@@ -168,7 +168,7 @@
 
 ---
 
-### 10. How does an `Arena` bound the lifetime of native off-heap memory?
+### How does an `Arena` bound the lifetime of native off-heap memory?
 
 ??? question "Reveal answer"
 
@@ -186,7 +186,7 @@
 
 ---
 
-### 11. Does `synchronized` still pin virtual threads to carrier threads on Java 25?
+### Does `synchronized` still pin virtual threads to carrier threads on Java 25?
 
 ??? question "Reveal answer"
 
@@ -204,7 +204,7 @@
 
 ---
 
-### 12. What changed regarding Garbage Collection defaults in Java 25?
+### What changed regarding Garbage Collection defaults in Java 25?
 
 ??? question "Reveal answer"
 
@@ -222,7 +222,7 @@
 
 ---
 
-### 13. How does JSpecify `@NullMarked` change a public API contract in Spring Boot 4?
+### How does JSpecify `@NullMarked` change a public API contract in Spring Boot 4?
 
 ??? question "Reveal answer"
 
@@ -240,7 +240,7 @@
 
 ---
 
-### 14. How does first-class API versioning work in Spring MVC and WebFlux 7?
+### How does first-class API versioning work in Spring MVC and WebFlux 7?
 
 ??? question "Reveal answer"
 
@@ -258,7 +258,7 @@
 
 ---
 
-### 15. What is `RestTestClient` and how does it compare to `MockMvc` and `WebTestClient`?
+### What is `RestTestClient` and how does it compare to `MockMvc` and `WebTestClient`?
 
 ??? question "Reveal answer"
 
@@ -276,7 +276,7 @@
 
 ---
 
-### 16. How does Spring Framework 7 core retry compare to Resilience4j?
+### How does Spring Framework 7 core retry compare to Resilience4j?
 
 ??? question "Reveal answer"
 
@@ -294,7 +294,7 @@
 
 ---
 
-### 17. In what order should a senior engineer plan a Java 21 / Boot 3.5 to Java 25 / Boot 4 migration?
+### In what order should a senior engineer plan a Java 21 / Boot 3.5 to Java 25 / Boot 4 migration?
 
 ??? question "Reveal answer"
 
@@ -318,7 +318,7 @@
 
 ---
 
-### 18. A feature silently stops working after upgrading to Spring Boot 4. How do you diagnose the cause?
+### A feature silently stops working after upgrading to Spring Boot 4. How do you diagnose the cause?
 
 ??? question "Reveal answer"
 
@@ -342,7 +342,7 @@
 
 ---
 
-### 19. How do you classify upgrade changes across compile-time, startup-time, and production-traffic failure stages?
+### How do you classify upgrade changes across compile-time, startup-time, and production-traffic failure stages?
 
 ??? question "Reveal answer"
 
@@ -369,7 +369,7 @@
 
 ---
 
-### 20. A teammate insists on keeping every `ReentrantLock` rewrite made for Java 21 virtual threads. How do you evaluate this decision?
+### A teammate insists on keeping every `ReentrantLock` rewrite made for Java 21 virtual threads. How do you evaluate this decision?
 
 ??? question "Reveal answer"
 
@@ -393,7 +393,7 @@
 
 ---
 
-### 21. What replaces `SecurityManager`-based authorization in modern Java 25 microservices?
+### What replaces `SecurityManager`-based authorization in modern Java 25 microservices?
 
 ??? question "Reveal answer"
 
@@ -417,7 +417,7 @@
 
 ---
 
-### 22. After a Java 25 upgrade, a high-throughput sequence generator hangs under load. Thread dumps show dozens of virtual threads parked on a `ReentrantLock`. What happened?
+### After a Java 25 upgrade, a high-throughput sequence generator hangs under load. Thread dumps show dozens of virtual threads parked on a `ReentrantLock`. What happened?
 
 ??? question "Reveal answer"
 
@@ -441,7 +441,7 @@
 
 ---
 
-### 23. Following a Spring Boot 4 canary deployment, messages are not reaching downstream queues, but health checks remain green and zero error logs are generated. How do you triage and resolve this?
+### Following a Spring Boot 4 canary deployment, messages are not reaching downstream queues, but health checks remain green and zero error logs are generated. How do you triage and resolve this?
 
 ??? question "Reveal answer"
 

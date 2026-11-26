@@ -10,7 +10,7 @@ Answers are collapsed. Reason from prose first, then open the example.
 <!-- --8<-- [start:basic] -->
 ## Basic
 
-### 1. What does `Stream::gather` add that `map` and `filter` cannot?
+### What does `Stream::gather` add that `map` and `filter` cannot?
 
 ??? question "Reveal answer"
 
@@ -25,7 +25,7 @@ Answers are collapsed. Reason from prose first, then open the example.
         --8<-- "tracks/java25-boot4/modules/01-core-java/src/examples/java/lab/java25boot4/corejava/questions/Q01StreamGatherersWindowFixedExample.java"
         ```
 
-### 2. What do flexible constructor bodies allow?
+### What do flexible constructor bodies allow?
 
 ??? question "Reveal answer"
 
@@ -40,7 +40,7 @@ Answers are collapsed. Reason from prose first, then open the example.
         --8<-- "tracks/java25-boot4/modules/01-core-java/src/examples/java/lab/java25boot4/corejava/questions/Q02FlexibleConstructorBodiesExample.java"
         ```
 
-### 3. What are unnamed variables for?
+### What are unnamed variables for?
 
 ??? question "Reveal answer"
 
@@ -55,7 +55,7 @@ Answers are collapsed. Reason from prose first, then open the example.
         --8<-- "tracks/java25-boot4/modules/01-core-java/src/examples/java/lab/java25boot4/corejava/questions/Q03UnnamedVariablesAndPatternsExample.java"
         ```
 
-### 4. Can you pattern-match a primitive type in `instanceof` and `switch`?
+### Can you pattern-match a primitive type in `instanceof` and `switch`?
 
 ??? question "Reveal answer"
 
@@ -75,7 +75,7 @@ Answers are collapsed. Reason from prose first, then open the example.
 <!-- --8<-- [start:intermediate] -->
 ## Intermediate
 
-### 5. `windowFixed`, `windowSliding`, `scan` and `fold` — when do you use each?
+### `windowFixed`, `windowSliding`, `scan` and `fold` — when do you use each?
 
 ??? question "Reveal answer"
 
@@ -97,7 +97,7 @@ Answers are collapsed. Reason from prose first, then open the example.
         --8<-- "tracks/java25-boot4/modules/01-core-java/src/examples/java/lab/java25boot4/corejava/questions/Q05StreamGatherersSlidingAndScanExample.java"
         ```
 
-### 6. Does `synchronized` still pin a carrier thread on Java 25?
+### Does `synchronized` still pin a carrier thread on Java 25?
 
 ??? question "Reveal answer"
 
@@ -119,7 +119,7 @@ Answers are collapsed. Reason from prose first, then open the example.
         --8<-- "tracks/java25-boot4/modules/01-core-java/src/examples/java/lab/java25boot4/corejava/questions/Q06SynchronizedVirtualThreadUnpinningExample.java"
         ```
 
-### 7. Do primitive patterns match `null`?
+### Do primitive patterns match `null`?
 
 ??? question "Reveal answer"
 
@@ -139,7 +139,7 @@ Answers are collapsed. Reason from prose first, then open the example.
         --8<-- "tracks/java25-boot4/modules/01-core-java/src/examples/java/lab/java25boot4/corejava/questions/Q07PrimitivePatternNullSafetyExample.java"
         ```
 
-### 8. What happens when a primitive pattern is followed by a narrowing cast?
+### What happens when a primitive pattern is followed by a narrowing cast?
 
 ??? question "Reveal answer"
 
@@ -165,7 +165,7 @@ Answers are collapsed. Reason from prose first, then open the example.
 <!-- --8<-- [start:senior] -->
 ## Senior
 
-### 9. You are upgrading a Java 21 service to Java 25. How do you retire the pinning workarounds?
+### You are upgrading a Java 21 service to Java 25. How do you retire the pinning workarounds?
 
 ??? question "Reveal answer"
 
@@ -198,7 +198,7 @@ Answers are collapsed. Reason from prose first, then open the example.
         --8<-- "tracks/java25-boot4/modules/01-core-java/src/examples/java/lab/java25boot4/corejava/questions/Q09LockWorkaroundMigrationExample.java"
         ```
 
-### 10. Scoped values or `ThreadLocal` for request-scoped context on virtual threads?
+### Scoped values or `ThreadLocal` for request-scoped context on virtual threads?
 
 ??? question "Reveal answer"
 
@@ -229,7 +229,7 @@ Answers are collapsed. Reason from prose first, then open the example.
         --8<-- "tracks/java25-boot4/modules/01-core-java/src/examples/java/lab/java25boot4/corejava/questions/Q10ScopedValuesRequestContextExample.java"
         ```
 
-### 11. How do you make primitive pattern matching safe?
+### How do you make primitive pattern matching safe?
 
 ??? question "Reveal answer"
 
@@ -259,7 +259,7 @@ Answers are collapsed. Reason from prose first, then open the example.
         --8<-- "tracks/java25-boot4/modules/01-core-java/src/examples/java/lab/java25boot4/corejava/questions/Q11GuardedPrimitivePatternExample.java"
         ```
 
-### 12. Is a hand-written `ReentrantLock` safe if an exception can be thrown while it is held?
+### Is a hand-written `ReentrantLock` safe if an exception can be thrown while it is held?
 
 ??? question "Reveal answer"
 
@@ -294,7 +294,7 @@ Answers are collapsed. Reason from prose first, then open the example.
 <!-- --8<-- [start:scenarios] -->
 ## Scenario
 
-### 13. After a Java 25 upgrade, one subsystem stops responding under load. Threads are parked on a single lock. What happened?
+### After a Java 25 upgrade, one subsystem stops responding under load. Threads are parked on a single lock. What happened?
 
 ??? question "Reveal answer"
 

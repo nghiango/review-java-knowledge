@@ -80,5 +80,5 @@ focus on composing them into one defensible system.
 - [Interview Questions](questions.md)
 - [Exercises](exercises.md)
 - [Solutions](solutions.md)
-- [Architecture practice](../architecture/practice.md)
-- [Distributed data practice](../distributed-data-patterns/practice.md)
+- [Architecture practice](../architecture/questions.md#practice-qa)
+- [Distributed data practice](../distributed-data-patterns/questions.md#practice-qa)

@@ -1,6 +1,6 @@
 # Concurrency
 
-[Practice Q&A](practice.md) — senior-depth synchronization, capacity, and failure diagnosis.
+[Practice Q&A](questions.md#practice-qa) — senior-depth synchronization, capacity, and failure diagnosis.
 
 ## Why this matters
 

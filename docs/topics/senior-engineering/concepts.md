@@ -34,6 +34,7 @@ A standard ADR contains:
 ## 2. Code Review as Mentorship
 
 Code reviews serve two primary functions:
+
 1. **Defensive Quality Gate**: Catching architectural flaws, security vulnerabilities (SQLi, IDOR), concurrency race conditions, and unhandled failure paths before production.
 2. **Knowledge Sharing & Mentorship**: Leveling up teammates, reinforcing domain idioms, and establishing shared engineering norms.
 

@@ -448,5 +448,5 @@ read freshness, shadow rebuild, and regional recovery before starting notificati
 - [Concepts](concepts.md)
 - [Interview Questions](questions.md)
 - [Payments](practice-payments.md)
-- [Outbox, inbox, and saga mechanisms](../distributed-data-patterns/practice.md)
+- [Outbox, inbox, and saga mechanisms](../distributed-data-patterns/questions.md#practice-qa)
 - [Next: Notifications](practice-notifications.md)

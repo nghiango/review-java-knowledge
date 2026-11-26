@@ -1,6 +1,6 @@
 # Resilience
 
-[Practice Q&A](practice.md) — senior-depth rate limits, shedding, and deadline budgets.
+[Practice Q&A](questions.md#practice-qa) — senior-depth rate limits, shedding, and deadline budgets.
 
 In microservice and distributed architectures, network latency, hardware degradation, remote outages,
 and concurrency bottlenecks are inevitable. Resilience is the discipline of designing software to absorb,

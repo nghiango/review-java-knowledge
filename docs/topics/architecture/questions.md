@@ -7,7 +7,7 @@ Comprehensive, battle-tested interview questions exploring software architecture
 <!-- --8<-- [start:basic] -->
 ## Basic Questions
 
-### 1. How does Hexagonal (Ports & Adapters) Architecture differ from traditional Layered Architecture?
+### How does Hexagonal (Ports & Adapters) Architecture differ from traditional Layered Architecture?
 
 ??? question "Reveal answer"
     In traditional Layered Architecture, dependencies flow top-to-bottom: Web Controller $\to$ Service $\to$ Repository $\to$ Database. The business domain depends directly on the persistence layer, fostering a database-driven mindset where entity models mirror database tables and infrastructure concerns leak into business logic.
@@ -17,7 +17,7 @@ Comprehensive, battle-tested interview questions exploring software architecture
     ??? example "Example"
         --8<-- "modules/28-architecture/src/examples/java/lab/architecture/questions/Q01LayeredVsHexagonalExample.java"
 
-### 2. What is an Anemic Domain Model, and why is it considered an anti-pattern compared to a Rich Domain Model?
+### What is an Anemic Domain Model, and why is it considered an anti-pattern compared to a Rich Domain Model?
 
 ??? question "Reveal answer"
     An **Anemic Domain Model** consists of entity classes that are mere data bags—containing private fields with public getters and setters and zero business logic. All business rules, calculations, and invariant validations are placed into procedural service classes. This violates object-oriented encapsulation: any caller can mutate internal fields into invalid states, validation logic is duplicated across multiple services, and state transitions cannot be guaranteed.
@@ -27,7 +27,7 @@ Comprehensive, battle-tested interview questions exploring software architecture
     ??? example "Example"
         --8<-- "modules/28-architecture/src/examples/java/lab/architecture/questions/Q02AnemicVsRichDomainExample.java"
 
-### 3. In Domain-Driven Design, what distinguishes an Entity from a Value Object?
+### In Domain-Driven Design, what distinguishes an Entity from a Value Object?
 
 ??? question "Reveal answer"
     An **Entity** has a persistent thread of identity that remains constant across time and mutable state changes. Two entities with identical attributes but different unique identifiers (e.g., UUID or database ID) represent two distinct business objects.
@@ -37,7 +37,7 @@ Comprehensive, battle-tested interview questions exploring software architecture
     ??? example "Example"
         --8<-- "modules/28-architecture/src/examples/java/lab/architecture/questions/Q03EntityVsValueObjectExample.java"
 
-### 4. What is a DDD Aggregate and an Aggregate Root, and what rules govern their boundaries?
+### What is a DDD Aggregate and an Aggregate Root, and what rules govern their boundaries?
 
 ??? question "Reveal answer"
     An **Aggregate** is an encapsulation boundary around a cluster of associated entities and value objects treated as a single unit for data changes and transactional consistency.
@@ -51,7 +51,7 @@ Comprehensive, battle-tested interview questions exploring software architecture
     ??? example "Example"
         --8<-- "modules/28-architecture/src/examples/java/lab/architecture/questions/Q04AggregateRootBoundaryExample.java"
 
-### 5. What is the difference between a Domain Service and an Application Service?
+### What is the difference between a Domain Service and an Application Service?
 
 ??? question "Reveal answer"
     A **Domain Service** represents pure business logic or calculations that naturally span multiple aggregates or do not belong to a single entity (e.g., `CurrencyExchangeDomainService`, `TaxCalculationService`). It operates purely on domain objects, enforces business rules, and performs **zero I/O** (no database calls, no network requests, no framework dependencies).
@@ -61,7 +61,7 @@ Comprehensive, battle-tested interview questions exploring software architecture
     ??? example "Example"
         --8<-- "modules/28-architecture/src/examples/java/lab/architecture/questions/Q05DomainVsApplicationServiceExample.java"
 
-### 6. What is CQRS (Command Query Responsibility Segregation) and when should it be chosen?
+### What is CQRS (Command Query Responsibility Segregation) and when should it be chosen?
 
 ??? question "Reveal answer"
     CQRS is an architectural pattern that separates the data model for mutating operations (Commands) from the data model for reading operations (Queries).
@@ -74,7 +74,7 @@ Comprehensive, battle-tested interview questions exploring software architecture
     ??? example "Example"
         --8<-- "modules/28-architecture/src/examples/java/lab/architecture/questions/Q06CqrsSeparationExample.java"
 
-### 7. What are the trade-offs between synchronous RPC and asynchronous Event-Driven messaging?
+### What are the trade-offs between synchronous RPC and asynchronous Event-Driven messaging?
 
 ??? question "Reveal answer"
     - **Synchronous RPC (REST / gRPC)**:
@@ -87,7 +87,7 @@ Comprehensive, battle-tested interview questions exploring software architecture
     ??? example "Example"
         --8<-- "modules/28-architecture/src/examples/java/lab/architecture/questions/Q07SyncVsAsyncEventExample.java"
 
-### 8. What is a Modular Monolith and how does it compare to Microservices?
+### What is a Modular Monolith and how does it compare to Microservices?
 
 ??? question "Reveal answer"
     A **Modular Monolith** is a software system deployed as a single runtime process (e.g., one Spring Boot JAR), but internally divided into strict, decoupled modules aligned with business bounded contexts. Modules communicate strictly via public Java API contracts or in-memory Spring Application Events, with direct cross-module database access forbidden.
@@ -103,7 +103,7 @@ Comprehensive, battle-tested interview questions exploring software architecture
 <!-- --8<-- [start:intermediate] -->
 ## Intermediate Questions
 
-### 9. How are Driving and Driven Ports implemented and tested in Hexagonal Architecture?
+### How are Driving and Driven Ports implemented and tested in Hexagonal Architecture?
 
 ??? question "Reveal answer"
     In Hexagonal Architecture:
@@ -116,7 +116,7 @@ Comprehensive, battle-tested interview questions exploring software architecture
     ??? example "Example"
         --8<-- "modules/28-architecture/src/examples/java/lab/architecture/questions/Q09PortsAndAdaptersExample.java"
 
-### 10. How can ArchUnit fitness functions prevent architectural erosion in CI?
+### How can ArchUnit fitness functions prevent architectural erosion in CI?
 
 ??? question "Reveal answer"
     Architectural erosion occurs when developers take shortcuts—such as controllers injecting repositories directly, domain entities importing JPA annotations, or modules cross-querying foreign database tables. Over time, clean boundaries degrade into a "big ball of mud".
@@ -126,7 +126,7 @@ Comprehensive, battle-tested interview questions exploring software architecture
     ??? example "Example"
         --8<-- "modules/28-architecture/src/examples/java/lab/architecture/questions/Q10ArchUnitFitnessRuleExample.java"
 
-### 11. How do Domain Events decouple business side effects within an aggregate lifecycle?
+### How do Domain Events decouple business side effects within an aggregate lifecycle?
 
 ??? question "Reveal answer"
     When a business operation completes inside an Aggregate Root (e.g., `order.cancel()`), secondary side effects are often required: sending a customer confirmation email, restocking inventory, and updating an analytics dashboard.
@@ -136,7 +136,7 @@ Comprehensive, battle-tested interview questions exploring software architecture
     ??? example "Example"
         --8<-- "modules/28-architecture/src/examples/java/lab/architecture/questions/Q11DomainEventPublishingExample.java"
 
-### 12. What is a Bounded Context, and how does an Anti-Corruption Layer (ACL) protect a new domain?
+### What is a Bounded Context, and how does an Anti-Corruption Layer (ACL) protect a new domain?
 
 ??? question "Reveal answer"
     A **Bounded Context** is an explicit boundary within which a specific domain model applies. The meaning of words and models outside that boundary may differ completely.
@@ -146,7 +146,7 @@ Comprehensive, battle-tested interview questions exploring software architecture
     ??? example "Example"
         --8<-- "modules/28-architecture/src/examples/java/lab/architecture/questions/Q12AntiCorruptionLayerExample.java"
 
-### 13. How does Event Sourcing rehydrate entity state, and what are its core advantages?
+### How does Event Sourcing rehydrate entity state, and what are its core advantages?
 
 ??? question "Reveal answer"
     In Event Sourcing, instead of storing the latest state as a mutable row in a database, all changes are stored as an append-only stream of immutable domain events.
@@ -161,7 +161,7 @@ Comprehensive, battle-tested interview questions exploring software architecture
     ??? example "Example"
         --8<-- "modules/28-architecture/src/examples/java/lab/architecture/questions/Q13EventSourcingHydrationExample.java"
 
-### 14. In CQRS, how are read-model projections updated, and how do you handle eventual consistency?
+### In CQRS, how are read-model projections updated, and how do you handle eventual consistency?
 
 ??? question "Reveal answer"
     In CQRS, whenever the Command side appends an event or commits a state mutation, it publishes a domain event. An asynchronous projector listens to these events and updates a denormalized read model (e.g., updating an Elasticsearch document or a PostgreSQL reporting table).
@@ -175,7 +175,7 @@ Comprehensive, battle-tested interview questions exploring software architecture
     ??? example "Example"
         --8<-- "modules/28-architecture/src/examples/java/lab/architecture/questions/Q14CqrsProjectionExample.java"
 
-### 15. How does Spring Modulith detect module boundaries and guarantee event delivery?
+### How does Spring Modulith detect module boundaries and guarantee event delivery?
 
 ??? question "Reveal answer"
     **Boundary Detection**:
@@ -187,7 +187,7 @@ Comprehensive, battle-tested interview questions exploring software architecture
     ??? example "Example"
         --8<-- "modules/28-architecture/src/examples/java/lab/architecture/questions/Q15SpringModulithVerificationExample.java"
 
-### 16. How does Optimistic Concurrency Control protect Aggregate Roots in high-concurrency environments?
+### How does Optimistic Concurrency Control protect Aggregate Roots in high-concurrency environments?
 
 ??? question "Reveal answer"
     In high-concurrency systems, multiple threads or nodes may attempt to modify the same Aggregate Root simultaneously. If both threads load version $v=1$, perform local modifications, and write back, the second write silently overwrites the first (Lost Update anomaly).
@@ -207,7 +207,7 @@ Comprehensive, battle-tested interview questions exploring software architecture
 <!-- --8<-- [start:senior] -->
 ## Senior Questions
 
-### 17. How do you safely migrate a legacy monolith to microservices using the Strangler Fig pattern?
+### How do you safely migrate a legacy monolith to microservices using the Strangler Fig pattern?
 
 ??? question "Reveal answer"
     The **Strangler Fig pattern** gradually replaces specific functionality of a monolithic system with new microservices until the legacy monolith is completely decommissioned, avoiding risky "big bang" rewrites.
@@ -223,7 +223,7 @@ Comprehensive, battle-tested interview questions exploring software architecture
     ??? example "Example"
         --8<-- "modules/28-architecture/src/examples/java/lab/architecture/questions/Q17StranglerFigPatternExample.java"
 
-### 18. What is the Dual-Write Hazard in distributed systems and how does the Transactional Outbox pattern solve it?
+### What is the Dual-Write Hazard in distributed systems and how does the Transactional Outbox pattern solve it?
 
 ??? question "Reveal answer"
     **The Dual-Write Hazard**:
@@ -241,7 +241,7 @@ Comprehensive, battle-tested interview questions exploring software architecture
     ??? example "Example"
         --8<-- "modules/28-architecture/src/examples/java/lab/architecture/questions/Q18TransactionalOutboxPatternExample.java"
 
-### 19. How do you handle schema evolution, event upcasting, and snapshotting in Event Sourcing?
+### How do you handle schema evolution, event upcasting, and snapshotting in Event Sourcing?
 
 ??? question "Reveal answer"
     Because events in an event store are immutable historical facts, modifying existing event records in place is strictly forbidden.
@@ -257,7 +257,7 @@ Comprehensive, battle-tested interview questions exploring software architecture
     ??? example "Example"
         --8<-- "modules/28-architecture/src/examples/java/lab/architecture/questions/Q19EventSourcingSnapshottingExample.java"
 
-### 20. In CQRS with asynchronous projections, how do you solve the Read-After-Write Consistency problem?
+### In CQRS with asynchronous projections, how do you solve the Read-After-Write Consistency problem?
 
 ??? question "Reveal answer"
     When a user submits a command (e.g., updates their profile) and is immediately redirected to the profile view, an asynchronous CQRS projection may not have processed the event yet, causing the user to see stale data.
@@ -270,7 +270,7 @@ Comprehensive, battle-tested interview questions exploring software architecture
     ??? example "Example"
         --8<-- "modules/28-architecture/src/examples/java/lab/architecture/questions/Q20ReadAfterWriteCqrsExample.java"
 
-### 21. Why is the Shared Database anti-pattern fatal to microservices and modular monoliths?
+### Why is the Shared Database anti-pattern fatal to microservices and modular monoliths?
 
 ??? question "Reveal answer"
     The **Shared Database anti-pattern** occurs when multiple autonomous services or modules read and write directly to the same underlying database tables.
@@ -284,7 +284,7 @@ Comprehensive, battle-tested interview questions exploring software architecture
     ??? example "Example"
         --8<-- "modules/28-architecture/src/examples/java/lab/architecture/questions/Q21SharedDatabaseAntiPatternExample.java"
 
-### 22. In distributed architectures, when should you choose Saga Orchestration over Choreography, and how are compensating transactions coordinated during failures?
+### In distributed architectures, when should you choose Saga Orchestration over Choreography, and how are compensating transactions coordinated during failures?
 
 ??? question "Reveal answer"
     Distributed transactions spanning multiple microservices cannot rely on two-phase commit (2PC/XA) due to lock blocking, coordinator single points of failure, and latency overhead over networks. The **Saga Pattern** breaks the transaction into a sequence of local transactions where each step updates its local database and publishes an event or triggers the next step.
@@ -303,7 +303,7 @@ Comprehensive, battle-tested interview questions exploring software architecture
     ??? example "Example"
         --8<-- "modules/28-architecture/src/examples/java/lab/architecture/questions/Q22SagaOrchestrationVsChoreographyExample.java"
 
-### 23. How do you design a Microkernel (Plugin) Architecture in Spring Boot without violating the Open/Closed Principle?
+### How do you design a Microkernel (Plugin) Architecture in Spring Boot without violating the Open/Closed Principle?
 
 ??? question "Reveal answer"
     A **Microkernel (Plugin) Architecture** divides an application into a minimal, stable core system (the microkernel) and pluggable, extensible feature modules (plugins). The core defines the operational lifecycle and extension points (Service Provider Interfaces / SPIs), while plugins provide specialized algorithms, third-party integrations, or tenant-specific business rules.
@@ -317,7 +317,7 @@ Comprehensive, battle-tested interview questions exploring software architecture
     ??? example "Example"
         --8<-- "modules/28-architecture/src/examples/java/lab/architecture/questions/Q23MicrokernelPluginArchitectureExample.java"
 
-### 24. How does Cell-Based Architecture minimize blast radius and achieve fault isolation compared to traditional microservices?
+### How does Cell-Based Architecture minimize blast radius and achieve fault isolation compared to traditional microservices?
 
 ??? question "Reveal answer"
     In a standard microservice deployment, a fleet of services shares common database clusters, caches, and message brokers across the entire platform. A poison message, bad deployment, or runaway database query can exhaust connections and trigger a global platform outage affecting 100% of users.
@@ -331,7 +331,7 @@ Comprehensive, battle-tested interview questions exploring software architecture
     ??? example "Example"
         --8<-- "modules/28-architecture/src/examples/java/lab/architecture/questions/Q24CellBasedArchitectureRoutingExample.java"
 
-### 25. What are the trade-offs between Database-per-tenant, Schema-per-tenant, and Shared Table with Row-Level Security in Multi-Tenant Architectures?
+### What are the trade-offs between Database-per-tenant, Schema-per-tenant, and Shared Table with Row-Level Security in Multi-Tenant Architectures?
 
 ??? question "Reveal answer"
     Multi-tenancy designs require balancing data isolation, operational complexity, hardware utilization, and regulatory compliance (GDPR, HIPAA):
@@ -358,7 +358,7 @@ Comprehensive, battle-tested interview questions exploring software architecture
 <!-- --8<-- [start:scenarios] -->
 ## Scenario Questions
 
-### 26. Scenario: A 5,000-line procedural `OrderService` with 30 database dependencies suffers frequent regressions. Redesign it into a Hexagonal DDD architecture.
+### Scenario: A 5,000-line procedural `OrderService` with 30 database dependencies suffers frequent regressions. Redesign it into a Hexagonal DDD architecture.
 
 ??? question "Reveal answer"
     **Diagnosis**:
@@ -381,7 +381,7 @@ Comprehensive, battle-tested interview questions exploring software architecture
     ??? example "Example"
         --8<-- "modules/28-architecture/src/examples/java/lab/architecture/questions/Q26GodServiceRefactoringScenarioExample.java"
 
-### 27. Scenario: A microservices platform suffers severe latency and cascade timeouts due to synchronous distributed joins across 5 services. How do you redesign it?
+### Scenario: A microservices platform suffers severe latency and cascade timeouts due to synchronous distributed joins across 5 services. How do you redesign it?
 
 ??? question "Reveal answer"
     **Incident Context**:
@@ -401,7 +401,7 @@ Comprehensive, battle-tested interview questions exploring software architecture
     ??? example "Example"
         --8<-- "modules/28-architecture/src/examples/java/lab/architecture/questions/Q27DistributedJoinResolutionScenarioExample.java"
 
-### 28. Scenario: A customer places an order involving 4 separate microservices. Step 3 fails due to a credit card decline after inventory was reserved. Design the resilient Saga rollback workflow.
+### Scenario: A customer places an order involving 4 separate microservices. Step 3 fails due to a credit card decline after inventory was reserved. Design the resilient Saga rollback workflow.
 
 ??? question "Reveal answer"
     **Incident Scenario**:
@@ -430,7 +430,7 @@ Comprehensive, battle-tested interview questions exploring software architecture
     ??? example "Example"
         --8<-- "modules/28-architecture/src/examples/java/lab/architecture/questions/Q28SagaCompensatingTransactionScenarioExample.java"
 
-### 29. Scenario: A high-throughput microservice suffers data inconsistency due to uncoordinated dual writes (PostgreSQL DB write followed by Kafka publish). Redesign the architecture with the Transactional Outbox pattern.
+### Scenario: A high-throughput microservice suffers data inconsistency due to uncoordinated dual writes (PostgreSQL DB write followed by Kafka publish). Redesign the architecture with the Transactional Outbox pattern.
 
 ??? question "Reveal answer"
     **Incident Context**:
@@ -448,7 +448,7 @@ Comprehensive, battle-tested interview questions exploring software architecture
     ??? example "Example"
         --8<-- "modules/28-architecture/src/examples/java/lab/architecture/questions/Q29DualWriteInconsistencyIncidentExample.java"
 
-### 30. Scenario: A growing monolithic Spring Boot application suffers build failures, circular package dependencies, and deployment gridlock. Design an architectural fitness governance strategy using ArchUnit.
+### Scenario: A growing monolithic Spring Boot application suffers build failures, circular package dependencies, and deployment gridlock. Design an architectural fitness governance strategy using ArchUnit.
 
 ??? question "Reveal answer"
     **Incident Context**:
@@ -469,6 +469,34 @@ Comprehensive, battle-tested interview questions exploring software architecture
     ??? example "Example"
         --8<-- "modules/28-architecture/src/examples/java/lab/architecture/questions/Q30CircularModuleDependencyIncidentExample.java"
 <!-- --8<-- [end:scenarios] -->
+
+## Practice Q&A
+
+Quick-recall questions. Answers are collapsed; think before revealing. The canonical
+versions of these questions, with runnable example classes, live in the sections above.
+
+### How would you explain an evolving commerce architecture in thirty seconds and defend it?
+
+??? question "Reveal answer"
+    - **Lead with the business problem, invariant, architecture choice, and measured limitation.**
+    - **Mechanism:** a modular command side can commit order plus outbox; consumers maintain inventory/workflow and a query projection; caches optimize permitted reads.
+    - **Failure:** reciting Kubernetes components or unverified benchmark numbers obscures ownership and overstates evidence. Extracting services prematurely turns local calls into failure boundaries.
+    - **Fix:** explain one order's commit path, eventual read visibility, duplicate handling, and operational recovery. Separate implemented, experimentally qualified, and proposed capabilities.
+    - **Trade-off:** a modular monolith simplifies transactions/deployment; separate query services offer independent scaling but add coherence and recovery costs.
+    - **Follow-up:** Which measured bottleneck would justify the next service extraction?
+    - **Takeaway:** Describe decisions and guarantees, not a technology inventory.
+
+### How does schema-per-context support modularity without guaranteeing it?
+
+??? question "Reveal answer"
+    - **Schemas express ownership; permissions and code boundaries enforce it.**
+    - **Mechanism:** separate namespaces and repository interfaces keep each context responsible for its writes; roles and architecture tests restrict access and imports.
+    - **Failure:** one service account with broad grants can still join or mutate every schema. A shared DB remains a resource and failure domain.
+    - **Fix:** use least-privilege roles, explicit integration contracts, reviewed cross-context reads where justified, and fitness tests. Plan data migration, transaction removal, and reconciliation before physical extraction.
+    - **Trade-off:** avoiding all cross-context joins aids extraction but may add async projections; moving schemas into separate databases is not merely a deployment toggle.
+    - **Follow-up:** Which hidden foreign keys, reports, and migrations would break during extraction?
+    - **Takeaway:** Logical separation reduces coupling only when enforced and tested.
+
 
 ## Related
 

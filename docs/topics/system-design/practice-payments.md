@@ -439,6 +439,6 @@ refund reservations, and regional recovery before starting the order case.
 - [Practice sequence](practice.md)
 - [Concepts](concepts.md)
 - [Interview Questions](questions.md)
-- [API idempotency](../rest-api/practice.md)
-- [Outbox and inbox mechanisms](../distributed-data-patterns/practice.md)
+- [API idempotency](../rest-api/questions.md#practice-qa)
+- [Outbox and inbox mechanisms](../distributed-data-patterns/questions.md#practice-qa)
 - [Next: Orders](practice-orders.md)

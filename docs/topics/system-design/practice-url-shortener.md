@@ -443,6 +443,6 @@ ambiguity, and regional write boundary. Finish those arguments before the next c
 - [Practice sequence](practice.md)
 - [Concepts](concepts.md)
 - [Interview Questions](questions.md)
-- [Cache consistency mechanisms](../caching-redis/practice.md)
-- [API identity and response mechanisms](../rest-api/practice.md)
+- [Cache consistency mechanisms](../caching-redis/questions.md#practice-qa)
+- [API identity and response mechanisms](../rest-api/questions.md#practice-qa)
 - [Next: Payments](practice-payments.md)

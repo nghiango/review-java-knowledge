@@ -453,5 +453,5 @@ durable expiry, map staleness, modifications, and regional authority before mixe
 - [Concepts](concepts.md)
 - [Interview Questions](questions.md)
 - [Payment walkthrough](practice-payments.md)
-- [Database concurrency mechanisms](../database-sql/practice.md)
+- [Database concurrency mechanisms](../database-sql/questions.md#practice-qa)
 - [Flash-sale allocation and ownership](practice-flash-sale.md)

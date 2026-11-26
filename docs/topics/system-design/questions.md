@@ -7,7 +7,7 @@ Senior Java and backend engineer interview questions covering distributed system
 <!-- --8<-- [start:basic] -->
 ## Basic Concepts (1–8)
 
-### 1. How should a senior engineer structure a 45-minute system design interview, and what are the primary failure modes in communication?
+### How should a senior engineer structure a 45-minute system design interview, and what are the primary failure modes in communication?
 
 What specific activities belong in each phase of the interview?
 
@@ -39,7 +39,7 @@ What specific activities belong in each phase of the interview?
 
 ---
 
-### 2. How do you perform back-of-the-envelope capacity estimations for a system with 10 million Daily Active Users (DAU)?
+### How do you perform back-of-the-envelope capacity estimations for a system with 10 million Daily Active Users (DAU)?
 
 Calculate the read QPS, write QPS, network bandwidth, and 5-year storage requirements assuming each user writes 2 posts per day (1 KB each) and views 20 posts per day.
 
@@ -74,7 +74,7 @@ Calculate the read QPS, write QPS, network bandwidth, and 5-year storage require
 
 ---
 
-### 3. When designing a URL Shortener (TinyURL), should redirection responses use HTTP 301 Moved Permanently or HTTP 302 Found?
+### When designing a URL Shortener (TinyURL), should redirection responses use HTTP 301 Moved Permanently or HTTP 302 Found?
 
 What are the architectural trade-offs regarding analytics tracking versus server load?
 
@@ -104,7 +104,7 @@ What are the architectural trade-offs regarding analytics tracking versus server
 
 ---
 
-### 4. What architectural criteria determine whether to choose a Relational Database (SQL) versus a NoSQL database?
+### What architectural criteria determine whether to choose a Relational Database (SQL) versus a NoSQL database?
 
 When is a document database like MongoDB preferable, and when is PostgreSQL mandatory?
 
@@ -134,7 +134,7 @@ When is a document database like MongoDB preferable, and when is PostgreSQL mand
 
 ---
 
-### 5. Explain the Cache-Aside (Lazy Loading) pattern, and trace what happens during a cache miss and a cache eviction.
+### Explain the Cache-Aside (Lazy Loading) pattern, and trace what happens during a cache miss and a cache eviction.
 
 Why is evicting a cache key (`DEL`) on database update safer than updating the cache key (`SET`)?
 
@@ -177,7 +177,7 @@ Why is evicting a cache key (`DEL`) on database update safer than updating the c
 
 ---
 
-### 6. What are the limits of vertical scaling (scaling up) versus horizontal scaling (scaling out) in backend architectures?
+### What are the limits of vertical scaling (scaling up) versus horizontal scaling (scaling out) in backend architectures?
 
 At what layer of the application architecture is horizontal scaling trivial, and where is it difficult?
 
@@ -210,7 +210,7 @@ At what layer of the application architecture is horizontal scaling trivial, and
 
 ---
 
-### 7. How do you identify and eliminate Single Points of Failure (SPOFs) across a distributed web architecture?
+### How do you identify and eliminate Single Points of Failure (SPOFs) across a distributed web architecture?
 
 Analyze SPOFs across DNS, Ingress, Application, and Database tiers.
 
@@ -244,7 +244,7 @@ Analyze SPOFs across DNS, Ingress, Application, and Database tiers.
 
 ---
 
-### 8. Compare Polling, Long Polling, WebSockets, and Server-Sent Events (SSE) for delivering real-time notifications to web and mobile clients.
+### Compare Polling, Long Polling, WebSockets, and Server-Sent Events (SSE) for delivering real-time notifications to web and mobile clients.
 
 Which protocol is best suited for a real-time crypto price ticker versus a customer support chat application?
 
@@ -283,7 +283,7 @@ Which protocol is best suited for a real-time crypto price ticker versus a custo
 <!-- --8<-- [start:intermediate] -->
 ## Intermediate System Blueprints (9–16)
 
-### 9. Design a URL Shortener (TinyURL) handling 100 million new URLs per month with sub-10ms redirection latency.
+### Design a URL Shortener (TinyURL) handling 100 million new URLs per month with sub-10ms redirection latency.
 
 Explain Base62 encoding, unique ID allocation, and database schema design.
 
@@ -325,7 +325,7 @@ Explain Base62 encoding, unique ID allocation, and database schema design.
 
 ---
 
-### 10. How does Consistent Hashing with virtual nodes solve the rebalancing problem in distributed caching clusters?
+### How does Consistent Hashing with virtual nodes solve the rebalancing problem in distributed caching clusters?
 
 What happens to keys when a cache node crashes in a cluster of 10 nodes?
 
@@ -378,7 +378,7 @@ What happens to keys when a cache node crashes in a cluster of 10 nodes?
 
 ---
 
-### 11. How do you design an enterprise Notification Engine supporting Push (APNs/FCM), SMS (Twilio), and Email (SendGrid)?
+### How do you design an enterprise Notification Engine supporting Push (APNs/FCM), SMS (Twilio), and Email (SendGrid)?
 
 How do you enforce user preferences, rate limits per recipient, and provider circuit breaking?
 
@@ -412,7 +412,7 @@ How do you enforce user preferences, rate limits per recipient, and provider cir
 
 ---
 
-### 12. Design a Distributed Rate Limiter supporting multiple tiers (Free vs Premium) across an auto-scaled API Gateway cluster.
+### Design a Distributed Rate Limiter supporting multiple tiers (Free vs Premium) across an auto-scaled API Gateway cluster.
 
 Compare Token Bucket versus Sliding Window Counter implementations.
 
@@ -452,7 +452,7 @@ Compare Token Bucket versus Sliding Window Counter implementations.
 
 ---
 
-### 13. Design a Large-Scale Asynchronous File Processing Pipeline (e.g. Video Transcoding or Document OCR).
+### Design a Large-Scale Asynchronous File Processing Pipeline (e.g. Video Transcoding or Document OCR).
 
 How do you upload 5 GB files without routing file bytes through your Spring Boot web microservices?
 
@@ -495,7 +495,7 @@ How do you upload 5 GB files without routing file bytes through your Spring Boot
 
 ---
 
-### 14. Design an E-Commerce Order Management System using the Transactional Outbox Pattern and Change Data Capture (CDC).
+### Design an E-Commerce Order Management System using the Transactional Outbox Pattern and Change Data Capture (CDC).
 
 How does this architecture eliminate dual-write inconsistencies between PostgreSQL and Apache Kafka?
 
@@ -534,7 +534,7 @@ How does this architecture eliminate dual-write inconsistencies between PostgreS
 
 ---
 
-### 15. Design a Hotel / Airline Ticket Booking System handling seat contention with a 10-minute temporary reservation holding timer.
+### Design a Hotel / Airline Ticket Booking System handling seat contention with a 10-minute temporary reservation holding timer.
 
 How do you prevent seat overselling while gracefully handling customer payment abandonment?
 
@@ -576,7 +576,7 @@ How do you prevent seat overselling while gracefully handling customer payment a
 
 ---
 
-### 16. What is the difference between Cache Penetration, Cache Breakdown, and Cache Avalanche, and how do you protect a system against each?
+### What is the difference between Cache Penetration, Cache Breakdown, and Cache Avalanche, and how do you protect a system against each?
 
 Provide the exact technical mitigation pattern for each failure mode.
 
@@ -612,7 +612,7 @@ Provide the exact technical mitigation pattern for each failure mode.
 
 ---
 
-### 24. How do Consistent Hashing algorithms (Ketama, Virtual Nodes) prevent catastrophic cache invalidation during node churn?
+### How do Consistent Hashing algorithms (Ketama, Virtual Nodes) prevent catastrophic cache invalidation during node churn?
 
 How do virtual nodes solve partition skew and nonuniform key distribution across cache clusters?
 
@@ -657,7 +657,7 @@ How do virtual nodes solve partition skew and nonuniform key distribution across
 
 ---
 
-### 25. How do you design an Asynchronous Job Processing System (e.g. video transcode, report generation) with backpressure and dead-letter handling?
+### How do you design an Asynchronous Job Processing System (e.g. video transcode, report generation) with backpressure and dead-letter handling?
 
 Compare polling queues (Amazon SQS / RabbitMQ) with distributed stream processing (Apache Kafka) for long-running worker tasks.
 
@@ -693,7 +693,7 @@ Compare polling queues (Amazon SQS / RabbitMQ) with distributed stream processin
 <!-- --8<-- [start:senior] -->
 ## Senior Production Architecture (17–21, 26–28)
 
-### 17. Design a High-Concurrency Flash Sale Inventory System capable of selling 10,000 units in 60 seconds with 100,000 requests/second peak traffic.
+### Design a High-Concurrency Flash Sale Inventory System capable of selling 10,000 units in 60 seconds with 100,000 requests/second peak traffic.
 
 Why does relational row locking fail, and how do you implement in-memory pre-allocation with zero overselling?
 
@@ -735,7 +735,7 @@ Why does relational row locking fail, and how do you implement in-memory pre-all
 
 ---
 
-### 18. How do you design an Immutable Double-Entry Bookkeeping Ledger for a financial fintech platform?
+### How do you design an Immutable Double-Entry Bookkeeping Ledger for a financial fintech platform?
 
 How do you guarantee that money cannot be created or destroyed, and how do you prevent floating-point rounding errors?
 
@@ -778,7 +778,7 @@ How do you guarantee that money cannot be created or destroyed, and how do you p
 
 ---
 
-### 19. Compare Saga Orchestration versus Saga Choreography for multi-service distributed workflows.
+### Compare Saga Orchestration versus Saga Choreography for multi-service distributed workflows.
 
 When does Choreography become an unmaintainable anti-pattern ("Pinball Architecture")?
 
@@ -810,7 +810,7 @@ When does Choreography become an unmaintainable anti-pattern ("Pinball Architect
 
 ---
 
-### 20. How do you design a Multi-Tenant Database Architecture for an enterprise B2B SaaS platform?
+### How do you design a Multi-Tenant Database Architecture for an enterprise B2B SaaS platform?
 
 Compare Shared Database / Shared Schema (Tenant Discriminator) versus Database-per-Tenant in terms of security, scalability, and cost.
 
@@ -840,7 +840,7 @@ Compare Shared Database / Shared Schema (Tenant Discriminator) versus Database-p
 
 ---
 
-### 21. How do you design an active-passive cross-region disaster recovery architecture for an e-commerce platform on AWS?
+### How do you design an active-passive cross-region disaster recovery architecture for an e-commerce platform on AWS?
 
 Explain data replication, Route 53 health check failovers, and Recovery Point Objective (RPO) vs Recovery Time Objective (RTO).
 
@@ -881,7 +881,7 @@ Explain data replication, Route 53 health check failovers, and Recovery Point Ob
 
 ---
 
-### 26. How do you design a Global Distributed Rate Limiter operating across multi-region microservices?
+### How do you design a Global Distributed Rate Limiter operating across multi-region microservices?
 
 Compare centralized Redis Token Bucket algorithms with local token batch leases and eventual consistency.
 
@@ -915,7 +915,7 @@ Compare centralized Redis Token Bucket algorithms with local token batch leases 
 
 ---
 
-### 27. How do you design a Real-Time Collaborative Document Editing System (Google Docs / Figma)?
+### How do you design a Real-Time Collaborative Document Editing System (Google Docs / Figma)?
 
 Compare Operational Transformation (OT) with Conflict-free Replicated Data Types (CRDTs).
 
@@ -941,7 +941,7 @@ Compare Operational Transformation (OT) with Conflict-free Replicated Data Types
 
 ---
 
-### 28. How do you design an Order Matching Engine (Cryptocurrency / Stock Exchange) for sub-millisecond execution?
+### How do you design an Order Matching Engine (Cryptocurrency / Stock Exchange) for sub-millisecond execution?
 
 Explain lock-free ring buffers (LMAX Disruptor), in-memory order books, and deterministic event journaling.
 
@@ -977,7 +977,7 @@ Explain lock-free ring buffers (LMAX Disruptor), in-memory order books, and dete
 <!-- --8<-- [start:scenarios] -->
 ## Production Incident Scenarios (22–23, 29–30)
 
-### 22. Production Incident: During a flash sale event, an e-commerce platform collapses within 30 seconds of launch. The database CPU hits 100%, and all application instances exhaust their HikariCP connection pools. Investigation shows thousands of threads blocked on `SELECT ... FOR UPDATE` on the product inventory row. How do you triage the live incident and redesign the system?
+### Production Incident: During a flash sale event, an e-commerce platform collapses within 30 seconds of launch. The database CPU hits 100%, and all application instances exhaust their HikariCP connection pools. Investigation shows thousands of threads blocked on `SELECT ... FOR UPDATE` on the product inventory row. How do you triage the live incident and redesign the system?
 
 Walk through the operational triage, root cause analysis, and permanent multi-tier architecture.
 
@@ -1015,7 +1015,7 @@ Walk through the operational triage, root cause analysis, and permanent multi-ti
 
 ---
 
-### 23. Production Incident: A customer's internet connection drops while checking out a $1,200 flight ticket. The mobile app automatically retries the payment request 3 times. The customer is charged $3,600 on their credit card statement, triggering an urgent fraud escalation. Why did this occur and how do you architect end-to-end idempotency?
+### Production Incident: A customer's internet connection drops while checking out a $1,200 flight ticket. The mobile app automatically retries the payment request 3 times. The customer is charged $3,600 on their credit card statement, triggering an urgent fraud escalation. Why did this occur and how do you architect end-to-end idempotency?
 
 Explain the idempotency key lifecycle from mobile client through API Gateway down to the payment processor.
 
@@ -1061,7 +1061,7 @@ Explain the idempotency key lifecycle from mobile client through API Gateway dow
 
 ---
 
-### 29. Production Incident: A celebrity user with 10 million followers posts a message, causing a massive write fan-out stampede that exhausts Redis memory and freezes timeline feeds for millions of users. What happened and how do you resolve it?
+### Production Incident: A celebrity user with 10 million followers posts a message, causing a massive write fan-out stampede that exhausts Redis memory and freezes timeline feeds for millions of users. What happened and how do you resolve it?
 
 Explain Write Fan-Out (Push) vs Read Fan-Out (Pull), hybrid timeline generation, and social network caching architectures.
 
@@ -1099,7 +1099,7 @@ Explain Write Fan-Out (Push) vs Read Fan-Out (Pull), hybrid timeline generation,
 
 ---
 
-### 30. Production Incident: A multi-region deployment of a distributed shopping cart cluster experiences cross-region split-brain, causing conflicting item quantities and lost cart updates. What happened and how do you resolve it?
+### Production Incident: A multi-region deployment of a distributed shopping cart cluster experiences cross-region split-brain, causing conflicting item quantities and lost cart updates. What happened and how do you resolve it?
 
 Explain vector clocks, Last-Write-Wins (LWW) clock skew vulnerabilities, and conflict resolution policies.
 

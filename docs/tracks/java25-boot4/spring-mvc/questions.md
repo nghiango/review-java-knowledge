@@ -6,7 +6,7 @@
 
 ---
 
-### 1. How does Spring Framework 7 support API versioning natively?
+### How does Spring Framework 7 support API versioning natively?
 
 ??? question "Reveal answer"
     Spring Framework 7 introduces first-class framework API versioning. Instead of using custom interceptors, filter URL rewriting, or path prefixes, endpoints declare version criteria directly on `@RequestMapping` or via header/parameter attributes.
@@ -20,7 +20,7 @@
 
 ---
 
-### 2. What is JSpecify and why did Spring Boot 4 adopt it over Spring's `@NonNullApi`?
+### What is JSpecify and why did Spring Boot 4 adopt it over Spring's `@NonNullApi`?
 
 ??? question "Reveal answer"
     JSpecify is an industry-standard Java nullness specification supported across IDEs, compilers, Kotlin, and static analysis tools (e.g. NullAway, Checker Framework).
@@ -34,7 +34,7 @@
 
 ---
 
-### 3. How should optional request parameters be declared in a `@NullMarked` controller package?
+### How should optional request parameters be declared in a `@NullMarked` controller package?
 
 ??? question "Reveal answer"
     In a `@NullMarked` package, all reference types are strictly non-null by default. If a controller method uses `@RequestParam(required = false)`, Spring injects `null` when the parameter is absent.
@@ -48,7 +48,7 @@
 
 ---
 
-### 4. How does Spring MVC handle unsupported or missing API versions with RFC 9457?
+### How does Spring MVC handle unsupported or missing API versions with RFC 9457?
 
 ??? question "Reveal answer"
     When a request specifies an invalid or deprecated API version, or omits a required version identifier, Spring MVC generates a standard RFC 9457 `ProblemDetail` response with HTTP status `406 Not Acceptable` or `400 Bad Request`. The payload details the rejected version and lists currently supported versions in its extension properties.
@@ -60,7 +60,7 @@
 
 ---
 
-### 5. What are the common API versioning strategies supported by Spring MVC?
+### What are the common API versioning strategies supported by Spring MVC?
 
 ??? question "Reveal answer"
     Spring MVC supports three primary version resolution strategies via `ApiVersionResolver`:
@@ -75,7 +75,7 @@
 
 ---
 
-### 6. How does `@NullMarked` in `package-info.java` affect Spring MVC controller contracts?
+### How does `@NullMarked` in `package-info.java` affect Spring MVC controller contracts?
 
 ??? question "Reveal answer"
     Placing `@NullMarked` in `package-info.java` establishes a non-null default across all classes, records, and methods in that package.
@@ -90,7 +90,7 @@
 
 ---
 
-### 7. How do you migrate from `@NonNullApi` to JSpecify in Spring Boot 4?
+### How do you migrate from `@NonNullApi` to JSpecify in Spring Boot 4?
 
 ??? question "Reveal answer"
     Migration steps:
@@ -105,7 +105,7 @@
 
 ---
 
-### 8. How do JSpecify nullness annotations interact with Jakarta Bean Validation (`@NotNull`)?
+### How do JSpecify nullness annotations interact with Jakarta Bean Validation (`@NotNull`)?
 
 ??? question "Reveal answer"
     They operate at two distinct lifecycle phases:
@@ -120,7 +120,7 @@
 
 ---
 
-### 9. How do you migrate a legacy custom version interceptor to Spring Framework 7?
+### How do you migrate a legacy custom version interceptor to Spring Framework 7?
 
 ??? question "Reveal answer"
     Migration steps:
@@ -136,7 +136,7 @@
 
 ---
 
-### 10. What are the key breaking changes when migrating to Jackson 3 in Spring Boot 4?
+### What are the key breaking changes when migrating to Jackson 3 in Spring Boot 4?
 
 ??? question "Reveal answer"
     Jackson 3 introduces major modernization:
@@ -152,7 +152,7 @@
 
 ---
 
-### 11. What is `RestTestClient` and how does it improve testing in Spring Framework 7?
+### What is `RestTestClient` and how does it improve testing in Spring Framework 7?
 
 ??? question "Reveal answer"
     `RestTestClient` in Spring Framework 7 unifies web layer testing:
@@ -167,7 +167,7 @@
 
 ---
 
-### 12. How can upgrading to `@NullMarked` introduce subtle runtime contract bugs?
+### How can upgrading to `@NullMarked` introduce subtle runtime contract bugs?
 
 ??? question "Reveal answer"
     When adding `@NullMarked` to an existing package, any unannotated method return type implicitly promises to never return null. If legacy implementation code returns `null` for missing database records or optional fields without `@Nullable`, callers compiled against the new contract will skip null checks, leading to downstream `NullPointerException`s at runtime.
@@ -179,7 +179,7 @@
 
 ---
 
-### 13. A production service must decommission an older API version. How do you implement zero-downtime deprecation?
+### A production service must decommission an older API version. How do you implement zero-downtime deprecation?
 
 ??? question "Reveal answer"
     Implementation steps:

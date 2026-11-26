@@ -5,7 +5,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
 <!-- --8<-- [start:basic] -->
 ## Basic
 
-### 1. What is the role of `DispatcherServlet` in Spring MVC?
+### What is the role of `DispatcherServlet` in Spring MVC?
 
 ??? question "Reveal answer"
     `DispatcherServlet` is the front controller in Spring MVC. It receives all incoming HTTP requests and coordinates request routing via `HandlerMapping`, handler invocation via `HandlerAdapter`, argument resolution, view resolution or message conversion, and centralized exception handling.
@@ -15,7 +15,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
         --8<-- "modules/06-spring-mvc/src/examples/java/lab/springmvc/questions/Q01DispatcherServletFlowExample.java"
         ```
 
-### 2. What is the difference between `HandlerMapping` and `HandlerAdapter`?
+### What is the difference between `HandlerMapping` and `HandlerAdapter`?
 
 ??? question "Reveal answer"
     - **`HandlerMapping`**: Determines **which** handler (controller method) should process the incoming request based on URL, HTTP method, headers, or parameters.
@@ -26,7 +26,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
         --8<-- "modules/06-spring-mvc/src/examples/java/lab/springmvc/questions/Q02HandlerMappingVsHandlerAdapterExample.java"
         ```
 
-### 3. How do argument resolvers work in Spring MVC?
+### How do argument resolvers work in Spring MVC?
 
 ??? question "Reveal answer"
     Spring MVC uses `HandlerMethodArgumentResolver` strategies to populate controller method parameters from HTTP request data (e.g. `@PathVariable`, `@RequestParam`, `@RequestBody`, `@RequestHeader`, `@AuthenticationPrincipal`).
@@ -38,7 +38,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
         --8<-- "modules/06-spring-mvc/src/examples/java/lab/springmvc/questions/Q03ArgumentResolversExample.java"
         ```
 
-### 4. What is the role of `HttpMessageConverter` and how does Jackson integrate with Spring MVC?
+### What is the role of `HttpMessageConverter` and how does Jackson integrate with Spring MVC?
 
 ??? question "Reveal answer"
     `HttpMessageConverter` reads Java objects from HTTP request bodies (`read()`) and writes Java objects to HTTP response bodies (`write()`) based on media types.
@@ -50,7 +50,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
         --8<-- "modules/06-spring-mvc/src/examples/java/lab/springmvc/questions/Q04HttpMessageConverterJacksonExample.java"
         ```
 
-### 5. How does declarative input validation work in Spring MVC with Jakarta Validation?
+### How does declarative input validation work in Spring MVC with Jakarta Validation?
 
 ??? question "Reveal answer"
     Placing `@Valid` or `@Validated` on a `@RequestBody` controller parameter triggers Jakarta Bean Validation against the DTO's annotations (`@NotBlank`, `@Email`, `@Size`, `@Min`).
@@ -62,7 +62,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
         --8<-- "modules/06-spring-mvc/src/examples/java/lab/springmvc/questions/Q05InputValidationBindingResultExample.java"
         ```
 
-### 6. How does `@RestControllerAdvice` work with RFC 9457 `ProblemDetail`?
+### How does `@RestControllerAdvice` work with RFC 9457 `ProblemDetail`?
 
 ??? question "Reveal answer"
     `@RestControllerAdvice` provides centralized, cross-cutting exception interception. In Spring Boot 3+, handler methods can return `ProblemDetail` instances standardizing error structures according to RFC 9457 with status codes, titles, error details, and custom diagnostic properties.
@@ -72,7 +72,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
         --8<-- "modules/06-spring-mvc/src/examples/java/lab/springmvc/questions/Q06RestControllerAdviceProblemDetailExample.java"
         ```
 
-### 7. What is the execution lifecycle order of Servlet Filters versus `HandlerInterceptor`s?
+### What is the execution lifecycle order of Servlet Filters versus `HandlerInterceptor`s?
 
 ??? question "Reveal answer"
     1. Servlet `Filter` (`doFilter` pre-chain)
@@ -88,7 +88,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
         --8<-- "modules/06-spring-mvc/src/examples/java/lab/springmvc/questions/Q07FilterVsInterceptorLifecycleExample.java"
         ```
 
-### 8. How should CORS be configured securely in Spring MVC?
+### How should CORS be configured securely in Spring MVC?
 
 ??? question "Reveal answer"
     Configure explicit trusted origins via `allowedOrigins()` or trusted patterns via `allowedOriginPatterns("https://*.example.com")`.
@@ -104,7 +104,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
 <!-- --8<-- [start:intermediate] -->
 ## Intermediate
 
-### 9. How does asynchronous request processing work with `DeferredResult` and `Callable`?
+### How does asynchronous request processing work with `DeferredResult` and `Callable`?
 
 ??? question "Reveal answer"
     When a controller returns `DeferredResult` or `Callable`, `DispatcherServlet` initiates Servlet 3.0 asynchronous processing (`startAsync()`), immediately releasing the container's Tomcat worker thread back to the pool.
@@ -116,7 +116,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
         --8<-- "modules/06-spring-mvc/src/examples/java/lab/springmvc/questions/Q09AsyncDeferredResultCallableExample.java"
         ```
 
-### 10. What is `RestClient` in Spring Framework 6.1+ and how does it compare to `RestTemplate`?
+### What is `RestClient` in Spring Framework 6.1+ and how does it compare to `RestTemplate`?
 
 ??? question "Reveal answer"
     `RestClient` is the modern, synchronous fluent HTTP client introduced in Spring 6.1 (Spring Boot 3.2). It provides the modern fluent API style of `WebClient` while backed by synchronous HTTP libraries (e.g. `JdkClientHttpRequestFactory`, Apache HttpComponents), serving as the recommended replacement for `RestTemplate`.
@@ -126,7 +126,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
         --8<-- "modules/06-spring-mvc/src/examples/java/lab/springmvc/questions/Q10RestClientFluentApiExample.java"
         ```
 
-### 11. How does Content Negotiation work in Spring MVC?
+### How does Content Negotiation work in Spring MVC?
 
 ??? question "Reveal answer"
     Content negotiation resolves the response representation media type based on the client's HTTP `Accept` header and the controller's `@GetMapping(produces = ...)` declarations.
@@ -138,7 +138,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
         --8<-- "modules/06-spring-mvc/src/examples/java/lab/springmvc/questions/Q11ContentNegotiationExample.java"
         ```
 
-### 12. How should multipart file uploads be handled and secured against malicious files?
+### How should multipart file uploads be handled and secured against malicious files?
 
 ??? question "Reveal answer"
     Handle file uploads using `MultipartFile` parameters with strict validation:
@@ -152,7 +152,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
         --8<-- "modules/06-spring-mvc/src/examples/java/lab/springmvc/questions/Q12MultipartFileUploadSecurityExample.java"
         ```
 
-### 13. How do Jakarta Validation Groups work for differentiating Create and Update payloads?
+### How do Jakarta Validation Groups work for differentiating Create and Update payloads?
 
 ??? question "Reveal answer"
     Validation groups allow applying different validation rules to the same model class depending on the operation.
@@ -164,7 +164,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
         --8<-- "modules/06-spring-mvc/src/examples/java/lab/springmvc/questions/Q13ValidationGroupsExample.java"
         ```
 
-### 14. How do you implement a custom `HandlerMethodArgumentResolver`?
+### How do you implement a custom `HandlerMethodArgumentResolver`?
 
 ??? question "Reveal answer"
     Implement `HandlerMethodArgumentResolver` by overriding:
@@ -178,7 +178,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
         --8<-- "modules/06-spring-mvc/src/examples/java/lab/springmvc/questions/Q14CustomArgumentResolverExample.java"
         ```
 
-### 15. How does Server-Sent Events (SSE) streaming work with `SseEmitter`?
+### How does Server-Sent Events (SSE) streaming work with `SseEmitter`?
 
 ??? question "Reveal answer"
     `SseEmitter` keeps an HTTP connection open using `Content-Type: text/event-stream`. The server pushes incremental asynchronous events (`emitter.send()`) to the client over time and calls `emitter.complete()` when finished, without holding a Tomcat worker thread for the entire connection duration.
@@ -188,7 +188,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
         --8<-- "modules/06-spring-mvc/src/examples/java/lab/springmvc/questions/Q15SseEmitterStreamingExample.java"
         ```
 
-### 16. How do HTTP caching headers (`Cache-Control`, `ETag`) work in Spring MVC?
+### How do HTTP caching headers (`Cache-Control`, `ETag`) work in Spring MVC?
 
 ??? question "Reveal answer"
     Spring MVC supports HTTP caching via `CacheControl` builders on `ResponseEntity` and `ETag` headers.
@@ -200,7 +200,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
         --8<-- "modules/06-spring-mvc/src/examples/java/lab/springmvc/questions/Q16HttpCachingHeadersExample.java"
         ```
 
-### 24. How does asynchronous HTTP streaming work with StreamingResponseBody vs ResponseBodyEmitter?
+### How does asynchronous HTTP streaming work with StreamingResponseBody vs ResponseBodyEmitter?
 
 ??? question "Reveal answer"
 
@@ -216,7 +216,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
         --8<-- "modules/06-spring-mvc/src/examples/java/lab/springmvc/questions/Q24StreamingResponseBodyExample.java"
         ```
 
-### 25. How do you validate and secure multipart file uploads against path traversal and file exhaustion?
+### How do you validate and secure multipart file uploads against path traversal and file exhaustion?
 
 ??? question "Reveal answer"
 
@@ -237,7 +237,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
 <!-- --8<-- [start:senior] -->
 ## Senior
 
-### 17. How do you implement custom Jackson serializers for sensitive data masking?
+### How do you implement custom Jackson serializers for sensitive data masking?
 
 ??? question "Reveal answer"
     Extend `JsonSerializer<T>` and override `serialize(value, gen, serializers)` to apply masking rules (e.g. masking credit card numbers except the last 4 digits).
@@ -249,7 +249,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
         --8<-- "modules/06-spring-mvc/src/examples/java/lab/springmvc/questions/Q17JacksonCustomSerializerExample.java"
         ```
 
-### 18. How does Servlet 3.0+ asynchronous request processing decouple container worker threads?
+### How does Servlet 3.0+ asynchronous request processing decouple container worker threads?
 
 ??? question "Reveal answer"
     In synchronous processing, a Tomcat worker thread is occupied for the entire duration of the request.
@@ -261,7 +261,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
         --8<-- "modules/06-spring-mvc/src/examples/java/lab/springmvc/questions/Q18ServletRequestThreadModelExample.java"
         ```
 
-### 19. How should resource creation URIs be generated using `UriComponentsBuilder`?
+### How should resource creation URIs be generated using `UriComponentsBuilder`?
 
 ??? question "Reveal answer"
     `UriComponentsBuilder` builds RFC-compliant URLs dynamically. It expands path template variables (`buildAndExpand(id)`), applies URL encoding (`encode()`), and returns `URI` objects suitable for HTTP `201 Created` responses with `Location` headers.
@@ -271,7 +271,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
         --8<-- "modules/06-spring-mvc/src/examples/java/lab/springmvc/questions/Q19UriComponentsBuilderLocationExample.java"
         ```
 
-### 20. How do you attach custom extension properties to RFC 9457 `ProblemDetail` objects?
+### How do you attach custom extension properties to RFC 9457 `ProblemDetail` objects?
 
 ??? question "Reveal answer"
     `ProblemDetail.setProperty(key, value)` allows attaching custom structured diagnostic properties (such as validation error lists, trace IDs, timestamp metadata, or violation codes) without breaking RFC 9457 schema compliance.
@@ -281,7 +281,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
         --8<-- "modules/06-spring-mvc/src/examples/java/lab/springmvc/questions/Q20ProblemDetailRfc9457ExtensionsExample.java"
         ```
 
-### 21. How do you configure HTTP interceptors on `RestClient` using `ClientHttpRequestInterceptor`?
+### How do you configure HTTP interceptors on `RestClient` using `ClientHttpRequestInterceptor`?
 
 ??? question "Reveal answer"
     `ClientHttpRequestInterceptor` intercepts outgoing HTTP requests made by `RestClient`.
@@ -293,7 +293,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
         --8<-- "modules/06-spring-mvc/src/examples/java/lab/springmvc/questions/Q21RestClientCustomizerInterceptorsExample.java"
         ```
 
-### 26. Why is ForwardedHeaderFilter essential when generating absolute URIs with UriComponentsBuilder behind reverse proxies?
+### Why is ForwardedHeaderFilter essential when generating absolute URIs with UriComponentsBuilder behind reverse proxies?
 
 ??? question "Reveal answer"
 
@@ -319,7 +319,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
         --8<-- "modules/06-spring-mvc/src/examples/java/lab/springmvc/questions/Q26ForwardedHeaderSecurityExample.java"
         ```
 
-### 27. How do you implement a custom HttpMessageConverter for proprietary binary protocols in Spring MVC?
+### How do you implement a custom HttpMessageConverter for proprietary binary protocols in Spring MVC?
 
 ??? question "Reveal answer"
 
@@ -336,7 +336,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
     **Production Consideration:** Support both JSON and binary media types using HTTP Content Negotiation to allow public clients to consume JSON while internal services utilize compact binary payloads.
 
     **Follow-up Questions:**
-    - How does Spring MVC resolve media types using HTTP Content Negotiation? See [REST API: Content Negotiation](/topics/rest-api/questions.md#19-how-does-spring-mvc-internally-execute-http-content-negotiation)
+    - How does Spring MVC resolve media types using HTTP Content Negotiation? See [REST API: Content Negotiation](/topics/rest-api/questions.md#how-does-spring-mvc-internally-execute-http-content-negotiation)
     - How do binary serialization protocols compare with JSON in CPU and memory profiling? See [Performance: Serialization Benchmarks](/topics/performance/questions.md)
 
     ??? example "Example"
@@ -345,7 +345,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
         --8<-- "modules/06-spring-mvc/src/examples/java/lab/springmvc/questions/Q27ProtobufHttpMessageConverterExample.java"
         ```
 
-### 28. How does Spring MVC handle asynchronous request timeouts with DeferredResult and custom error resolution?
+### How does Spring MVC handle asynchronous request timeouts with DeferredResult and custom error resolution?
 
 ??? question "Reveal answer"
 
@@ -362,7 +362,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
     **Production Consideration:** Always pair `onTimeout()` with background task cancellation (`future.cancel(true)`) to prevent zombie worker threads from consuming resources after the client has been sent a timeout response.
 
     **Follow-up Questions:**
-    - How do CompletableFuture asynchronous pipelines handle stage timeouts with `orTimeout()`? See [Concurrency: CompletableFuture Composition](/topics/concurrency/questions.md#16-how-do-thenapply-thencompose-and-thencombine-differ-in-completablefuture)
+    - How do CompletableFuture asynchronous pipelines handle stage timeouts with `orTimeout()`? See [Concurrency: CompletableFuture Composition](/topics/concurrency/questions.md#how-do-thenapply-thencompose-and-thencombine-differ-in-completablefuture)
     - How do Resilience4j TimeLimiter and CircuitBreaker interact with asynchronous controllers? See [Resilience: Fault Tolerance Patterns](/topics/resilience/questions.md)
 
     ??? example "Example"
@@ -376,7 +376,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
 <!-- --8<-- [start:scenarios] -->
 ## Production Scenarios
 
-### 22. Production Incident: Tomcat HTTP worker thread pool exhaustion under downstream service latency. How do you diagnose and remediate?
+### Production Incident: Tomcat HTTP worker thread pool exhaustion under downstream service latency. How do you diagnose and remediate?
 
 ??? question "Reveal answer"
     **Symptom**: Application stops responding to incoming requests; health check probes fail; thread dumps show all 200 Tomcat worker threads in `WAITING` or `TIMED_WAITING` state.
@@ -393,7 +393,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
         --8<-- "modules/06-spring-mvc/src/examples/java/lab/springmvc/questions/Q22TomcatThreadStarvationScenarioExample.java"
         ```
 
-### 23. Security Incident: CORS wildcard origin misconfiguration allowing cross-origin credential theft. How do you diagnose and remediate?
+### Security Incident: CORS wildcard origin misconfiguration allowing cross-origin credential theft. How do you diagnose and remediate?
 
 ??? question "Reveal answer"
     **Symptom**: Penetration testing or security audit discovers that sensitive authenticated endpoints allow requests from arbitrary origins with credentials enabled.
@@ -410,7 +410,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
         --8<-- "modules/06-spring-mvc/src/examples/java/lab/springmvc/questions/Q23CorsOriginCredentialVulnerabilityScenarioExample.java"
         ```
 
-### 29. Production Incident: Tomcat HTTP thread pool starvation caused by un-timed synchronous downstream calls
+### Production Incident: Tomcat HTTP thread pool starvation caused by un-timed synchronous downstream calls
 
 ??? question "Reveal answer"
 
@@ -427,7 +427,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
     **Production Consideration:** Enforce strict connect (2s) and read (3s) timeouts on all `RestClient` instances; use Circuit Breakers (`Resilience4j`) with fallbacks; enable virtual threads in Spring Boot 3.2+ for I/O-bound endpoints.
 
     **Follow-up Questions:**
-    - How do thread pool sizing parameters and queue limits behave under high concurrency? See [Concurrency: ThreadPoolExecutor Configuration](/topics/concurrency/questions.md#14-what-are-the-core-parameters-of-threadpoolexecutor-and-how-do-its-4-rejection-policies-work)
+    - How do thread pool sizing parameters and queue limits behave under high concurrency? See [Concurrency: ThreadPoolExecutor Configuration](/topics/concurrency/questions.md#what-are-the-core-parameters-of-threadpoolexecutor-and-how-do-its-4-rejection-policies-work)
     - How does the Bulkhead pattern isolate cascading thread pool exhaustion across microservices? See [Resilience: Bulkhead Pattern](/topics/resilience/questions.md)
 
     ??? example "Example"
@@ -436,7 +436,7 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
         --8<-- "modules/06-spring-mvc/src/examples/java/lab/springmvc/questions/Q29TomcatWorkerExhaustionScenarioExample.java"
         ```
 
-### 30. Production Incident: Jackson infinite recursion stack overflow error on bidirectional entity serialization
+### Production Incident: Jackson infinite recursion stack overflow error on bidirectional entity serialization
 
 ??? question "Reveal answer"
 
@@ -453,8 +453,8 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
     **Production Consideration:** Never return JPA entities directly from REST controllers. Map entity state to immutable Java records (DTOs) with explicit response shapes, completely decoupling internal ORM relationships from external API contracts.
 
     **Follow-up Questions:**
-    - How does the `@JsonManagedReference` and `@JsonBackReference` annotation pair break circular serialization? See [JPA / Hibernate: Entity Associations](/topics/jpa-hibernate/questions.md#11-what-is-the-difference-between-joincolumn-and-mappedby)
-    - How do DTO projections prevent Mass Assignment vulnerabilities in Spring Boot? See [REST API: Mass Assignment Prevention](/topics/rest-api/questions.md#16-what-is-mass-assignment-vulnerability-cwe-915-and-how-do-dtos-prevent-it)
+    - How does the `@JsonManagedReference` and `@JsonBackReference` annotation pair break circular serialization? See [JPA / Hibernate: Entity Associations](/topics/jpa-hibernate/questions.md#what-is-the-difference-between-joincolumn-and-mappedby)
+    - How do DTO projections prevent Mass Assignment vulnerabilities in Spring Boot? See [REST API: Mass Assignment Prevention](/topics/rest-api/questions.md#what-is-mass-assignment-vulnerability-cwe-915-and-how-do-dtos-prevent-it)
 
     ??? example "Example"
 
@@ -463,3 +463,19 @@ Four levels of interview questions covering DispatcherServlet request lifecycles
         ```
 
 <!-- --8<-- [end:scenarios] -->
+
+## Practice Q&A
+
+Quick-recall questions. Answers are collapsed; think before revealing. The canonical
+versions of these questions, with runnable example classes, live in the sections above.
+
+### How should correlation, security, rate limiting, and shedding filters be ordered?
+
+??? question "Reveal answer"
+    - **Order filters according to identity, cost, observability, and dispatch semantics.**
+    - **Mechanism:** servlet filters wrap the DispatcherServlet; Spring Security has its own ordered chain. A filter registered in both places can run unexpectedly or twice.
+    - **Failure:** shedding before correlation makes rejected calls untraceable; rate-limiting before verified identity trusts spoofable headers; putting expensive work first defeats protection.
+    - **Fix:** establish cheap validated correlation early, enforce trusted proxy/identity rules, and apply capacity checks before expensive work. Test early returns, exceptions, async/error dispatch, and MDC cleanup.
+    - **Trade-off:** fully authenticated limits cost more than edge prefilters; use layers. OncePerRequestFilter behavior depends on dispatch configuration, not simply its name.
+    - **Follow-up:** Which handler formats a security/filter error that never reaches controller advice?
+    - **Takeaway:** Filter order is a tested request-path contract.

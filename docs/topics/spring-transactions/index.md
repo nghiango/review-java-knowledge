@@ -1,6 +1,6 @@
 # Spring Transactions
 
-[Practice Q&A](practice.md) — senior-depth commit boundaries, routing, rollback, and side effects.
+[Practice Q&A](questions.md#practice-qa) — senior-depth commit boundaries, routing, rollback, and side effects.
 
 ## Why this matters
 

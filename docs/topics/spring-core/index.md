@@ -1,6 +1,6 @@
 # Spring Core
 
-[Practice Q&A](practice.md) — senior-depth dependency, lifecycle, proxy, and scope reasoning.
+[Practice Q&A](questions.md#practice-qa) — senior-depth dependency, lifecycle, proxy, and scope reasoning.
 
 ## Why this matters
 

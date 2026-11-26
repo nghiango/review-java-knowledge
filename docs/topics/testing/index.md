@@ -1,6 +1,6 @@
 # Automated Testing
 
-[Practice Q&A](practice.md) — senior-depth boundary, concurrency, and recovery verification.
+[Practice Q&A](questions.md#practice-qa) — senior-depth boundary, concurrency, and recovery verification.
 
 ## Why this matters
 

@@ -1,6 +1,6 @@
 # Spring Security Architecture & Engineering
 
-[Practice Q&A](practice.md) — senior-depth authorization, hardening, and abuse prevention.
+[Practice Q&A](questions.md#practice-qa) — senior-depth authorization, hardening, and abuse prevention.
 
 ## Why this matters
 

@@ -3,7 +3,7 @@
 <!-- --8<-- [start:basic] -->
 ## Basic Questions (8)
 
-### Q01: What is the fundamental difference between Spring MVC and Spring WebFlux?
+### What is the fundamental difference between Spring MVC and Spring WebFlux?
 
 ??? question "Reveal answer"
     **Short Answer:**
@@ -16,7 +16,7 @@
 
 ---
 
-### Q02: What are the four core interfaces in the Reactive Streams specification?
+### What are the four core interfaces in the Reactive Streams specification?
 
 ??? question "Reveal answer"
     **Short Answer:**
@@ -33,7 +33,7 @@
 
 ---
 
-### Q03: What is the semantic difference between `Mono<T>` and `Flux<T>` in Project Reactor?
+### What is the semantic difference between `Mono<T>` and `Flux<T>` in Project Reactor?
 
 ??? question "Reveal answer"
     **Short Answer:**
@@ -46,7 +46,7 @@
 
 ---
 
-### Q04: Why does a reactive pipeline not execute any logic until a subscriber attaches?
+### Why does a reactive pipeline not execute any logic until a subscriber attaches?
 
 ??? question "Reveal answer"
     **Short Answer:**
@@ -59,7 +59,7 @@
 
 ---
 
-### Q05: What is the difference between `.map()` and `.flatMap()` in Project Reactor?
+### What is the difference between `.map()` and `.flatMap()` in Project Reactor?
 
 ??? question "Reveal answer"
     **Short Answer:**
@@ -72,7 +72,7 @@
 
 ---
 
-### Q06: How does `.subscribeOn()` differ from `.publishOn()` in a Reactor pipeline?
+### How does `.subscribeOn()` differ from `.publishOn()` in a Reactor pipeline?
 
 ??? question "Reveal answer"
     **Short Answer:**
@@ -85,7 +85,7 @@
 
 ---
 
-### Q07: What is backpressure and how does the `Subscription.request(n)` contract prevent consumer overflow?
+### What is backpressure and how does the `Subscription.request(n)` contract prevent consumer overflow?
 
 ??? question "Reveal answer"
     **Short Answer:**
@@ -98,7 +98,7 @@
 
 ---
 
-### Q08: How do you configure basic connect and response timeouts on `WebClient`?
+### How do you configure basic connect and response timeouts on `WebClient`?
 
 ??? question "Reveal answer"
     **Short Answer:**
@@ -115,7 +115,7 @@
 <!-- --8<-- [start:intermediate] -->
 ## Intermediate Questions (8)
 
-### Q09: How does Reactor Netty's connection pool manage outbound TCP channels, and what causes `PoolAcquireTimeoutException`?
+### How does Reactor Netty's connection pool manage outbound TCP channels, and what causes `PoolAcquireTimeoutException`?
 
 ??? question "Reveal answer"
     **Short Answer:**
@@ -134,7 +134,7 @@
 
 ---
 
-### Q10: What are the differences between Reactor `Schedulers.parallel()`, `Schedulers.boundedElastic()`, and `Schedulers.single()`?
+### What are the differences between Reactor `Schedulers.parallel()`, `Schedulers.boundedElastic()`, and `Schedulers.single()`?
 
 ??? question "Reveal answer"
     **Short Answer:**
@@ -153,7 +153,7 @@
 
 ---
 
-### Q11: How does BlockHound detect blocking calls inside Netty event loops?
+### How does BlockHound detect blocking calls inside Netty event loops?
 
 ??? question "Reveal answer"
     **Short Answer:**
@@ -172,7 +172,7 @@
 
 ---
 
-### Q12: How does `Flux.flatMap(mapper, maxConcurrency)` enforce concurrency limits compared to default unbound concurrency?
+### How does `Flux.flatMap(mapper, maxConcurrency)` enforce concurrency limits compared to default unbound concurrency?
 
 ??? question "Reveal answer"
     **Short Answer:**
@@ -191,7 +191,7 @@
 
 ---
 
-### Q13: What is the difference between `.onErrorResume()`, `.onErrorReturn()`, and `.onErrorMap()`?
+### What is the difference between `.onErrorResume()`, `.onErrorReturn()`, and `.onErrorMap()`?
 
 ??? question "Reveal answer"
     **Short Answer:**
@@ -210,7 +210,7 @@
 
 ---
 
-### Q14: How does R2DBC provide non-blocking database access, and what are its trade-offs compared to JDBC/JPA?
+### How does R2DBC provide non-blocking database access, and what are its trade-offs compared to JDBC/JPA?
 
 ??? question "Reveal answer"
     **Short Answer:**
@@ -229,7 +229,7 @@
 
 ---
 
-### Q15: How does Project Reactor's `ContextView` propagate request context across thread boundaries without `ThreadLocal`?
+### How does Project Reactor's `ContextView` propagate request context across thread boundaries without `ThreadLocal`?
 
 ??? question "Reveal answer"
     **Short Answer:**
@@ -248,7 +248,7 @@
 
 ---
 
-### Q16: How do retry strategies with exponential backoff and jitter work in WebClient via `Retry.backoff()`?
+### How do retry strategies with exponential backoff and jitter work in WebClient via `Retry.backoff()`?
 
 ??? question "Reveal answer"
     **Short Answer:**
@@ -267,7 +267,7 @@
 
 ---
 
-### Q24: How do you configure and monitor Reactor Netty ConnectionProvider metrics for outbound HTTP connection pools?
+### How do you configure and monitor Reactor Netty ConnectionProvider metrics for outbound HTTP connection pools?
 
 ??? question "Reveal answer"
     **Short Answer:**
@@ -286,7 +286,7 @@
 
 ---
 
-### Q25: How does Spring WebFlux handle Server-Sent Events (SSE) and NDJSON (Newline Delimited JSON) streaming, and how is client cancellation detected?
+### How does Spring WebFlux handle Server-Sent Events (SSE) and NDJSON (Newline Delimited JSON) streaming, and how is client cancellation detected?
 
 ??? question "Reveal answer"
     **Short Answer:**
@@ -309,7 +309,7 @@
 <!-- --8<-- [start:senior] -->
 ## Senior Questions (8)
 
-### Q17: In Java 21+ with Virtual Threads available in Spring Boot, when should an engineering team choose Spring WebFlux over Spring MVC with Virtual Threads, and when should WebFlux be avoided?
+### In Java 21+ with Virtual Threads available in Spring Boot, when should an engineering team choose Spring WebFlux over Spring MVC with Virtual Threads, and when should WebFlux be avoided?
 
 ??? question "Reveal answer"
     **Short Answer:**
@@ -338,7 +338,7 @@
 
 ---
 
-### Q18: How do you design and test backpressure handling in high-throughput streaming pipelines using `onBackpressureBuffer`, `onBackpressureDrop`, and `onBackpressureLatest`?
+### How do you design and test backpressure handling in high-throughput streaming pipelines using `onBackpressureBuffer`, `onBackpressureDrop`, and `onBackpressureLatest`?
 
 ??? question "Reveal answer"
     **Short Answer:**
@@ -370,7 +370,7 @@
 
 ---
 
-### Q19: How do you diagnose and debug memory leaks in Netty ByteBuf allocations and leaked Reactor operators?
+### How do you diagnose and debug memory leaks in Netty ByteBuf allocations and leaked Reactor operators?
 
 ??? question "Reveal answer"
     **Short Answer:**
@@ -399,7 +399,7 @@
 
 ---
 
-### Q20: How do you implement robust circuit breaking, fallback, and bulkhead isolation in a WebClient microservice mesh with Resilience4j?
+### How do you implement robust circuit breaking, fallback, and bulkhead isolation in a WebClient microservice mesh with Resilience4j?
 
 ??? question "Reveal answer"
     **Short Answer:**
@@ -428,7 +428,7 @@
 
 ---
 
-### Q21: How do you handle distributed transaction boundaries and data consistency across microservices in a fully reactive WebFlux architecture?
+### How do you handle distributed transaction boundaries and data consistency across microservices in a fully reactive WebFlux architecture?
 
 ??? question "Reveal answer"
     **Short Answer:**
@@ -457,7 +457,7 @@
 
 ---
 
-### Q26: How does Reactor Context lifecycle operate across thread hops, and how do you bridge MDC / ThreadLocal logging context cleanly?
+### How does Reactor Context lifecycle operate across thread hops, and how do you bridge MDC / ThreadLocal logging context cleanly?
 
 ??? question "Reveal answer"
     **Short Answer:**
@@ -476,7 +476,7 @@
 
 ---
 
-### Q27: How does R2DBC connection pooling and transaction demarcation differ from JDBC and `@Transactional`?
+### How does R2DBC connection pooling and transaction demarcation differ from JDBC and `@Transactional`?
 
 ??? question "Reveal answer"
     **Short Answer:**
@@ -495,7 +495,7 @@
 
 ---
 
-### Q28: What is the architectural difference between Hot and Cold publishers in Project Reactor, and how do `publish().refCount()` / `share()` manage shared upstream connections?
+### What is the architectural difference between Hot and Cold publishers in Project Reactor, and how do `publish().refCount()` / `share()` manage shared upstream connections?
 
 ??? question "Reveal answer"
     **Short Answer:**
@@ -518,7 +518,7 @@
 <!-- --8<-- [start:scenarios] -->
 ## Scenario Questions (4)
 
-### Q22: Incident: High latency in a downstream authentication service freezes all unrelated routes on a Spring WebFlux gateway. How do you triage, identify the root cause, and remediate?
+### Incident: High latency in a downstream authentication service freezes all unrelated routes on a Spring WebFlux gateway. How do you triage, identify the root cause, and remediate?
 
 ??? question "Reveal answer"
     **Short Answer:**
@@ -547,7 +547,7 @@
 
 ---
 
-### Q23: Incident: A batch payment notification service encounters massive `PoolAcquireTimeoutException` errors and downstream 429 throttling under peak load. How do you identify the defect and redesign the pipeline?
+### Incident: A batch payment notification service encounters massive `PoolAcquireTimeoutException` errors and downstream 429 throttling under peak load. How do you identify the defect and redesign the pipeline?
 
 ??? question "Reveal answer"
     **Short Answer:**
@@ -576,7 +576,7 @@
 
 ---
 
-### Q29: Incident: An unbuffered reactive stream publisher causes an `OutOfMemoryError` under high traffic when subscribers are slow. How do you diagnose and fix buffer overflows?
+### Incident: An unbuffered reactive stream publisher causes an `OutOfMemoryError` under high traffic when subscribers are slow. How do you diagnose and fix buffer overflows?
 
 ??? question "Reveal answer"
     **Short Answer:**
@@ -605,7 +605,7 @@
 
 ---
 
-### Q30: Incident: A custom reactive `WebFilter` performs blocking cryptographic validation or synchronous cache lookups, starving the Netty event loop and degrading cluster throughput. How do you detect and remediate carrier thread pinning?
+### Incident: A custom reactive `WebFilter` performs blocking cryptographic validation or synchronous cache lookups, starving the Netty event loop and degrading cluster throughput. How do you detect and remediate carrier thread pinning?
 
 ??? question "Reveal answer"
     **Short Answer:**

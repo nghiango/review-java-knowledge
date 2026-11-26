@@ -1,6 +1,6 @@
 # Spring MVC
 
-[Practice Q&A](practice.md) — senior-depth filter ordering and request-boundary behavior.
+[Practice Q&A](questions.md#practice-qa) — senior-depth filter ordering and request-boundary behavior.
 
 ## Why this matters
 

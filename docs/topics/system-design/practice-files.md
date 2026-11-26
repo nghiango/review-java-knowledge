@@ -436,6 +436,6 @@ process cancellation, cleanup races, sandboxing, and regional byte consistency b
 - [Practice sequence](practice.md)
 - [Concepts](concepts.md)
 - [Interview Questions](questions.md)
-- [Backpressure and recovery mechanisms](../resilience/practice.md)
-- [Event identity and durable intent](../distributed-data-patterns/practice.md)
+- [Backpressure and recovery mechanisms](../resilience/questions.md#practice-qa)
+- [Event identity and durable intent](../distributed-data-patterns/questions.md#practice-qa)
 - [Next: Booking](practice-booking.md)

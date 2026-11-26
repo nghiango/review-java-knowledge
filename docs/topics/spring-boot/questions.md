@@ -6,7 +6,7 @@ Categorized interview questions with model answers and compilable code examples.
 
 ## Basic Questions<!-- --8<-- [start:basic] -->
 
-### Q1: What is the primary difference between Spring Framework and Spring Boot?
+### What is the primary difference between Spring Framework and Spring Boot?
 
 ??? question "Reveal answer"
 
@@ -18,7 +18,7 @@ Categorized interview questions with model answers and compilable code examples.
         --8<-- "modules/05-spring-boot/src/examples/java/lab/springboot/questions/Q01SpringBootVsSpringFrameworkExample.java"
         ```
 
-### Q2: What is the purpose of a Spring Boot Starter?
+### What is the purpose of a Spring Boot Starter?
 
 ??? question "Reveal answer"
 
@@ -30,7 +30,7 @@ Categorized interview questions with model answers and compilable code examples.
         --8<-- "modules/05-spring-boot/src/examples/java/lab/springboot/questions/Q02StartersAnatomyExample.java"
         ```
 
-### Q3: How does Spring Boot auto-configuration work?
+### How does Spring Boot auto-configuration work?
 
 ??? question "Reveal answer"
 
@@ -42,7 +42,7 @@ Categorized interview questions with model answers and compilable code examples.
         --8<-- "modules/05-spring-boot/src/examples/java/lab/springboot/questions/Q03AutoConfigurationMechanismExample.java"
         ```
 
-### Q4: What are the most common `@Conditional` annotations in Spring Boot?
+### What are the most common `@Conditional` annotations in Spring Boot?
 
 ??? question "Reveal answer"
 
@@ -54,7 +54,7 @@ Categorized interview questions with model answers and compilable code examples.
         --8<-- "modules/05-spring-boot/src/examples/java/lab/springboot/questions/Q04ConditionalAnnotationsExample.java"
         ```
 
-### Q5: Why is `@ConfigurationProperties` preferred over `@Value`?
+### Why is `@ConfigurationProperties` preferred over `@Value`?
 
 ??? question "Reveal answer"
 
@@ -66,7 +66,7 @@ Categorized interview questions with model answers and compilable code examples.
         --8<-- "modules/05-spring-boot/src/examples/java/lab/springboot/questions/Q05ConfigurationPropertiesBindingExample.java"
         ```
 
-### Q6: What is the property resolution precedence in Spring Boot?
+### What is the property resolution precedence in Spring Boot?
 
 ??? question "Reveal answer"
 
@@ -78,7 +78,7 @@ Categorized interview questions with model answers and compilable code examples.
         --8<-- "modules/05-spring-boot/src/examples/java/lab/springboot/questions/Q06PropertyPrecedenceHierarchyExample.java"
         ```
 
-### Q7: What are Spring Boot Actuator endpoints and why must they be secured?
+### What are Spring Boot Actuator endpoints and why must they be secured?
 
 ??? question "Reveal answer"
 
@@ -90,7 +90,7 @@ Categorized interview questions with model answers and compilable code examples.
         --8<-- "modules/05-spring-boot/src/examples/java/lab/springboot/questions/Q07ActuatorEndpointsSecurityExample.java"
         ```
 
-### Q8: What is graceful shutdown in Spring Boot?
+### What is graceful shutdown in Spring Boot?
 
 ??? question "Reveal answer"
 
@@ -108,7 +108,7 @@ Categorized interview questions with model answers and compilable code examples.
 <!-- --8<-- [start:intermediate] -->
 ## Intermediate Questions
 
-### Q9: What are the lifecycle events published by `SpringApplication` during startup?
+### What are the lifecycle events published by `SpringApplication` during startup?
 
 ??? question "Reveal answer"
 
@@ -124,7 +124,7 @@ Categorized interview questions with model answers and compilable code examples.
         --8<-- "modules/05-spring-boot/src/examples/java/lab/springboot/questions/Q09SpringApplicationStartupPhasesExample.java"
         ```
 
-### Q10: How do `@AutoConfigureBefore` and `@AutoConfigureAfter` control auto-configuration ordering?
+### How do `@AutoConfigureBefore` and `@AutoConfigureAfter` control auto-configuration ordering?
 
 ??? question "Reveal answer"
 
@@ -140,7 +140,7 @@ Categorized interview questions with model answers and compilable code examples.
         --8<-- "modules/05-spring-boot/src/examples/java/lab/springboot/questions/Q10AutoConfigurationOrderingExample.java"
         ```
 
-### Q11: How do you diagnose why a specific auto-configuration was or was not applied?
+### How do you diagnose why a specific auto-configuration was or was not applied?
 
 ??? question "Reveal answer"
 
@@ -156,7 +156,7 @@ Categorized interview questions with model answers and compilable code examples.
         --8<-- "modules/05-spring-boot/src/examples/java/lab/springboot/questions/Q11ConditionEvaluationReportExample.java"
         ```
 
-### Q12: What is the recommended multi-module structure for custom Spring Boot starters?
+### What is the recommended multi-module structure for custom Spring Boot starters?
 
 ??? question "Reveal answer"
 
@@ -172,7 +172,7 @@ Categorized interview questions with model answers and compilable code examples.
         --8<-- "modules/05-spring-boot/src/examples/java/lab/springboot/questions/Q12CustomStarterStructureExample.java"
         ```
 
-### Q13: How does profile activation and multi-document YAML work in Spring Boot?
+### How does profile activation and multi-document YAML work in Spring Boot?
 
 ??? question "Reveal answer"
 
@@ -188,7 +188,7 @@ Categorized interview questions with model answers and compilable code examples.
         --8<-- "modules/05-spring-boot/src/examples/java/lab/springboot/questions/Q13ProfileActivationMultiDocYamlExample.java"
         ```
 
-### Q14: How do Actuator Health Groups map to Kubernetes liveness and readiness probes?
+### How do Actuator Health Groups map to Kubernetes liveness and readiness probes?
 
 ??? question "Reveal answer"
 
@@ -204,7 +204,7 @@ Categorized interview questions with model answers and compilable code examples.
         --8<-- "modules/05-spring-boot/src/examples/java/lab/springboot/questions/Q14ActuatorHealthGroupsProbesExample.java"
         ```
 
-### Q15: How does `@ServiceConnection` improve integration testing with Testcontainers?
+### How does `@ServiceConnection` improve integration testing with Testcontainers?
 
 ??? question "Reveal answer"
 
@@ -220,7 +220,7 @@ Categorized interview questions with model answers and compilable code examples.
         --8<-- "modules/05-spring-boot/src/examples/java/lab/springboot/questions/Q15ServiceConnectionTestcontainersExample.java"
         ```
 
-### Q16: How does Spring Boot integrate with Java 21 Virtual Threads?
+### How does Spring Boot integrate with Java 21 Virtual Threads?
 
 ??? question "Reveal answer"
 
@@ -236,7 +236,7 @@ Categorized interview questions with model answers and compilable code examples.
         --8<-- "modules/05-spring-boot/src/examples/java/lab/springboot/questions/Q16VirtualThreadsConfigurationExample.java"
         ```
 
-### Q24: How does relaxed binding and JSR-380 validation work in `@ConfigurationProperties`?
+### How does relaxed binding and JSR-380 validation work in `@ConfigurationProperties`?
 
 ??? question "Reveal answer"
 
@@ -252,7 +252,7 @@ Categorized interview questions with model answers and compilable code examples.
         --8<-- "modules/05-spring-boot/src/examples/java/lab/springboot/questions/Q24RelaxedBindingAndValidationExample.java"
         ```
 
-### Q25: How do `@AutoConfigureBefore` and `@AutoConfigureAfter` determine auto-configuration ordering?
+### How do `@AutoConfigureBefore` and `@AutoConfigureAfter` determine auto-configuration ordering?
 
 ??? question "Reveal answer"
 
@@ -275,7 +275,7 @@ Categorized interview questions with model answers and compilable code examples.
 <!-- --8<-- [start:senior] -->
 ## Senior Questions
 
-### Q17: How does Spring Boot Docker Compose integration streamline local development?
+### How does Spring Boot Docker Compose integration streamline local development?
 
 ??? question "Reveal answer"
 
@@ -299,7 +299,7 @@ Categorized interview questions with model answers and compilable code examples.
     - How does `spring.docker.compose.lifecycle-management` differ between `start-and-stop` and `start-only`?
     - How can you override specific container connection properties when using Docker Compose?
 
-### Q18: What architectural guarantees does Spring Modulith provide to modular Spring Boot monoliths?
+### What architectural guarantees does Spring Modulith provide to modular Spring Boot monoliths?
 
 ??? question "Reveal answer"
 
@@ -323,7 +323,7 @@ Categorized interview questions with model answers and compilable code examples.
     - How does Spring Modulith generate C4 architecture diagrams and component documentation?
     - How does the transactional event publication registry guarantee at-least-once delivery?
 
-### Q19: How do you implement a custom `FailureAnalyzer` for startup diagnostic clarity?
+### How do you implement a custom `FailureAnalyzer` for startup diagnostic clarity?
 
 ??? question "Reveal answer"
 
@@ -347,7 +347,7 @@ Categorized interview questions with model answers and compilable code examples.
     - When does `FailureAnalyzer` execute relative to `ApplicationFailedEvent`?
     - How can you test a custom failure analyzer using `ApplicationContextRunner`?
 
-### Q20: What changed between `META-INF/spring.factories` and `AutoConfiguration.imports` in Spring Boot 3?
+### What changed between `META-INF/spring.factories` and `AutoConfiguration.imports` in Spring Boot 3?
 
 ??? question "Reveal answer"
 
@@ -371,7 +371,7 @@ Categorized interview questions with model answers and compilable code examples.
     - What SPI hooks still use `META-INF/spring.factories` in Spring Boot 3?
     - How does AOT processing precompute condition matching at build time?
 
-### Q21: How do you programmatically bind and validate properties using the `Binder` API?
+### How do you programmatically bind and validate properties using the `Binder` API?
 
 ??? question "Reveal answer"
 
@@ -395,7 +395,7 @@ Categorized interview questions with model answers and compilable code examples.
     - How do you register custom converters with the `Binder`?
     - How does `BindHandler.onSuccess` enable property audit logging?
 
-### Q26: What are the startup phases from `ApplicationStartingEvent` to `ApplicationReadyEvent`, and what are the production risks of lazy initialization?
+### What are the startup phases from `ApplicationStartingEvent` to `ApplicationReadyEvent`, and what are the production risks of lazy initialization?
 
 ??? question "Reveal answer"
 
@@ -421,7 +421,7 @@ Categorized interview questions with model answers and compilable code examples.
         --8<-- "modules/05-spring-boot/src/examples/java/lab/springboot/questions/Q26StartupPhasesAndLazyInitExample.java"
         ```
 
-### Q27: How do you harden Spring Boot Actuator with custom `HealthIndicator`s and `SanitizingFunction`?
+### How do you harden Spring Boot Actuator with custom `HealthIndicator`s and `SanitizingFunction`?
 
 ??? question "Reveal answer"
 
@@ -447,7 +447,7 @@ Categorized interview questions with model answers and compilable code examples.
         --8<-- "modules/05-spring-boot/src/examples/java/lab/springboot/questions/Q27ActuatorHardeningAndHealthExample.java"
         ```
 
-### Q28: How does `spring-context-indexer` reduce classpath scanning overhead in large microservice deployments?
+### How does `spring-context-indexer` reduce classpath scanning overhead in large microservice deployments?
 
 ??? question "Reveal answer"
 
@@ -465,7 +465,7 @@ Categorized interview questions with model answers and compilable code examples.
 
     **Follow-up Questions:**
     - How does modular monolith architecture enforce explicit package sharing boundaries? See [Architecture: Modular Monoliths](/topics/architecture/questions.md)
-    - How does Spring Core discover and merge `BeanDefinition` metadata? See [Spring Core: Bean Discovery](/topics/spring-core/questions.md#21-how-does-defaultlistablebeanfactory-register-and-merge-rootbeandefinition-instances)
+    - How does Spring Core discover and merge `BeanDefinition` metadata? See [Spring Core: Bean Discovery](/topics/spring-core/questions.md#how-does-defaultlistablebeanfactory-register-and-merge-rootbeandefinition-instances)
 
     ??? example "Example"
 
@@ -480,7 +480,7 @@ Categorized interview questions with model answers and compilable code examples.
 <!-- --8<-- [start:scenarios] -->
 ## Scenario Questions
 
-### Q22: Production Incident: Sensitive database credentials leaked via `/actuator/env`. How do you audit, remediate, and harden the system?
+### Production Incident: Sensitive database credentials leaked via `/actuator/env`. How do you audit, remediate, and harden the system?
 
 ??? question "Reveal answer"
 
@@ -504,7 +504,7 @@ Categorized interview questions with model answers and compilable code examples.
     - How do you configure a custom `SanitizingFunction` bean to mask proprietary secret formats?
     - How do you configure Spring Security to require `ROLE_ACTUATOR_ADMIN` on management endpoints?
 
-### Q23: Production Incident: Spikes of 502 Bad Gateway errors and dropped background jobs during Kubernetes rolling updates. What is the root cause and fix?
+### Production Incident: Spikes of 502 Bad Gateway errors and dropped background jobs during Kubernetes rolling updates. What is the root cause and fix?
 
 ??? question "Reveal answer"
 
@@ -528,7 +528,7 @@ Categorized interview questions with model answers and compilable code examples.
     - Why is a `preStop` sleep hook often recommended in Kubernetes pod specs alongside graceful shutdown?
     - How does `SmartLifecycle` phase ordering coordinate database pool shutdown after task executor completion?
 
-### Q29: Production Incident: Container rolling deployment drops in-flight HTTP requests despite Kubernetes graceful termination
+### Production Incident: Container rolling deployment drops in-flight HTTP requests despite Kubernetes graceful termination
 
 ??? question "Reveal answer"
 
@@ -554,7 +554,7 @@ Categorized interview questions with model answers and compilable code examples.
         --8<-- "modules/05-spring-boot/src/examples/java/lab/springboot/questions/Q29KubernetesGracefulShutdownScenarioExample.java"
         ```
 
-### Q30: Production Incident: Dynamic configuration refresh with `@RefreshScope` produces stale state and memory leaks in asynchronous tasks
+### Production Incident: Dynamic configuration refresh with `@RefreshScope` produces stale state and memory leaks in asynchronous tasks
 
 ??? question "Reveal answer"
 
@@ -572,7 +572,7 @@ Categorized interview questions with model answers and compilable code examples.
 
     **Follow-up Questions:**
     - How does Spring Cloud Config server distribute configuration change notifications via Spring Cloud Bus? See [Spring Cloud: Centralized Configuration](/topics/spring-cloud/questions.md)
-    - How does volatile memory visibility guarantee thread-safe dynamic configuration updates? See [Concurrency: Safe Publication](/topics/concurrency/questions.md#21-what-constitutes-safe-publication-of-shared-objects-in-the-java-memory-model)
+    - How does volatile memory visibility guarantee thread-safe dynamic configuration updates? See [Concurrency: Safe Publication](/topics/concurrency/questions.md#what-constitutes-safe-publication-of-shared-objects-in-the-java-memory-model)
 
     ??? example "Example"
 
@@ -581,3 +581,63 @@ Categorized interview questions with model answers and compilable code examples.
         ```
 
 <!-- --8<-- [end:scenarios] -->
+
+## Practice Q&A
+
+Quick-recall questions. Answers are collapsed; think before revealing. The canonical
+versions of these questions, with runnable example classes, live in the sections above.
+
+### What does Boot add to Spring, and what remains your responsibility?
+
+??? question "Reveal answer"
+    - **Boot supplies opinionated wiring and operations support, not application correctness.**
+    - **Mechanism:** starters align dependencies; auto-configuration conditionally creates beans; embedded servers, external configuration, and Actuator simplify packaging and operation.
+    - **Failure:** assuming defaults cover timeouts, authorization, or custom connection pools leaves production gaps. Version upgrades can change defaults and serialization behavior.
+    - **Fix:** inspect effective dependencies and configuration, test critical defaults, and document intentional overrides. Use the track docs for newer-stack deltas.
+    - **Trade-off:** convention reduces setup but makes understanding conditional configuration essential during customization.
+    - **Follow-up:** Which assumptions would you re-qualify before a Boot major upgrade?
+    - **Takeaway:** Auto-configuration removes boilerplate, not accountability.
+
+### Why can custom DataSources silently bypass expected Hikari properties?
+
+??? question "Reveal answer"
+    - **Properties affect beans only when the relevant binding and configuration actually run.**
+    - **Mechanism:** imports load conditional auto-configurations; conditions inspect classes, properties, and existing bean definitions. User beans often cause specific auto-configurations to back off.
+    - **Failure:** YAML contains a leak-detection threshold but manually constructed pools never bind it. Multiple candidates can select the wrong transaction manager or metrics source.
+    - **Diagnosis/Fix:** inspect the condition report with `--debug`, bean types, and actual pool configuration; explicitly bind typed settings and test each named pool.
+    - **Trade-off:** custom routing offers control but transfers validation, lifecycle, observability, and property-binding responsibility to the application.
+    - **Follow-up:** How would a context test prove both back-off and correct effective values?
+    - **Takeaway:** Verify runtime bean configuration, not merely configuration files.
+
+### How should configuration be validated and overridden safely?
+
+??? question "Reveal answer"
+    - **Bind coherent typed properties and fail startup for unsafe combinations.**
+    - **Mechanism:** `@ConfigurationProperties` binds external sources according to precedence; validation checks required values and ranges, while cross-field constraints enforce relationships.
+    - **Failure:** a valid positive timeout can still exceed the request deadline; profile overrides can introduce permissive security or embedded secret defaults.
+    - **Fix:** validate budgets and pool bounds together, test precedence, and obtain secrets through approved runtime mechanisms without printing values in diagnostics.
+    - **Trade-off:** fail-fast configuration favors correctness over availability during bad rollouts; use canaries and retain rollback-compatible config.
+    - **Follow-up:** Which settings can safely refresh without rebuilding clients or breaking in-flight work?
+    - **Takeaway:** Validate the effective configuration as a system.
+
+### Why can a busy scheduled relay stop replica-lag monitoring?
+
+??? question "Reveal answer"
+    - **Independent jobs can contend for one scheduler and make health samples stale.**
+    - **Mechanism:** Boot's platform-thread scheduling defaults commonly use one scheduler thread. Fixed delay measures from completion; fixed rate targets a cadence but does not inherently overlap one periodic invocation on a normal scheduled executor.
+    - **Failure:** a drain-until-empty relay monopolizes the scheduler. Every pod also schedules its own copy; increasing pool size does not solve distributed job ownership.
+    - **Fix:** isolate long jobs, bound each run, persist claims, and expire health observations by sample age. Verify the actual scheduler, including virtual-thread configuration.
+    - **Trade-off:** larger pools increase parallelism and downstream load; leader election simplifies ownership but limits throughput.
+    - **Follow-up:** Should an old successful health sample still permit replica routing?
+    - **Takeaway:** Scheduled health checks need a freshness contract.
+
+### How do liveness, readiness, startup probes, and graceful shutdown work together?
+
+??? question "Reveal answer"
+    - **Separate restart decisions, traffic admission, startup tolerance, and draining.**
+    - **Mechanism:** startup probes protect slow initialization; readiness controls endpoint eligibility; liveness requests restart. Spring shutdown gives supported in-flight work a bounded completion window.
+    - **Failure:** dependency checks in liveness create restart storms. Shared-dependency readiness can remove every replica; background jobs and Kafka commits need their own shutdown analysis.
+    - **Fix:** test dependency failure and SIGTERM under load. Budget termination for endpoint propagation, any preStop duration, and all shutdown phases; the Kubernetes grace countdown includes preStop.
+    - **Trade-off:** remaining ready to degrade is appropriate only for useful available operations; do not report healthy success for incorrect business effects.
+    - **Follow-up:** What happens if a payment call outlives the shutdown budget?
+    - **Takeaway:** Lifecycle correctness must be tested, not inferred from YAML.

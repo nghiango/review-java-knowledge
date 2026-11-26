@@ -1,6 +1,6 @@
 # Core Java
 
-[Practice Q&A](practice.md) — senior-depth mechanisms, failure diagnosis, fixes, and trade-offs.
+[Practice Q&A](questions.md#practice-qa) — senior-depth mechanisms, failure diagnosis, fixes, and trade-offs.
 
 ## Why this matters
 

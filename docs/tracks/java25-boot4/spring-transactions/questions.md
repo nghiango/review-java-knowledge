@@ -6,7 +6,7 @@
 
 ---
 
-### 1. How does Spring's `@Transactional` interact with Java 25 Virtual Threads?
+### How does Spring's `@Transactional` interact with Java 25 Virtual Threads?
 
 ??? question "Reveal answer"
     Spring transactions are thread-bound via `ThreadLocal` in `TransactionSynchronizationManager`. When a request executes on a virtual thread, Spring binds the JDBC `ConnectionHolder` to that specific virtual thread.
@@ -20,7 +20,7 @@
 
 ---
 
-### 2. What happens if you open a `StructuredTaskScope` inside a `@Transactional` method?
+### What happens if you open a `StructuredTaskScope` inside a `@Transactional` method?
 
 ??? question "Reveal answer"
     Forking subtasks with `scope.fork(...)` executes them on child virtual threads. Because Spring transaction resources are stored in `ThreadLocal`, the child virtual threads **do not inherit the active database transaction**.
@@ -37,7 +37,7 @@
 
 ---
 
-### 3. How should `TransactionTemplate` be used in virtual thread architectures?
+### How should `TransactionTemplate` be used in virtual thread architectures?
 
 ??? question "Reveal answer"
     In high-throughput virtual thread services, `TransactionTemplate` is preferred over broad class-level `@Transactional` annotations:
@@ -51,7 +51,7 @@
 
 ---
 
-### 4. Does transaction propagation (`REQUIRED`, `REQUIRES_NEW`) span threads?
+### Does transaction propagation (`REQUIRED`, `REQUIRES_NEW`) span threads?
 
 ??? question "Reveal answer"
     No. Transaction propagation rules apply strictly within the thread that called the transactional method. When execution crosses a thread boundary (e.g. `CompletableFuture`, `@Async`, virtual thread executors, or structured scopes), propagation rules do not apply, and the child thread starts with no active transaction context.
@@ -63,7 +63,7 @@
 
 ---
 
-### 5. How does `@TransactionalEventListener(phase = AFTER_COMMIT)` behave with virtual threads?
+### How does `@TransactionalEventListener(phase = AFTER_COMMIT)` behave with virtual threads?
 
 ??? question "Reveal answer"
     Events published inside `@Transactional` are held by `TransactionSynchronizationManager` until the physical database commit completes successfully.
@@ -77,7 +77,7 @@
 
 ---
 
-### 6. Why should HikariCP maximumPoolSize NOT be increased to match virtual thread concurrency?
+### Why should HikariCP maximumPoolSize NOT be increased to match virtual thread concurrency?
 
 ??? question "Reveal answer"
     Virtual threads scale based on JVM memory, allowing 100,000+ threads. However, database servers (PostgreSQL, MySQL) are bounded by CPU cores, disk I/O, and lock contention.
@@ -91,7 +91,7 @@
 
 ---
 
-### 7. What is connection lease duration and why is it critical in virtual thread architectures?
+### What is connection lease duration and why is it critical in virtual thread architectures?
 
 ??? question "Reveal answer"
     Connection lease duration is the total elapsed time between `connection.getConnection()` and `connection.close()`.
@@ -107,7 +107,7 @@
 
 ---
 
-### 8. How does `TransactionSynchronizationManager` determine transaction status?
+### How does `TransactionSynchronizationManager` determine transaction status?
 
 ??? question "Reveal answer"
     It inspects thread-local storage flags:
@@ -122,7 +122,7 @@
 
 ---
 
-### 9. What breaking changes affect transaction management when migrating Boot 3.5 → Boot 4.0?
+### What breaking changes affect transaction management when migrating Boot 3.5 → Boot 4.0?
 
 ??? question "Reveal answer"
     While core `@Transactional` semantics remain consistent:
@@ -137,7 +137,7 @@
 
 ---
 
-### 10. How do you migrate transaction correlation metadata from `ThreadLocal` to `ScopedValue`?
+### How do you migrate transaction correlation metadata from `ThreadLocal` to `ScopedValue`?
 
 ??? question "Reveal answer"
     Migration steps:
@@ -153,7 +153,7 @@
 
 ---
 
-### 11. When should you choose Saga patterns over database transactions in virtual thread architectures?
+### When should you choose Saga patterns over database transactions in virtual thread architectures?
 
 ??? question "Reveal answer"
     Saga patterns (orchestrated or choreographed compensating transactions) must be used whenever a business process spans multiple microservices, third-party APIs, or long-running parallel workflows.
@@ -167,7 +167,7 @@
 
 ---
 
-### 12. Are savepoints shared across virtual threads in Spring transactions?
+### Are savepoints shared across virtual threads in Spring transactions?
 
 ??? question "Reveal answer"
     No. Savepoints are created on a specific JDBC `Connection` instance bound to the thread executing the transaction. Because connections cannot be safely accessed concurrently by multiple threads, savepoint creation, rollback, and release operations are strictly thread-confined.
@@ -179,7 +179,7 @@
 
 ---
 
-### 13. A service running on virtual threads crashes with HikariCP `ConnectionTimeoutException`. How do you triage the incident?
+### A service running on virtual threads crashes with HikariCP `ConnectionTimeoutException`. How do you triage the incident?
 
 ??? question "Reveal answer"
     Investigation steps:

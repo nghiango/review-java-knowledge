@@ -3,7 +3,7 @@
 <!-- --8<-- [start:basic] -->
 ## Basic
 
-### 1. What are database Normal Forms (1NF, 2NF, 3NF, BCNF) and when should you intentionally denormalize?
+### What are database Normal Forms (1NF, 2NF, 3NF, BCNF) and when should you intentionally denormalize?
 
 ??? question "Reveal answer"
     - **1NF:** Atomic values, no repeating groups.
@@ -18,7 +18,7 @@
         --8<-- "modules/09-database-sql/src/examples/java/lab/databasesql/questions/Q01RelationalNormalization.java"
         ```
 
-### 2. How does a B-Tree index work internally and why is its search complexity $O(\log N)$?
+### How does a B-Tree index work internally and why is its search complexity $O(\log N)$?
 
 ??? question "Reveal answer"
     A B-Tree stores sorted keys in balanced multi-level 8 KB pages (root, branch, leaf). Searching starts at the root page, performs binary search to find the appropriate child branch pointer, and traverses down to the leaf page containing Tuple Identifiers (TIDs). A 3-level tree with fan-out of 500 can index over 125 million rows in just 3 page reads.
@@ -28,7 +28,7 @@
         --8<-- "modules/09-database-sql/src/examples/java/lab/databasesql/questions/Q02BTreeIndexInternals.java"
         ```
 
-### 3. What is the Leftmost Prefix Rule for composite indexes?
+### What is the Leftmost Prefix Rule for composite indexes?
 
 ??? question "Reveal answer"
     A composite index `(A, B, C)` can only be used for direct range and equality lookups if the query's `WHERE` clause filters on the leading (leftmost) column `A`. Filtering on `B` or `C` alone cannot traverse the B-Tree root and branch hierarchy directly, forcing full index scans or sequential scans.
@@ -38,7 +38,7 @@
         --8<-- "modules/09-database-sql/src/examples/java/lab/databasesql/questions/Q03CompositeIndexLeftmostRule.java"
         ```
 
-### 4. What is a Covering Index (Index-Only Scan) and how does index selectivity affect plan selection?
+### What is a Covering Index (Index-Only Scan) and how does index selectivity affect plan selection?
 
 ??? question "Reveal answer"
     A covering index contains all columns requested by a query (using `CREATE INDEX ... INCLUDE (...)`). The database retrieves data entirely from B-Tree leaf pages without touching the heap table pages. When selectivity is high (matching $< 5\%$ of rows), the planner chooses Index Scans; when selectivity is low, it chooses Sequential Scans to minimize random I/O.
@@ -48,7 +48,7 @@
         --8<-- "modules/09-database-sql/src/examples/java/lab/databasesql/questions/Q04CoveringIndexSelectivity.java"
         ```
 
-### 5. When should you use Partial Indexes and Functional/Expression Indexes?
+### When should you use Partial Indexes and Functional/Expression Indexes?
 
 ??? question "Reveal answer"
     - **Partial Index:** Indexes rows matching a predicate (`WHERE status = 'PENDING'`). Ideal when only a small fraction of rows are actively queried, drastically reducing index size and write overhead.
@@ -59,7 +59,7 @@
         --8<-- "modules/09-database-sql/src/examples/java/lab/databasesql/questions/Q05PartialAndFunctionalIndexes.java"
         ```
 
-### 6. How do you interpret an `EXPLAIN (ANALYZE, BUFFERS)` execution plan?
+### How do you interpret an `EXPLAIN (ANALYZE, BUFFERS)` execution plan?
 
 ??? question "Reveal answer"
     `EXPLAIN` estimates query costs, while `ANALYZE` actually executes the query to output real elapsed execution time and row counts. `BUFFERS` reports I/O activity: `shared hit` indicates 8 KB pages retrieved directly from RAM (`shared_buffers`), while `read` indicates physical disk reads.
@@ -73,7 +73,7 @@
 <!-- --8<-- [start:intermediate] -->
 ## Intermediate
 
-### 7. Compare the three physical SQL join algorithms (Nested Loop, Hash Join, Merge Join).
+### Compare the three physical SQL join algorithms (Nested Loop, Hash Join, Merge Join).
 
 ??? question "Reveal answer"
     - **Nested Loop:** Iterates over the outer table and seeks inner table rows via an index. Best for small outer datasets with indexed inner keys.
@@ -85,7 +85,7 @@
         --8<-- "modules/09-database-sql/src/examples/java/lab/databasesql/questions/Q07SqlJoinAlgorithms.java"
         ```
 
-### 8. How do relational storage engines implement ACID guarantees?
+### How do relational storage engines implement ACID guarantees?
 
 ??? question "Reveal answer"
     - **Atomicity & Durability:** Implemented via Write-Ahead Logging (WAL) and commit log records (`fsync` to disk).
@@ -97,7 +97,7 @@
         --8<-- "modules/09-database-sql/src/examples/java/lab/databasesql/questions/Q08AcidGuarantees.java"
         ```
 
-### 9. What are the four database isolation levels and their corresponding anomalies?
+### What are the four database isolation levels and their corresponding anomalies?
 
 ??? question "Reveal answer"
     - **READ UNCOMMITTED:** Subject to Dirty Reads, Non-Repeatable Reads, and Phantoms.
@@ -110,7 +110,7 @@
         --8<-- "modules/09-database-sql/src/examples/java/lab/databasesql/questions/Q09IsolationAnomalies.java"
         ```
 
-### 10. How does PostgreSQL MVCC work and why is Autovacuum essential?
+### How does PostgreSQL MVCC work and why is Autovacuum essential?
 
 ??? question "Reveal answer"
     PostgreSQL attaches `xmin` (creating TXID) and `xmax` (deleting/updating TXID) to every row header. Updating a row writes a new tuple version without in-place mutation. Autovacuum reclaims space occupied by dead tuples, updates the Free Space Map and Visibility Map, and prevents the 2-billion Transaction ID wraparound catastrophe.
@@ -120,7 +120,7 @@
         --8<-- "modules/09-database-sql/src/examples/java/lab/databasesql/questions/Q10MvccAndVacuumInternals.java"
         ```
 
-### 11. How does the relational locking hierarchy operate in PostgreSQL?
+### How does the relational locking hierarchy operate in PostgreSQL?
 
 ??? question "Reveal answer"
     Locks exist at row, table, and advisory levels. `ACCESS SHARE` (acquired by `SELECT`) conflicts only with `ACCESS EXCLUSIVE` (acquired by `ALTER TABLE` / `DROP TABLE`). `ROW EXCLUSIVE` (acquired by `UPDATE`/`DELETE`) conflicts with table-level share locks. `SELECT ... FOR UPDATE` acquires row-level exclusive locks.
@@ -130,7 +130,7 @@
         --8<-- "modules/09-database-sql/src/examples/java/lab/databasesql/questions/Q11LockingHierarchy.java"
         ```
 
-### 12. How does PostgreSQL detect deadlocks and how do you prevent them?
+### How does PostgreSQL detect deadlocks and how do you prevent them?
 
 ??? question "Reveal answer"
     When a lock wait exceeds `deadlock_timeout` (default: 1 second), PostgreSQL analyzes the active Wait-For Graph. If a directed cycle is found, it aborts one transaction with SQLSTATE `40P01`. Prevent deadlocks by enforcing **canonical resource ordering** (e.g. always acquiring locks in ascending primary key order).
@@ -140,7 +140,7 @@
         --8<-- "modules/09-database-sql/src/examples/java/lab/databasesql/questions/Q12DeadlockDetectionAndResolution.java"
         ```
 
-### 13. What is the difference between `SELECT FOR UPDATE`, `NOWAIT`, and `SKIP LOCKED`?
+### What is the difference between `SELECT FOR UPDATE`, `NOWAIT`, and `SKIP LOCKED`?
 
 ??? question "Reveal answer"
     - `FOR UPDATE`: Blocks until the locked row is released.
@@ -152,7 +152,7 @@
         --8<-- "modules/09-database-sql/src/examples/java/lab/databasesql/questions/Q13SelectForUpdateSkipLocked.java"
         ```
 
-### 14. What are PostgreSQL Advisory Locks and when are they used?
+### What are PostgreSQL Advisory Locks and when are they used?
 
 ??? question "Reveal answer"
     Advisory locks are application-defined locks identified by 64-bit integer keys. They exist independently of table data. Session-level advisory locks remain active until explicitly unlocked or connection closure; transaction-level advisory locks (`pg_advisory_xact_lock`) release automatically on commit/rollback. Used for distributed schedulers, singleton jobs, and Flyway migration coordination.
@@ -162,7 +162,7 @@
         --8<-- "modules/09-database-sql/src/examples/java/lab/databasesql/questions/Q14AdvisoryLocks.java"
         ```
 
-### 24. What are the internal differences and trade-offs between PostgreSQL GIN and GiST indexes?
+### What are the internal differences and trade-offs between PostgreSQL GIN and GiST indexes?
 
 ??? question "Reveal answer"
 
@@ -178,7 +178,7 @@
         --8<-- "modules/09-database-sql/src/examples/java/lab/databasesql/questions/Q24GinGistIndexInternalsExample.java"
         ```
 
-### 25. How does the CTE optimization fence (MATERIALIZED vs NOT MATERIALIZED) affect query plans in PostgreSQL 12+?
+### How does the CTE optimization fence (MATERIALIZED vs NOT MATERIALIZED) affect query plans in PostgreSQL 12+?
 
 ??? question "Reveal answer"
 
@@ -199,7 +199,7 @@
 <!-- --8<-- [start:senior] -->
 ## Senior
 
-### 15. Why does `OFFSET` pagination fail at scale and how does Keyset pagination resolve it?
+### Why does `OFFSET` pagination fail at scale and how does Keyset pagination resolve it?
 
 ??? question "Reveal answer"
     `OFFSET N` requires the database to read and discard $N$ preceding rows off disk/cache, resulting in $O(N)$ linear latency degradation and data drift under concurrent inserts. Keyset pagination filters using indexed column criteria (`WHERE (created_at, id) < (:cursorCreatedAt, :cursorId)`), seeking directly to the next B-Tree leaf node in $O(\log N)$ time with constant $O(1)$ response time.
@@ -209,7 +209,7 @@
         --8<-- "modules/09-database-sql/src/examples/java/lab/databasesql/questions/Q15OffsetVsKeysetPagination.java"
         ```
 
-### 16. How do Materialized Views work and how do you refresh them without locking?
+### How do Materialized Views work and how do you refresh them without locking?
 
 ??? question "Reveal answer"
     Standard views recompute SQL queries on every call, while Materialized Views store the query results physically on disk and support B-Tree indexing. Executing `REFRESH MATERIALIZED VIEW CONCURRENTLY` recalculates the view in the background while allowing concurrent `SELECT` queries, requiring a `UNIQUE` index on the materialized view.
@@ -219,7 +219,7 @@
         --8<-- "modules/09-database-sql/src/examples/java/lab/databasesql/questions/Q16MaterializedViews.java"
         ```
 
-### 17. How does Table Partitioning improve query performance and maintenance?
+### How does Table Partitioning improve query performance and maintenance?
 
 ??? question "Reveal answer"
     Table partitioning (by Range, List, or Hash) splits massive tables into independent physical child tables. **Partition Pruning** allows the query planner to bypass irrelevant partition tables entirely during query execution. Purging historical data is an instantaneous $O(1)$ metadata operation (`DROP TABLE partition_2020_01`), avoiding heavy WAL generation and dead tuple bloat.
@@ -229,7 +229,7 @@
         --8<-- "modules/09-database-sql/src/examples/java/lab/databasesql/questions/Q17TablePartitioning.java"
         ```
 
-### 18. What is the Expand and Contract pattern for zero-downtime database migrations?
+### What is the Expand and Contract pattern for zero-downtime database migrations?
 
 ??? question "Reveal answer"
     A 4-phase migration pattern:
@@ -243,7 +243,7 @@
         --8<-- "modules/09-database-sql/src/examples/java/lab/databasesql/questions/Q18ZeroDowntimeMigrations.java"
         ```
 
-### 19. How do you calculate optimal database connection pool sizing (HikariCP formula)?
+### How do you calculate optimal database connection pool sizing (HikariCP formula)?
 
 ??? question "Reveal answer"
     Using the formula: $\text{connections} = ((\text{CPU Cores} \times 2) + \text{effective\_spindle\_count})$. For an 8-core server with SSD storage, an optimal pool size is $\approx 17$ connections. Oversizing connection pools causes CPU context switching thrashing, disk contention, and cache eviction, reducing overall system throughput.
@@ -253,7 +253,7 @@
         --8<-- "modules/09-database-sql/src/examples/java/lab/databasesql/questions/Q19ConnectionPoolSizing.java"
         ```
 
-### 20. When should you use Common Table Expressions (CTEs) and Recursive Queries?
+### When should you use Common Table Expressions (CTEs) and Recursive Queries?
 
 ??? question "Reveal answer"
     Non-recursive CTEs (`WITH`) structure complex multi-step queries modularly and are inlined by PostgreSQL 12+ by default. Recursive CTEs (`WITH RECURSIVE`) enable graph traversal, hierarchical organizational trees, bill-of-materials resolution, and depth-first searches directly in SQL.
@@ -263,7 +263,7 @@
         --8<-- "modules/09-database-sql/src/examples/java/lab/databasesql/questions/Q20CommonTableExpressions.java"
         ```
 
-### 26. How does Serializable Snapshot Isolation (SSI) detect Write Skew anomalies without pessimistic row locks?
+### How does Serializable Snapshot Isolation (SSI) detect Write Skew anomalies without pessimistic row locks?
 
 ??? question "Reveal answer"
 
@@ -280,8 +280,8 @@
     **Production Consideration:** When running on `SERIALIZABLE` isolation level, the application layer MUST implement automated retry logic (with exponential backoff and jitter) to catch and replay `40001` serialization failure exceptions.
 
     **Follow-up Questions:**
-    - How does optimistic locking in JPA compare to database-level SSI serialization retries? See [JPA / Hibernate: Optimistic vs Pessimistic Locking](/topics/jpa-hibernate/questions.md#15-how-do-optimistic-locking-and-pessimistic-locking-differ-in-jpa)
-    - What differences exist between data races, race conditions, and isolation anomalies? See [Concurrency: Core Hazards](/topics/concurrency/questions.md#3-what-is-the-difference-between-a-race-condition-a-data-race-and-an-atomicity-violation)
+    - How does optimistic locking in JPA compare to database-level SSI serialization retries? See [JPA / Hibernate: Optimistic vs Pessimistic Locking](/topics/jpa-hibernate/questions.md#how-do-optimistic-locking-and-pessimistic-locking-differ-in-jpa)
+    - What differences exist between data races, race conditions, and isolation anomalies? See [Concurrency: Core Hazards](/topics/concurrency/questions.md#what-is-the-difference-between-a-race-condition-a-data-race-and-an-atomicity-violation)
 
     ??? example "Example"
 
@@ -289,7 +289,7 @@
         --8<-- "modules/09-database-sql/src/examples/java/lab/databasesql/questions/Q26SerializableSnapshotIsolationAnomalyExample.java"
         ```
 
-### 27. How do you execute zero-downtime database schema refactoring using Expand and Contract with dual-writing views?
+### How do you execute zero-downtime database schema refactoring using Expand and Contract with dual-writing views?
 
 ??? question "Reveal answer"
 
@@ -315,7 +315,7 @@
         --8<-- "modules/09-database-sql/src/examples/java/lab/databasesql/questions/Q27ZeroDowntimeColumnMigrationExample.java"
         ```
 
-### 28. How does Keyset seek pagination eliminate O(N) index scanning overhead compared to OFFSET pagination?
+### How does Keyset seek pagination eliminate O(N) index scanning overhead compared to OFFSET pagination?
 
 ??? question "Reveal answer"
 
@@ -332,8 +332,8 @@
     **Production Consideration:** Use keyset pagination for infinite scroll mobile feeds and large public APIs; reserve `OFFSET` only for small administrative tables ($< 1,000$ rows) where random page jumps (`page=5`) are strictly required.
 
     **Follow-up Questions:**
-    - Why does combining JOIN FETCH on collections with Spring Data Pageable trigger in-memory pagination? See [JPA / Hibernate: JOIN FETCH Pagination Hazard](/topics/jpa-hibernate/questions.md#27-why-is-combining-join-fetch-on-a-to-many-association-with-pagination-dangerous-and-how-do-you-redesign-it-using-two-phase-id-pagination-or-batch-fetching)
-    - How should REST APIs format cursor tokens and pagination response metadata? See [REST API: Pagination Design](/topics/rest-api/questions.md#10-what-are-the-trade-offs-between-offset-based-and-keyset-cursor-pagination)
+    - Why does combining JOIN FETCH on collections with Spring Data Pageable trigger in-memory pagination? See [JPA / Hibernate: JOIN FETCH Pagination Hazard](/topics/jpa-hibernate/questions.md#why-is-combining-join-fetch-on-a-to-many-association-with-pagination-dangerous-and-how-do-you-redesign-it-using-two-phase-id-pagination-or-batch-fetching)
+    - How should REST APIs format cursor tokens and pagination response metadata? See [REST API: Pagination Design](/topics/rest-api/questions.md#what-are-the-trade-offs-between-offset-based-and-keyset-cursor-pagination)
 
     ??? example "Example"
 
@@ -346,7 +346,7 @@
 <!-- --8<-- [start:scenarios] -->
 ## Production Scenarios
 
-### 21. How do you design a high-throughput distributed worker queue in PostgreSQL using `SKIP LOCKED`?
+### How do you design a high-throughput distributed worker queue in PostgreSQL using `SKIP LOCKED`?
 
 ??? question "Reveal answer"
     Use a single atomic query with a CTE:
@@ -368,7 +368,7 @@
         --8<-- "modules/09-database-sql/src/examples/java/lab/databasesql/questions/Q21DistributedJobQueueSkipLocked.java"
         ```
 
-### 22. How do you diagnose and remediate table and index bloat in production?
+### How do you diagnose and remediate table and index bloat in production?
 
 ??? question "Reveal answer"
     Diagnose bloat by monitoring `n_dead_tup` vs `n_live_tup` in `pg_stat_user_tables` and using the `pgstattuple` extension. Rebuild bloated B-Tree indexes online using `REINDEX CONCURRENTLY`, and reclaim fragmented table disk space using `pg_repack` without taking exclusive table locks.
@@ -378,7 +378,7 @@
         --8<-- "modules/09-database-sql/src/examples/java/lab/databasesql/questions/Q22DatabaseBloatRemediation.java"
         ```
 
-### 23. How do you migrate a 100-million row table to add a `NOT NULL` constraint without downtime?
+### How do you migrate a 100-million row table to add a `NOT NULL` constraint without downtime?
 
 ??? question "Reveal answer"
     1. Add the column as nullable: `ALTER TABLE users ADD COLUMN age INT;` (Instant).
@@ -391,7 +391,7 @@
         --8<-- "modules/09-database-sql/src/examples/java/lab/databasesql/questions/Q23OnlineLargeTableMigration.java"
         ```
 
-### 29. Production Incident: Autovacuum freeze starvation threatens database shutdown due to transaction ID wraparound
+### Production Incident: Autovacuum freeze starvation threatens database shutdown due to transaction ID wraparound
 
 ??? question "Reveal answer"
 
@@ -417,7 +417,7 @@
         --8<-- "modules/09-database-sql/src/examples/java/lab/databasesql/questions/Q29AutovacuumWraparoundScenarioExample.java"
         ```
 
-### 30. Production Incident: Sudden query pool starvation caused by unindexed sequential scan on a 10-million row table
+### Production Incident: Sudden query pool starvation caused by unindexed sequential scan on a 10-million row table
 
 ??? question "Reveal answer"
 
@@ -434,7 +434,7 @@
     **Production Consideration:** Terminate long-running sequential scans using `pg_cancel_backend()`, create the missing index online using `CREATE INDEX CONCURRENTLY` (which does not block table writes), and enforce `statement_timeout = '5s'` to prevent rogue queries from exhausting connection pools.
 
     **Follow-up Questions:**
-    - How does the HikariCP pool sizing formula balance CPU cores against disk spindle concurrency? See [Spring Transactions: HikariCP Pool Sizing](/topics/spring-transactions/questions.md#8-how-should-hikaricp-connection-pools-be-sized-in-production)
+    - How does the HikariCP pool sizing formula balance CPU cores against disk spindle concurrency? See [Spring Transactions: HikariCP Pool Sizing](/topics/spring-transactions/questions.md#how-should-hikaricp-connection-pools-be-sized-in-production)
     - How do slow query logs and distributed traces identify database bottlenecks in microservices? See [Performance: Database Query Profiling](/topics/performance/questions.md)
 
     ??? example "Example"
@@ -444,3 +444,144 @@
         ```
 
 <!-- --8<-- [end:scenarios] -->
+
+## Practice Q&A
+
+Quick-recall questions. Answers are collapsed; think before revealing. The canonical
+versions of these questions, with runnable example classes, live in the sections above.
+
+### What do ACID guarantees depend on in a real PostgreSQL deployment?
+
+??? question "Reveal answer"
+    - **Transactions protect local invariants only within the chosen isolation and durability configuration.**
+    - **Mechanism:** atomicity groups changes; constraints preserve declared consistency; isolation governs concurrency; WAL and flush/replication policy govern durability.
+    - **Failure:** ACID does not make a DB write plus an HTTP call atomic. Application-only checks can race; relaxed persistence settings change crash guarantees.
+    - **Fix:** encode invariants in constraints or serialized operations, use an outbox for external intent, and qualify crash/failover behavior against actual settings.
+    - **Trade-off:** stronger synchronization adds latency and can reduce availability. Backups address other failures that replication cannot repair.
+    - **Follow-up:** What acknowledged failures are excluded by your RPO statement?
+    - **Takeaway:** State the scope and assumptions behind each guarantee.
+
+### Which anomalies do PostgreSQL isolation levels permit?
+
+??? question "Reveal answer"
+    - **READ COMMITTED, snapshot isolation, and SERIALIZABLE solve different concurrency problems.**
+    - **Mechanism:** READ COMMITTED takes statement snapshots; PostgreSQL REPEATABLE READ uses a transaction snapshot and prevents ordinary phantoms but allows write skew. SERIALIZABLE uses SSI and may abort conflicting transactions.
+    - **Failure:** two transactions check a multi-row rule and update different rows, violating it. SELECT-then-INSERT also races without a constraint.
+    - **Fix:** use atomic predicates/constraints, lock a shared invariant owner, or use SERIALIZABLE and retry the entire transaction with bounded jitter on serialization failure.
+    - **Trade-off:** stronger isolation adds abort/retry cost; READ COMMITTED is not automatically safe or unsafe for every workflow.
+    - **Follow-up:** Why is locking only currently existing rows insufficient for some insert invariants?
+    - **Takeaway:** Choose isolation from an explicit concurrent history.
+
+### Why do MVCC, long transactions, and outbox churn cause bloat?
+
+??? question "Reveal answer"
+    - **Old tuple versions remain until no required snapshot needs them and vacuum can reclaim them.**
+    - **Mechanism:** updates create versions; vacuum reclaims dead tuples and freezes old transaction IDs. HOT updates avoid some index work only when eligibility and page space allow.
+    - **Failure:** long snapshots retain dead rows; changing an indexed predicate such as unpublished status creates index churn. 'Readers never block writers' ignores explicit locks and DDL.
+    - **Fix:** shorten transactions, inspect oldest snapshots and replication retention, tune autovacuum per hot table, and separate retention from live backlog.
+    - **Trade-off:** partitioning helps lifecycle management but not all update churn; routine VACUUM normally reuses space rather than returning all disk to the OS.
+    - **Follow-up:** Why can an idle-in-transaction session hurt a different workload?
+    - **Takeaway:** Transaction lifetime is a storage and availability concern.
+
+### Optimistic versioning or pessimistic locking under contention?
+
+??? question "Reveal answer"
+    - **Choose conflict detection or exclusive ownership according to conflict cost and duration.**
+    - **Mechanism:** version predicates detect stale updates through affected-row counts; row locks serialize contenders until commit. NOWAIT and SKIP LOCKED change waiting behavior, not business semantics.
+    - **Failure:** unbounded optimistic retries amplify a hot-key storm; locks held during user think-time or HTTP calls exhaust resources.
+    - **Fix:** make conditional writes explicit, bound retries, shorten lock scopes, and enforce a consistent order for multi-row operations.
+    - **Trade-off:** a monotonic incoming-version projection is not the same as compare-and-set; equal-version payload changes need a defined conflict policy.
+    - **Follow-up:** Should a failed version check return conflict or transparently retry?
+    - **Takeaway:** Contention policy belongs in the domain contract.
+
+### How do you review indexes against actual query shapes?
+
+??? question "Reveal answer"
+    - **Match filters, ordering, selectivity, and write cost to measured plans.**
+    - **Mechanism:** B-trees support ordered access; composite order, partial predicates, expressions, and INCLUDE columns change usable paths. GIN/GiST/BRIN serve different shapes.
+    - **Failure:** a duplicate index adds writes; PostgreSQL does not automatically index referencing FK columns. Leading-wildcard search usually needs trigram/full-text support rather than an ordinary name B-tree.
+    - **Fix:** inspect plans and index usage, include stable pagination ordering, and validate changes against realistic cardinality. Do not delete an apparently redundant index without checking constraints and workload.
+    - **Trade-off:** index-only scans still depend on visibility information; additional indexes consume WAL, cache, disk, and maintenance time.
+    - **Follow-up:** When can a sequential scan be the correct plan?
+    - **Takeaway:** Indexes are workload-specific access paths, not universal speed switches.
+
+### How do you investigate a slow query safely?
+
+??? question "Reveal answer"
+    - **Start with frequency, waits, and plan estimates before changing configuration.**
+    - **Mechanism:** `pg_stat_statements` identifies total-cost queries; EXPLAIN shows estimates, and ANALYZE executes to report actual rows/timing. BUFFERS exposes cache and I/O behavior.
+    - **Failure:** executing EXPLAIN ANALYZE on a mutating query performs mutations; even rolled-back statements can have nontransactional external effects. Staging plans can differ from production data.
+    - **Fix:** inspect estimates, row multiplication, lock waits, sort spills, and stale/correlated statistics; test query/index changes with a controlled budget and safe data.
+    - **Trade-off:** raising work_mem multiplies memory across operations and sessions; a per-query improvement can reduce overall capacity.
+    - **Follow-up:** Is the bottleneck query execution, pool acquisition, or a blocked transaction?
+    - **Takeaway:** Diagnose the wait and plan before tuning knobs.
+
+### Why can the connection pool exhaust while database CPU is low?
+
+Merged from: §10 Hikari + §8 connection budget + §14 pool gap + §19.6
+
+??? question "Reveal answer"
+    - **Connections can be held while threads wait on locks or external work rather than execute SQL.**
+    - **Diagnosis:** compare acquisition latency/pending, transaction age, wait events, idle-in-transaction sessions, leaks, nested REQUIRES_NEW calls, and request thread stacks.
+    - **Fix:** shorten transactions, move remote work outside them with a reliable workflow, bound statement/lock/acquisition time, and enforce admission before saturation. Session termination is a controlled last resort, not an automatic remedy.
+    - **Capacity:** budget each pool against its physical target across replicas, rollout surge, jobs, failover, and reserved DB capacity. Do not add primary and replica counts as if they all hit one server.
+    - **Trade-off:** more connections may worsen contention; rules like cores × 2 are starting heuristics, not universal per-pod recommendations. Pooler mode can constrain session features.
+    - **Follow-up:** What happens to the connection budget when every read falls back to the primary?
+    - **Takeaway:** Size and observe the complete resource graph.
+
+### What consistency guarantees can replica routing really provide?
+
+??? question "Reveal answer"
+    - **A sampled lag threshold is a heuristic, not a strict staleness bound.**
+    - **Mechanism:** routing chooses a primary or replica at connection acquisition; asynchronous apply can lag after sampling. Receive LSN equality with replay LSN does not prove the primary has no unreceived WAL.
+    - **Failure:** read-your-writes and monotonic reads fail across replicas; old healthy samples keep routing to a stalled replica. Time since last replay is misleading during idle periods.
+    - **Fix:** expire samples, measure primary-relative replay positions, use commit-position tokens and bounded waits where available, or use the primary for strict reads.
+    - **Trade-off:** time-based primary stickiness is approximate; strict freshness may cost availability or latency. Cached data and CQRS projections need independent freshness handling.
+    - **Follow-up:** What does fallback do to primary load during replica failure?
+    - **Takeaway:** Routing health is not proof of read consistency.
+
+### How do PostgreSQL HA, fencing, backups, RPO, and RTO relate?
+
+Merged from: §10 HA + §15 failover and split-brain follow-ups
+
+??? question "Reveal answer"
+    - **HA reduces outage duration; durable quorum choices and backups address different loss modes.**
+    - **Mechanism:** a leader protocol coordinates promotion; fencing/watchdog measures prevent an old primary accepting writes. Synchronous commit guarantees depend on exact flush/apply and failover eligibility settings.
+    - **Failure:** a timed-out commit may have succeeded; retries without stable identity duplicate effects. Replication propagates accidental deletion and is not a backup.
+    - **Fix:** reconnect through verified role-aware endpoints, invalidate stale pool connections, reconcile unknown outcomes, test fencing, and regularly restore backups plus WAL to a known point.
+    - **Trade-off:** strict synchronous policies can block writes without a qualifying standby. RPO and RTO require measured failure assumptions, not an unconditional zero-loss claim.
+    - **Follow-up:** What happens during loss of the coordination quorum but not the database network?
+    - **Takeaway:** Test promotion, exclusion of the old leader, and restore separately.
+
+### How do zero-downtime schema migrations remain safe for old and new code?
+
+??? question "Reveal answer"
+    - **Expand, migrate, switch, and contract across compatible releases.**
+    - **Mechanism:** add compatible structures, backfill in bounded batches, switch readers/writers, then remove old structures only after the rollback window closes.
+    - **Failure:** long lock queues block traffic; a fast metadata change can still need a conflicting lock. Renames or incompatible type changes break old pods.
+    - **Fix:** set appropriate lock/statement budgets, rehearse on realistic tables, and separate concurrent index creation from transactional migrations as required. Check for invalid indexes after failure.
+    - **Trade-off:** dual reads/writes and backfills add temporary complexity; rollback of application code does not roll back data safely.
+    - **Follow-up:** How do you verify a backfill while new writes continue?
+    - **Takeaway:** Migration safety includes locks, compatibility, and recovery.
+
+### When is JSONB appropriate compared with relational columns?
+
+??? question "Reveal answer"
+    - **Use it for document-shaped data when flexibility outweighs relational constraints and access-path costs.**
+    - **Mechanism:** JSONB supports structured storage and specialized operators/indexes; large values may be compressed or stored out of line through TOAST.
+    - **Failure:** unbounded documents cause large reads/rewrites; arbitrary shapes weaken validation. Adding GIN everywhere can increase write costs without helping actual predicates.
+    - **Fix:** keep identities, ownership, ordering, and common filters in typed columns; validate documents and index only measured paths. Version event payloads explicitly.
+    - **Trade-off:** a read-model document can avoid joins but requires reliable projection/rebuild logic. PostgreSQL can query JSONB efficiently; it is not limited to whole-document reads.
+    - **Follow-up:** How would a frequently updated nested field affect storage and WAL volume?
+    - **Takeaway:** Flexible storage still needs a schema contract.
+
+### What should you explain while writing aggregation, pagination, upsert, stock, and queue SQL?
+
+??? question "Reveal answer"
+    - **Explain the invariant, ordering, index, and transaction scope—not only valid syntax.**
+    - **Mechanism:** GROUP BY/HAVING detects duplicates; `row_number` with partition/order gives top N per group; tuple cursor comparisons support keyset scans; conditional UPDATE prevents oversell when positive quantity is validated.
+    - **Failure:** keyset pagination is not universally O(log n); cost includes returned rows and filters. A version upsert accepting equal versions can rewrite side effects; SKIP LOCKED requires a surviving claim transaction/protocol.
+    - **Fix:** require deterministic tie-breakers and matching indexes, check affected rows, validate inputs, and apply only domain-valid version transitions.
+    - **Trade-off:** cursors handle deep pages well but do not provide arbitrary page numbers or snapshot consistency during concurrent mutation.
+    - **Follow-up:** Why can a newer snapshot safely skip versions while an inventory delta cannot?
+    - **Takeaway:** SQL review is concurrency and data-contract review.

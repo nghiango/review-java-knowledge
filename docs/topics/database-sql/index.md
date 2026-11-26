@@ -1,6 +1,6 @@
 # Database / SQL
 
-[Practice Q&A](practice.md) — senior-depth SQL, isolation, pooling, and recovery.
+[Practice Q&A](questions.md#practice-qa) — senior-depth SQL, isolation, pooling, and recovery.
 
 ## Why this matters
 

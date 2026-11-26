@@ -56,7 +56,6 @@ nav:
           - Overview: topics/core-java/index.md
           - Concepts: topics/core-java/concepts.md
           - Interview Questions: topics/core-java/questions.md
-          - Practice Q&A: topics/core-java/practice.md
           - Code Review: topics/core-java/code-review.md
           - Solutions: topics/core-java/solutions.md
           - Tests: topics/core-java/tests.md
@@ -66,7 +65,6 @@ nav:
           - Overview: topics/jvm/index.md
           - Concepts: topics/jvm/concepts.md
           - Interview Questions: topics/jvm/questions.md
-          - Practice Q&A: topics/jvm/practice.md
           - Code Review: topics/jvm/code-review.md
           - Solutions: topics/jvm/solutions.md
           - Tests: topics/jvm/tests.md
@@ -76,7 +74,6 @@ nav:
           - Overview: topics/concurrency/index.md
           - Concepts: topics/concurrency/concepts.md
           - Interview Questions: topics/concurrency/questions.md
-          - Practice Q&A: topics/concurrency/practice.md
           - Code Review: topics/concurrency/code-review.md
           - Solutions: topics/concurrency/solutions.md
           - Tests: topics/concurrency/tests.md
@@ -86,7 +83,6 @@ nav:
           - Overview: topics/spring-core/index.md
           - Concepts: topics/spring-core/concepts.md
           - Interview Questions: topics/spring-core/questions.md
-          - Practice Q&A: topics/spring-core/practice.md
           - Code Review: topics/spring-core/code-review.md
           - Solutions: topics/spring-core/solutions.md
           - Tests: topics/spring-core/tests.md
@@ -96,7 +92,6 @@ nav:
           - Overview: topics/spring-boot/index.md
           - Concepts: topics/spring-boot/concepts.md
           - Interview Questions: topics/spring-boot/questions.md
-          - Practice Q&A: topics/spring-boot/practice.md
           - Code Review: topics/spring-boot/code-review.md
           - Solutions: topics/spring-boot/solutions.md
           - Tests: topics/spring-boot/tests.md
@@ -106,7 +101,6 @@ nav:
           - Overview: topics/spring-mvc/index.md
           - Concepts: topics/spring-mvc/concepts.md
           - Interview Questions: topics/spring-mvc/questions.md
-          - Practice Q&A: topics/spring-mvc/practice.md
           - Code Review: topics/spring-mvc/code-review.md
           - Solutions: topics/spring-mvc/solutions.md
           - Tests: topics/spring-mvc/tests.md
@@ -116,7 +110,6 @@ nav:
           - Overview: topics/spring-transactions/index.md
           - Concepts: topics/spring-transactions/concepts.md
           - Interview Questions: topics/spring-transactions/questions.md
-          - Practice Q&A: topics/spring-transactions/practice.md
           - Code Review: topics/spring-transactions/code-review.md
           - Solutions: topics/spring-transactions/solutions.md
           - Tests: topics/spring-transactions/tests.md
@@ -126,7 +119,6 @@ nav:
           - Overview: topics/jpa-hibernate/index.md
           - Concepts: topics/jpa-hibernate/concepts.md
           - Interview Questions: topics/jpa-hibernate/questions.md
-          - Practice Q&A: topics/jpa-hibernate/practice.md
           - Code Review: topics/jpa-hibernate/code-review.md
           - Solutions: topics/jpa-hibernate/solutions.md
           - Tests: topics/jpa-hibernate/tests.md
@@ -136,7 +128,6 @@ nav:
           - Overview: topics/database-sql/index.md
           - Concepts: topics/database-sql/concepts.md
           - Interview Questions: topics/database-sql/questions.md
-          - Practice Q&A: topics/database-sql/practice.md
           - Code Review: topics/database-sql/code-review.md
           - Solutions: topics/database-sql/solutions.md
           - Tests: topics/database-sql/tests.md
@@ -146,7 +137,6 @@ nav:
           - Overview: topics/rest-api/index.md
           - Concepts: topics/rest-api/concepts.md
           - Interview Questions: topics/rest-api/questions.md
-          - Practice Q&A: topics/rest-api/practice.md
           - Code Review: topics/rest-api/code-review.md
           - Solutions: topics/rest-api/solutions.md
           - Tests: topics/rest-api/tests.md
@@ -156,7 +146,6 @@ nav:
           - Overview: topics/spring-security/index.md
           - Concepts: topics/spring-security/concepts.md
           - Interview Questions: topics/spring-security/questions.md
-          - Practice Q&A: topics/spring-security/practice.md
           - Code Review: topics/spring-security/code-review.md
           - Solutions: topics/spring-security/solutions.md
           - Tests: topics/spring-security/tests.md
@@ -166,7 +155,6 @@ nav:
           - Overview: topics/testing/index.md
           - Concepts: topics/testing/concepts.md
           - Interview Questions: topics/testing/questions.md
-          - Practice Q&A: topics/testing/practice.md
           - Code Review: topics/testing/code-review.md
           - Solutions: topics/testing/solutions.md
           - Tests: topics/testing/tests.md
@@ -176,7 +164,6 @@ nav:
           - Overview: topics/caching-redis/index.md
           - Concepts: topics/caching-redis/concepts.md
           - Interview Questions: topics/caching-redis/questions.md
-          - Practice Q&A: topics/caching-redis/practice.md
           - Code Review: topics/caching-redis/code-review.md
           - Solutions: topics/caching-redis/solutions.md
           - Tests: topics/caching-redis/tests.md
@@ -186,7 +173,6 @@ nav:
           - Overview: topics/kafka/index.md
           - Concepts: topics/kafka/concepts.md
           - Interview Questions: topics/kafka/questions.md
-          - Practice Q&A: topics/kafka/practice.md
           - Code Review: topics/kafka/code-review.md
           - Solutions: topics/kafka/solutions.md
           - Tests: topics/kafka/tests.md
@@ -213,7 +199,6 @@ nav:
           - Overview: topics/distributed-systems/index.md
           - Concepts: topics/distributed-systems/concepts.md
           - Interview Questions: topics/distributed-systems/questions.md
-          - Practice Q&A: topics/distributed-systems/practice.md
           - Code Review: topics/distributed-systems/code-review.md
           - Solutions: topics/distributed-systems/solutions.md
           - Production: topics/distributed-systems/production.md
@@ -222,7 +207,6 @@ nav:
           - Overview: topics/resilience/index.md
           - Concepts: topics/resilience/concepts.md
           - Interview Questions: topics/resilience/questions.md
-          - Practice Q&A: topics/resilience/practice.md
           - Code Review: topics/resilience/code-review.md
           - Solutions: topics/resilience/solutions.md
           - Tests: topics/resilience/tests.md
@@ -232,7 +216,6 @@ nav:
           - Overview: topics/distributed-data-patterns/index.md
           - Concepts: topics/distributed-data-patterns/concepts.md
           - Interview Questions: topics/distributed-data-patterns/questions.md
-          - Practice Q&A: topics/distributed-data-patterns/practice.md
           - Code Review: topics/distributed-data-patterns/code-review.md
           - Solutions: topics/distributed-data-patterns/solutions.md
           - Tests: topics/distributed-data-patterns/tests.md
@@ -259,7 +242,6 @@ nav:
           - Overview: topics/observability/index.md
           - Concepts: topics/observability/concepts.md
           - Interview Questions: topics/observability/questions.md
-          - Practice Q&A: topics/observability/practice.md
           - Code Review: topics/observability/code-review.md
           - Solutions: topics/observability/solutions.md
           - Tests: topics/observability/tests.md
@@ -269,7 +251,6 @@ nav:
           - Overview: topics/performance/index.md
           - Concepts: topics/performance/concepts.md
           - Interview Questions: topics/performance/questions.md
-          - Practice Q&A: topics/performance/practice.md
           - Code Review: topics/performance/code-review.md
           - Solutions: topics/performance/solutions.md
           - Tests: topics/performance/tests.md
@@ -279,7 +260,6 @@ nav:
           - Overview: topics/docker/index.md
           - Concepts: topics/docker/concepts.md
           - Interview Questions: topics/docker/questions.md
-          - Practice Q&A: topics/docker/practice.md
           - Code Review: topics/docker/code-review.md
           - Solutions: topics/docker/solutions.md
           - Production: topics/docker/production.md
@@ -296,7 +276,6 @@ nav:
           - Overview: topics/ci-cd/index.md
           - Concepts: topics/ci-cd/concepts.md
           - Interview Questions: topics/ci-cd/questions.md
-          - Practice Q&A: topics/ci-cd/practice.md
           - Code Review: topics/ci-cd/code-review.md
           - Solutions: topics/ci-cd/solutions.md
           - Production: topics/ci-cd/production.md
@@ -323,7 +302,6 @@ nav:
           - Overview: topics/architecture/index.md
           - Concepts: topics/architecture/concepts.md
           - Interview Questions: topics/architecture/questions.md
-          - Practice Q&A: topics/architecture/practice.md
           - Code Review: topics/architecture/code-review.md
           - Solutions: topics/architecture/solutions.md
           - Tests: topics/architecture/tests.md
@@ -342,7 +320,6 @@ nav:
           - Overview: topics/senior-engineering/index.md
           - Concepts: topics/senior-engineering/concepts.md
           - Interview Questions: topics/senior-engineering/questions.md
-          - Practice Q&A: topics/senior-engineering/practice.md
           - Code Review: topics/senior-engineering/code-review.md
           - Solutions: topics/senior-engineering/solutions.md
           - Production: topics/senior-engineering/production.md

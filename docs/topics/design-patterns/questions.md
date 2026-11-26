@@ -7,7 +7,7 @@ Comprehensive, battle-tested interview questions exploring creational, structura
 <!-- --8<-- [start:basic] -->
 ## Basic Questions
 
-### 1. How does the Strategy Pattern differ from the Template Method Pattern?
+### How does the Strategy Pattern differ from the Template Method Pattern?
 
 ??? question "Reveal answer"
     Both patterns allow varying an algorithm, but they differ fundamentally in composition vs. inheritance:
@@ -18,7 +18,7 @@ Comprehensive, battle-tested interview questions exploring creational, structura
     ??? example "Example"
         --8<-- "modules/29-design-patterns/src/examples/java/lab/designpatterns/questions/Q01StrategyVsTemplateMethodExample.java"
 
-### 2. What is the difference between the Factory Method and Abstract Factory patterns?
+### What is the difference between the Factory Method and Abstract Factory patterns?
 
 ??? question "Reveal answer"
     - **Factory Method**: Relies on inheritance or a single method to create a single product. Subclasses decide which concrete class to instantiate.
@@ -27,7 +27,7 @@ Comprehensive, battle-tested interview questions exploring creational, structura
     ??? example "Example"
         --8<-- "modules/29-design-patterns/src/examples/java/lab/designpatterns/questions/Q02FactoryMethodVsAbstractFactoryExample.java"
 
-### 3. Why should the Builder Pattern enforce validation inside the `build()` method rather than in field setters?
+### Why should the Builder Pattern enforce validation inside the `build()` method rather than in field setters?
 
 ??? question "Reveal answer"
     Validating in intermediate setter methods can only check individual parameters in isolation, but business invariants frequently span **multiple interrelated attributes** (e.g. `startDate` must precede `endDate`, or `port` is only required if `protocol == TCP`).
@@ -39,7 +39,7 @@ Comprehensive, battle-tested interview questions exploring creational, structura
     ??? example "Example"
         --8<-- "modules/29-design-patterns/src/examples/java/lab/designpatterns/questions/Q03BuilderPatternValidationExample.java"
 
-### 4. What problem does the Adapter Pattern solve, and how does it differ from a Decorator?
+### What problem does the Adapter Pattern solve, and how does it differ from a Decorator?
 
 ??? question "Reveal answer"
     - **Adapter Pattern**: Converts the interface of an existing class (the Adaptee) into another interface that callers expect (the Target). Its sole purpose is **interface translation** to make incompatible classes work together without modifying existing source code.
@@ -48,7 +48,7 @@ Comprehensive, battle-tested interview questions exploring creational, structura
     ??? example "Example"
         --8<-- "modules/29-design-patterns/src/examples/java/lab/designpatterns/questions/Q04AdapterPatternContractExample.java"
 
-### 5. What distinguishes the Decorator Pattern from the Proxy Pattern?
+### What distinguishes the Decorator Pattern from the Proxy Pattern?
 
 ??? question "Reveal answer"
     While both wrap a target object and implement its interface, their **design intent** is different:
@@ -58,7 +58,7 @@ Comprehensive, battle-tested interview questions exploring creational, structura
     ??? example "Example"
         --8<-- "modules/29-design-patterns/src/examples/java/lab/designpatterns/questions/Q05DecoratorVsProxyExample.java"
 
-### 6. How does the Observer Pattern promote loose coupling in event-driven systems?
+### How does the Observer Pattern promote loose coupling in event-driven systems?
 
 ??? question "Reveal answer"
     The Observer Pattern decouples the **Subject** (event publisher) from its **Observers** (event consumers). The subject maintains only a generic list of listeners adhering to a common interface. When state changes, the subject broadcasts the event to all registered observers without knowing their concrete identities, business logic, or how many observers exist.
@@ -66,7 +66,7 @@ Comprehensive, battle-tested interview questions exploring creational, structura
     ??? example "Example"
         --8<-- "modules/29-design-patterns/src/examples/java/lab/designpatterns/questions/Q06ObserverPatternSpringEventsExample.java"
 
-### 7. What is the Chain of Responsibility Pattern and how does short-circuiting work?
+### What is the Chain of Responsibility Pattern and how does short-circuiting work?
 
 ??? question "Reveal answer"
     The Chain of Responsibility decouples the sender of a request from its potential receivers by chaining handler objects together. Each handler inspects the request and decides whether to process it, pass it to the next handler, or **short-circuit** (terminate execution immediately) if an invariant or security check fails.
@@ -74,7 +74,7 @@ Comprehensive, battle-tested interview questions exploring creational, structura
     ??? example "Example"
         --8<-- "modules/29-design-patterns/src/examples/java/lab/designpatterns/questions/Q07ChainOfResponsibilityPipelineExample.java"
 
-### 8. What is the architectural difference between a Repository and a Data Access Object (DAO)?
+### What is the architectural difference between a Repository and a Data Access Object (DAO)?
 
 ??? question "Reveal answer"
     - **DAO (Data Access Object)**: A database-centric abstraction. It typically models database tables or SQL result sets directly and provides CRUD operations matching database operations (`insert`, `update`, `delete`).
@@ -89,7 +89,7 @@ Comprehensive, battle-tested interview questions exploring creational, structura
 <!-- --8<-- [start:intermediate] -->
 ## Intermediate Questions
 
-### 9. How does the Specification Pattern enable composable business rules?
+### How does the Specification Pattern enable composable business rules?
 
 ??? question "Reveal answer"
     The **Specification Pattern** encapsulates a domain business rule into a reusable object with an `isSatisfiedBy(candidate)` method. By implementing default combinators (`and`, `or`, `not`), specifications can be composed into complex logical boolean trees while keeping each atomic rule isolated, unit testable, and reusable across memory evaluations and database queries.
@@ -97,7 +97,7 @@ Comprehensive, battle-tested interview questions exploring creational, structura
     ??? example "Example"
         --8<-- "modules/29-design-patterns/src/examples/java/lab/designpatterns/questions/Q09SpecificationPatternCompositionExample.java"
 
-### 10. How does the State Pattern eliminate complex conditional flags and enforce lifecycle invariants?
+### How does the State Pattern eliminate complex conditional flags and enforce lifecycle invariants?
 
 ??? question "Reveal answer"
     Instead of maintaining multiple boolean flags (`isPaid`, `isShipped`, `isCancelled`) and complex nested conditionals, the **State Pattern** models each lifecycle state as a distinct class implementing a shared interface.
@@ -107,7 +107,7 @@ Comprehensive, battle-tested interview questions exploring creational, structura
     ??? example "Example"
         --8<-- "modules/29-design-patterns/src/examples/java/lab/designpatterns/questions/Q10StatePatternTransitionExample.java"
 
-### 11. How does Spring use BeanPostProcessor and dynamic proxies to implement declarative transactions?
+### How does Spring use BeanPostProcessor and dynamic proxies to implement declarative transactions?
 
 ??? question "Reveal answer"
     Spring uses the Template Method pattern in `AbstractAutowireCapableBeanFactory` to create beans. During the `postProcessAfterInitialization` phase, `AbstractAutoProxyCreator` inspects the bean for annotations like `@Transactional`.
@@ -117,7 +117,7 @@ Comprehensive, battle-tested interview questions exploring creational, structura
     ??? example "Example"
         --8<-- "modules/29-design-patterns/src/examples/java/lab/designpatterns/questions/Q11SpringBeanPostProcessorProxyExample.java"
 
-### 12. How do you implement a thread-safe lazy Singleton in Java without synchronization performance overhead?
+### How do you implement a thread-safe lazy Singleton in Java without synchronization performance overhead?
 
 ??? question "Reveal answer"
     The most robust approach is the **Initialization-on-Demand Holder Idiom** (Bill Pugh Singleton). It relies on JVM classloading guarantees: the static inner class is not loaded into memory until the `getInstance()` method is explicitly invoked.
@@ -127,7 +127,7 @@ Comprehensive, battle-tested interview questions exploring creational, structura
     ??? example "Example"
         --8<-- "modules/29-design-patterns/src/examples/java/lab/designpatterns/questions/Q12SingletonThreadSafetyExample.java"
 
-### 13. When should you choose the Composite Pattern, and how does it treat individual vs composite nodes?
+### When should you choose the Composite Pattern, and how does it treat individual vs composite nodes?
 
 ??? question "Reveal answer"
     The **Composite Pattern** is used when modeling hierarchical part-whole tree structures (such as file systems, organization charts, or UI component trees). It allows clients to treat individual leaf elements and composite branch nodes uniformly by having both implement a common component interface (e.g. `getSize()`).
@@ -135,7 +135,7 @@ Comprehensive, battle-tested interview questions exploring creational, structura
     ??? example "Example"
         --8<-- "modules/29-design-patterns/src/examples/java/lab/designpatterns/questions/Q13CompositePatternHierarchyExample.java"
 
-### 14. How does the Flyweight Pattern optimize memory consumption in high-volume applications?
+### How does the Flyweight Pattern optimize memory consumption in high-volume applications?
 
 ??? question "Reveal answer"
     The **Flyweight Pattern** minimizes memory usage by sharing immutable, intrinsic state across a large number of fine-grained objects. Instead of allocating thousands of identical instances, shared flyweight instances are cached and reused via a factory registry, leaving only extrinsic, contextual state to be passed during method invocation.
@@ -143,7 +143,7 @@ Comprehensive, battle-tested interview questions exploring creational, structura
     ??? example "Example"
         --8<-- "modules/29-design-patterns/src/examples/java/lab/designpatterns/questions/Q14FlyweightPatternInterningExample.java"
 
-### 15. What is the Visitor Pattern and how does Double Dispatch work?
+### What is the Visitor Pattern and how does Double Dispatch work?
 
 ??? question "Reveal answer"
     The **Visitor Pattern** allows adding new operations to an existing object structure without modifying the element classes.
@@ -156,7 +156,7 @@ Comprehensive, battle-tested interview questions exploring creational, structura
     ??? example "Example"
         --8<-- "modules/29-design-patterns/src/examples/java/lab/designpatterns/questions/Q15VisitorPatternDoubleDispatchExample.java"
 
-### 16. What is the difference between a Mediator and an Event Broker?
+### What is the difference between a Mediator and an Event Broker?
 
 ??? question "Reveal answer"
     - **Mediator Pattern**: A centralized in-process coordinator that knows all participating colleague objects and explicitly directs their direct communication to eliminate $N \times N$ mesh coupling.
@@ -165,7 +165,7 @@ Comprehensive, battle-tested interview questions exploring creational, structura
     ??? example "Example"
         --8<-- "modules/29-design-patterns/src/examples/java/lab/designpatterns/questions/Q16MediatorVsEventBrokerExample.java"
 
-### 24. How does the Memento Pattern enable transactional rollback and undo mechanisms without breaking encapsulation?
+### How does the Memento Pattern enable transactional rollback and undo mechanisms without breaking encapsulation?
 
 ??? question "Reveal answer"
     The **Memento Pattern** externalizes an object's internal state into an opaque snapshot (`Memento`) without exposing internal private fields or implementation details.
@@ -175,7 +175,7 @@ Comprehensive, battle-tested interview questions exploring creational, structura
     ??? example "Example"
         --8<-- "modules/29-design-patterns/src/examples/java/lab/designpatterns/questions/Q24MementoStateRollbackExample.java"
 
-### 25. How does the Null Object Pattern eliminate defensive null checks across domain workflows?
+### How does the Null Object Pattern eliminate defensive null checks across domain workflows?
 
 ??? question "Reveal answer"
     Instead of returning `null` references and forcing callers to perform repetitive `if (obj != null)` defensive checks, the **Null Object Pattern** provides a concrete class implementing the domain interface with neutral, predictable no-op behavior.
@@ -191,7 +191,7 @@ Comprehensive, battle-tested interview questions exploring creational, structura
 <!-- --8<-- [start:senior] -->
 ## Senior Questions
 
-### 17. How do you refactor the Switch-on-Type anti-pattern into a Spring-managed Strategy registry?
+### How do you refactor the Switch-on-Type anti-pattern into a Spring-managed Strategy registry?
 
 ??? question "Reveal answer"
     **The Problem**:
@@ -206,7 +206,7 @@ Comprehensive, battle-tested interview questions exploring creational, structura
     ??? example "Example"
         --8<-- "modules/29-design-patterns/src/examples/java/lab/designpatterns/questions/Q17AntiPatternSwitchOnTypeExample.java"
 
-### 18. Why is decorator ordering critical for security, and how does inverted composition cause authorization leaks?
+### Why is decorator ordering critical for security, and how does inverted composition cause authorization leaks?
 
 ??? question "Reveal answer"
     When combining cross-cutting decorators (such as Authorization, Caching, and Metric Logging), the decorator stack forms an onion:
@@ -222,7 +222,7 @@ Comprehensive, battle-tested interview questions exploring creational, structura
     ??? example "Example"
         --8<-- "modules/29-design-patterns/src/examples/java/lab/designpatterns/questions/Q18DecoratorOrderingSecurityExample.java"
 
-### 19. How do you identify and refactor pattern over-engineering in code reviews?
+### How do you identify and refactor pattern over-engineering in code reviews?
 
 ??? question "Reveal answer"
     **Symptoms of Pattern Over-Engineering**:
@@ -236,7 +236,7 @@ Comprehensive, battle-tested interview questions exploring creational, structura
     ??? example "Example"
         --8<-- "modules/29-design-patterns/src/examples/java/lab/designpatterns/questions/Q19OverEngineeringSimplificationExample.java"
 
-### 20. How do design patterns inadvertently cause memory leaks in Java applications?
+### How do design patterns inadvertently cause memory leaks in Java applications?
 
 ??? question "Reveal answer"
     1. **The Lapsed Listener Problem (Observer Pattern)**:
@@ -247,7 +247,7 @@ Comprehensive, battle-tested interview questions exploring creational, structura
     ??? example "Example"
         --8<-- "modules/29-design-patterns/src/examples/java/lab/designpatterns/questions/Q20DesignPatternMemoryLeaksExample.java"
 
-### 21. How do modern Java 21 features replace classic Gang of Four patterns?
+### How do modern Java 21 features replace classic Gang of Four patterns?
 
 ??? question "Reveal answer"
     Modern Java 21 language features provide concise native alternatives to GoF patterns:
@@ -258,7 +258,7 @@ Comprehensive, battle-tested interview questions exploring creational, structura
     ??? example "Example"
         --8<-- "modules/29-design-patterns/src/examples/java/lab/designpatterns/questions/Q21IdiomaticJava21PatternsExample.java"
 
-### 26. How does the Pipeline / Intercepting Filter Pattern differ from Chain of Responsibility?
+### How does the Pipeline / Intercepting Filter Pattern differ from Chain of Responsibility?
 
 ??? question "Reveal answer"
     - **Chain of Responsibility**: A request travels down a sequence of handlers until **one** handler decides to process it and terminates the chain, or passes it along if it cannot handle it.
@@ -267,7 +267,7 @@ Comprehensive, battle-tested interview questions exploring creational, structura
     ??? example "Example"
         --8<-- "modules/29-design-patterns/src/examples/java/lab/designpatterns/questions/Q26PipelineInterceptingFilterPatternExample.java"
 
-### 27. How does the Dynamic Registry Pattern eliminate switch statements across polymorphic services?
+### How does the Dynamic Registry Pattern eliminate switch statements across polymorphic services?
 
 ??? question "Reveal answer"
     The **Registry Pattern** maintains an internal lookup table of strategy implementations indexed by business discriminator tags.
@@ -277,7 +277,7 @@ Comprehensive, battle-tested interview questions exploring creational, structura
     ??? example "Example"
         --8<-- "modules/29-design-patterns/src/examples/java/lab/designpatterns/questions/Q27RegistryPatternDynamicDispatchExample.java"
 
-### 28. How does Currying and Partial Application simplify complex configurable strategy patterns in modern Java?
+### How does Currying and Partial Application simplify complex configurable strategy patterns in modern Java?
 
 ??? question "Reveal answer"
     **Partial Application** and **Currying** transform a function taking multiple arguments into a sequence of functions taking fewer arguments.
@@ -293,7 +293,7 @@ Comprehensive, battle-tested interview questions exploring creational, structura
 <!-- --8<-- [start:scenarios] -->
 ## Scenario Questions
 
-### 22. Scenario: A 2,000-line monolithic payment processor with 15 payment rails causes weekly merge conflicts and outages. Design the refactoring roadmap.
+### Scenario: A 2,000-line monolithic payment processor with 15 payment rails causes weekly merge conflicts and outages. Design the refactoring roadmap.
 
 ??? question "Reveal answer"
     **Diagnosis**:
@@ -312,7 +312,7 @@ Comprehensive, battle-tested interview questions exploring creational, structura
     ??? example "Example"
         --8<-- "modules/29-design-patterns/src/examples/java/lab/designpatterns/questions/Q22ScenarioRefactoringMonolithicPaymentGatewayExample.java"
 
-### 23. Scenario: A security audit discovers that guest users can view confidential VIP documents due to a misconfigured caching decorator. How do you resolve it?
+### Scenario: A security audit discovers that guest users can view confidential VIP documents due to a misconfigured caching decorator. How do you resolve it?
 
 ??? question "Reveal answer"
     **Incident Context**:
@@ -333,7 +333,7 @@ Comprehensive, battle-tested interview questions exploring creational, structura
     ??? example "Example"
         --8<-- "modules/29-design-patterns/src/examples/java/lab/designpatterns/questions/Q23ScenarioFixingSecurityBypassInDecoratorCacheExample.java"
 
-### 29. Scenario: An enterprise monitoring service crashes with OutOfMemoryError after 24 hours of uptime due to an unmanaged Observer pattern implementation. Diagnose and remediate the Lapsed Listener defect.
+### Scenario: An enterprise monitoring service crashes with OutOfMemoryError after 24 hours of uptime due to an unmanaged Observer pattern implementation. Diagnose and remediate the Lapsed Listener defect.
 
 ??? question "Reveal answer"
     **Incident Context**:
@@ -350,7 +350,7 @@ Comprehensive, battle-tested interview questions exploring creational, structura
     ??? example "Example"
         --8<-- "modules/29-design-patterns/src/examples/java/lab/designpatterns/questions/Q29IncidentObserverMemoryLeakLapsedListenerExample.java"
 
-### 30. Scenario: A high-throughput multithreaded application experiences intermittent NullPointerExceptions and corrupted state due to a flawed Double-Checked Locking Singleton implementation. Diagnose and resolve.
+### Scenario: A high-throughput multithreaded application experiences intermittent NullPointerExceptions and corrupted state due to a flawed Double-Checked Locking Singleton implementation. Diagnose and resolve.
 
 ??? question "Reveal answer"
     **Incident Context**:

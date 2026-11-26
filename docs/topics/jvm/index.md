@@ -1,6 +1,6 @@
 # JVM & Performance
 
-[Practice Q&A](practice.md) — senior-depth memory, GC, CPU, and warm-up diagnosis.
+[Practice Q&A](questions.md#practice-qa) — senior-depth memory, GC, CPU, and warm-up diagnosis.
 
 ## Why this matters
 

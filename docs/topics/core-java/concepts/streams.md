@@ -327,7 +327,7 @@ state.
 The common pool is JVM-wide: a slow parallel task starves every other parallel stream in the
 process — including libraries you do not control. Size it with `-Djava.util.concurrent.ForkJoinPool.common.parallelism`, or submit the pipeline to a dedicated pool to isolate it.
 See the [stream and parallel side-effects review](code-review.md#stream-and-parallel-side-effects)
-and the [parallel-stream starvation scenario](questions.md#3-a-parallel-stream-calls-a-pricing-api-and-throughput-collapses-redesign-it).
+and the [parallel-stream starvation scenario](questions.md#a-parallel-stream-calls-a-pricing-api-and-throughput-collapses-redesign-it).
 
 ### Stream execution
 

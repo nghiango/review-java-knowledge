@@ -3,7 +3,7 @@
 <!-- --8<-- [start:basic] -->
 ## Basic
 
-### 1. What is the difference between JVM, JRE, and JDK?
+### What is the difference between JVM, JRE, and JDK?
 
 ??? question "Reveal answer"
 
@@ -15,7 +15,7 @@
         --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q01JvmJreJdkExample.java"
         ```
 
-### 2. What is Java bytecode and how does the JVM execute it?
+### What is Java bytecode and how does the JVM execute it?
 
 ??? question "Reveal answer"
 
@@ -27,7 +27,7 @@
         --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q02BytecodeExecutionExample.java"
         ```
 
-### 3. How is JVM memory divided between Stack and Heap?
+### How is JVM memory divided between Stack and Heap?
 
 ??? question "Reveal answer"
 
@@ -39,7 +39,7 @@
         --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q03StackVsHeapExample.java"
         ```
 
-### 4. What is Metaspace and how does it differ from PermGen?
+### What is Metaspace and how does it differ from PermGen?
 
 ??? question "Reveal answer"
 
@@ -51,7 +51,7 @@
         --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q04MetaspaceMemoryExample.java"
         ```
 
-### 5. How does the class loader hierarchy and parent delegation work?
+### How does the class loader hierarchy and parent delegation work?
 
 ??? question "Reveal answer"
 
@@ -63,7 +63,7 @@
         --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q05ClassLoaderDelegationExample.java"
         ```
 
-### 6. What is the role of the Just-In-Time (JIT) compiler?
+### What is the role of the Just-In-Time (JIT) compiler?
 
 ??? question "Reveal answer"
 
@@ -75,7 +75,7 @@
         --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q06JitCompilationExample.java"
         ```
 
-### 7. What is a Garbage Collection root and object reachability?
+### What is a Garbage Collection root and object reachability?
 
 ??? question "Reveal answer"
 
@@ -87,7 +87,7 @@
         --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q07GcRootsReachabilityExample.java"
         ```
 
-### 8. What is a Stop-The-World (STW) pause in garbage collection?
+### What is a Stop-The-World (STW) pause in garbage collection?
 
 ??? question "Reveal answer"
 
@@ -104,7 +104,7 @@
 <!-- --8<-- [start:intermediate] -->
 ## Intermediate
 
-### 1. What are the phases of the class loading and linking lifecycle?
+### What are the phases of the class loading and linking lifecycle?
 
 ??? question "Reveal answer"
 
@@ -116,7 +116,7 @@
         --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q09ClassLoadingLifecycleExample.java"
         ```
 
-### 2. What events trigger class initialization in the JVM?
+### What events trigger class initialization in the JVM?
 
 ??? question "Reveal answer"
 
@@ -128,7 +128,7 @@
         --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q10ClassInitializationTriggersExample.java"
         ```
 
-### 3. What is a TLAB and how does Escape Analysis enable scalar replacement?
+### What is a TLAB and how does Escape Analysis enable scalar replacement?
 
 ??? question "Reveal answer"
 
@@ -140,7 +140,7 @@
         --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q11TlabAndEscapeAnalysisExample.java"
         ```
 
-### 4. How does Tiered Compilation (C1 vs C2) and Deoptimization work?
+### How does Tiered Compilation (C1 vs C2) and Deoptimization work?
 
 ??? question "Reveal answer"
 
@@ -152,7 +152,7 @@
         --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q12TieredCompilationDeoptExample.java"
         ```
 
-### 5. How does the Weak Generational Hypothesis shape GC design?
+### How does the Weak Generational Hypothesis shape GC design?
 
 ??? question "Reveal answer"
 
@@ -164,7 +164,7 @@
         --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q13GenerationalHypothesisExample.java"
         ```
 
-### 6. How does G1 GC organize memory regions and Remembered Sets?
+### How does G1 GC organize memory regions and Remembered Sets?
 
 ??? question "Reveal answer"
 
@@ -176,7 +176,7 @@
         --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q14G1RegionsAndRememberedSetsExample.java"
         ```
 
-### 7. When do you use a Thread Dump, Heap Dump, or Java Flight Recording (JFR)?
+### When do you use a Thread Dump, Heap Dump, or Java Flight Recording (JFR)?
 
 ??? question "Reveal answer"
 
@@ -188,7 +188,7 @@
         --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q15DiagnosticToolsComparisonExample.java"
         ```
 
-### 8. What are the different types and causes of OutOfMemoryError?
+### What are the different types and causes of OutOfMemoryError?
 
 ??? question "Reveal answer"
 
@@ -200,7 +200,7 @@
         --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q16OutOfMemoryTaxonomyExample.java"
         ```
 
-### 9. What is Class Data Sharing (AppCDS) and how does it optimize microservice startup time?
+### What is Class Data Sharing (AppCDS) and how does it optimize microservice startup time?
 
 ??? question "Reveal answer"
 
@@ -216,7 +216,7 @@
         --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q24ClassDataSharingExample.java"
         ```
 
-### 10. How does Generational ZGC achieve sub-millisecond GC pause times on large heaps?
+### How does Generational ZGC achieve sub-millisecond GC pause times on large heaps?
 
 ??? question "Reveal answer"
 
@@ -237,7 +237,7 @@
 <!-- --8<-- [start:senior] -->
 ## Senior
 
-### 1. Heap climbs steadily after each application redeployment while business data is flat. Diagnose it.
+### Heap climbs steadily after each application redeployment while business data is flat. Diagnose it.
 
 ??? question "Reveal answer"
 
@@ -261,7 +261,7 @@
         --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q17RedeployClassLoaderLeakExample.java"
         ```
 
-### 2. A user inherits another user's authentication context after an exception occurs. Diagnose it.
+### A user inherits another user's authentication context after an exception occurs. Diagnose it.
 
 ??? question "Reveal answer"
 
@@ -285,7 +285,7 @@
         --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q18ThreadLocalPollutionExample.java"
         ```
 
-### 3. Young GC frequency and CPU are high, but heap occupancy after collection remains low and flat. Redesign it.
+### Young GC frequency and CPU are high, but heap occupancy after collection remains low and flat. Redesign it.
 
 ??? question "Reveal answer"
 
@@ -309,7 +309,7 @@
         --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q19YoungGenChurnAllocationExample.java"
         ```
 
-### 4. OutOfMemoryError occurs while Java heap occupancy is only 20% of max heap. Diagnose it.
+### OutOfMemoryError occurs while Java heap occupancy is only 20% of max heap. Diagnose it.
 
 ??? question "Reveal answer"
 
@@ -333,7 +333,7 @@
         --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q20LowHeapOffHeapOomExample.java"
         ```
 
-### 5. A containerized Java service is killed by Linux OOMKiller (Exit 137) despite -Xmx being 50% of container limit. Diagnose it.
+### A containerized Java service is killed by Linux OOMKiller (Exit 137) despite -Xmx being 50% of container limit. Diagnose it.
 
 ??? question "Reveal answer"
 
@@ -357,7 +357,7 @@
         --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q21ContainerOomKillBudgetExample.java"
         ```
 
-### 6. High-throughput microservice suffers severe JIT performance cliffs on polymorphic dispatch. Diagnose and redesign it.
+### High-throughput microservice suffers severe JIT performance cliffs on polymorphic dispatch. Diagnose and redesign it.
 
 ??? question "Reveal answer"
 
@@ -374,7 +374,7 @@
     **Production Consideration:** Use Java Flight Recorder (JFR) `jdk.Compilation` and JITWatch to identify megamorphic call sites; split heterogeneous processing loops into type-specific batches or use pattern matching switch.
 
     **Follow-up Questions:**
-    - How does pattern matching switch compile down to avoid megamorphic vtable degradation? See [Core Java: Pattern Matching Switch](/topics/core-java/questions.md#9-how-do-pattern-matching-for-switch-and-record-patterns-enhance-type-safety-and-exhaustiveness)
+    - How does pattern matching switch compile down to avoid megamorphic vtable degradation? See [Core Java: Pattern Matching Switch](/topics/core-java/questions.md#how-do-pattern-matching-for-switch-and-record-patterns-enhance-type-safety-and-exhaustiveness)
     - What CPU profiling tools measure branch mispredictions and instructions per cycle (IPC)? See [Performance: Hardware Counters and Profiling](/topics/performance/questions.md)
 
     ??? example "Example"
@@ -383,7 +383,7 @@
         --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q26JitInliningDevirtualizationExample.java"
         ```
 
-### 7. Unbounded runtime dynamic proxy generation exhausts Metaspace memory. Diagnose and remediate it.
+### Unbounded runtime dynamic proxy generation exhausts Metaspace memory. Diagnose and remediate it.
 
 ??? question "Reveal answer"
 
@@ -400,8 +400,8 @@
     **Production Consideration:** Always configure proxy enhancers to cache generated classes using static ClassLoader caches, and monitor `jvm.buffer.metaspace` metrics with alerting thresholds.
 
     **Follow-up Questions:**
-    - How do Spring Core dynamic proxies handle class caching across application context reloads? See [Spring Core: Proxy Mechanisms](/topics/spring-core/questions.md#11-how-do-jdk-dynamic-proxies-differ-from-cglib-proxies-in-spring)
-    - How does class identity and ClassCastException prevent cross-loader casting? See [Core Java: ClassLoader Isolation](/topics/core-java/questions.md#7-a-plugin-system-encounters-classcastexception-and-metaspace-leaks-during-dynamic-reloading-diagnose-and-redesign-it)
+    - How do Spring Core dynamic proxies handle class caching across application context reloads? See [Spring Core: Proxy Mechanisms](/topics/spring-core/questions.md#how-do-jdk-dynamic-proxies-differ-from-cglib-proxies-in-spring)
+    - How does class identity and ClassCastException prevent cross-loader casting? See [Core Java: ClassLoader Isolation](/topics/core-java/questions.md#a-plugin-system-encounters-classcastexception-and-metaspace-leaks-during-dynamic-reloading-diagnose-and-redesign-it)
 
     ??? example "Example"
 
@@ -409,7 +409,7 @@
         --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q27MetaspaceBytecodeLeakExample.java"
         ```
 
-### 8. P99.9 latency spikes correlate with Stop-The-World safepoint sync pauses. Diagnose and tune it.
+### P99.9 latency spikes correlate with Stop-The-World safepoint sync pauses. Diagnose and tune it.
 
 ??? question "Reveal answer"
 
@@ -426,7 +426,7 @@
     **Production Consideration:** Inspect safepoint duration via `-Xlog:safepoint=debug` or JFR `jdk.SafepointBegin` and `jdk.SafepointWaitBlocked`; enable loop strip mining via `-XX:+UseCountedLoopSafepoints`.
 
     **Follow-up Questions:**
-    - How do Java thread states transition when yielding at a safepoint poll? See [Concurrency: Thread Lifecycle States](/topics/concurrency/questions.md#2-what-are-the-six-thread-lifecycle-states-in-java)
+    - How do Java thread states transition when yielding at a safepoint poll? See [Concurrency: Thread Lifecycle States](/topics/concurrency/questions.md#what-are-the-six-thread-lifecycle-states-in-java)
     - What Micrometer and OpenTelemetry metrics track tail latency anomalies? See [Observability: Metrics and SLIs](/topics/observability/questions.md)
 
     ??? example "Example"
@@ -440,7 +440,7 @@
 <!-- --8<-- [start:scenarios] -->
 ## Scenarios
 
-### Scenario 1: Memory grows continuously over days and GC pauses degrade latency
+### Memory grows continuously over days and GC pauses degrade latency
 
 ??? question "Reveal answer"
 
@@ -464,7 +464,7 @@
         --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q22UnboundedCacheGrowthScenarioExample.java"
         ```
 
-### Scenario 2: Asynchronous task workers leak memory and retain tenant listeners
+### Asynchronous task workers leak memory and retain tenant listeners
 
 ??? question "Reveal answer"
 
@@ -488,7 +488,7 @@
         --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q23StaticListenerRetentionScenarioExample.java"
         ```
 
-### Scenario 3: P99 latency spikes caused by safepoint stalls in long-running counted loops
+### P99 latency spikes caused by safepoint stalls in long-running counted loops
 
 ??? question "Reveal answer"
 
@@ -505,7 +505,7 @@
     **Production Consideration:** Enable `-XX:+UseCountedLoopSafepoints` (loop strip mining) in JDK 10+ to break large loops into outer loops with polls, or insert small method calls or blackholes inside hot loops.
 
     **Follow-up Questions:**
-    - How do Virtual Threads interact with safepoint polls when performing CPU-heavy tasks? See [Concurrency: Virtual Threads Internals](/topics/concurrency/questions.md#19-how-do-java-21-virtual-threads-work-and-what-causes-carrier-thread-pinning)
+    - How do Virtual Threads interact with safepoint polls when performing CPU-heavy tasks? See [Concurrency: Virtual Threads Internals](/topics/concurrency/questions.md#how-do-java-21-virtual-threads-work-and-what-causes-carrier-thread-pinning)
     - How do you configure JFR to capture safepoint stall events with zero overhead? See [Performance: JFR Profiling](/topics/performance/questions.md)
 
     ??? example "Example"
@@ -514,7 +514,7 @@
         --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q29SafepointLoopStallScenarioExample.java"
         ```
 
-### Scenario 4: Container terminated by Linux OOMKiller (Exit 137) while Java heap remains under 40%
+### Container terminated by Linux OOMKiller (Exit 137) while Java heap remains under 40%
 
 ??? question "Reveal answer"
 
@@ -532,7 +532,7 @@
 
     **Follow-up Questions:**
     - How do Docker container memory limits and cgroups v2 interact with JVM memory budgeting? See [Docker: Container Resource Limits](/topics/docker/questions.md)
-    - How does DirectByteBuffer off-heap memory differ from JNI native malloc? See [Core Java: Direct Memory Leaks](/topics/core-java/questions.md#scenario-3-container-killed-by-os-oom-killer-despite-low-heap-occupancy-during-high-throughput-io)
+    - How does DirectByteBuffer off-heap memory differ from JNI native malloc? See [Core Java: Direct Memory Leaks](/topics/core-java/questions.md#container-killed-by-os-oom-killer-despite-low-heap-occupancy-during-high-throughput-io)
 
     ??? example "Example"
 
@@ -541,6 +541,71 @@
         ```
 
 <!-- --8<-- [end:scenarios] -->
+
+## Practice Q&A
+
+Quick-recall questions. Answers are collapsed; think before revealing. The canonical
+versions of these questions, with runnable example classes, live in the sections above.
+
+### What belongs in a JVM container memory budget?
+
+??? question "Reveal answer"
+    - **Budget heap plus native memory and operating-system headroom.**
+    - **Mechanism:** metaspace, code cache, direct buffers, platform-thread stacks, JVM structures, and libraries consume memory outside `-Xmx`. Stack reservation is not the same as committed resident memory.
+    - **Failure:** a container can be killed while the Java heap is healthy. A universal 75% heap fraction is unsafe for some workloads.
+    - **Fix:** measure RSS/cgroup usage, heap occupancy, thread counts, and Native Memory Tracking when enabled; tune headroom against peak behavior.
+    - **Trade-off:** reducing heap increases GC pressure; increasing limits without fixing unbounded native allocations postpones failure.
+    - **Follow-up:** Which native allocations are not fully explained by NMT?
+    - **Takeaway:** The heap is only one part of the process.
+
+### How do you choose G1, ZGC, or Parallel GC?
+
+??? question "Reveal answer"
+    - **Choose using pause, throughput, CPU, and memory evidence under representative load.**
+    - **Mechanism:** G1 uses regions and concurrent marking; Java 21 offers generational ZGC as an option; Parallel GC emphasizes throughput with stop-the-world collection.
+    - **Failure:** a pause target is not an SLO guarantee; low pauses can coexist with allocation stalls, CPU exhaustion, or poor end-to-end latency.
+    - **Fix:** capture GC logs and JFR, distinguish retained heap from allocation rate, then compare collectors with the same warmed workload and resource limits.
+    - **Trade-off:** concurrent collectors need CPU and headroom. Reduce excessive allocation or retention before blindly increasing heap size.
+    - **Follow-up:** Why might p99 degrade despite shorter individual GC pauses?
+    - **Takeaway:** Tune service outcomes, not one collector metric.
+
+### Memory grows and pods die: how do you distinguish a leak, heap pressure, and native exhaustion?
+
+Merged from: §3 memory diagnosis + §19.5
+
+??? question "Reveal answer"
+    - **Establish which memory boundary failed before capturing invasive diagnostics.**
+    - **Mechanism:** retained heap rising after comparable full collection suggests retention; high allocation alone may be healthy. `OutOfMemoryError` also has native-thread, metaspace, and direct-memory variants.
+    - **Diagnosis:** inspect exception detail and container events; exit 137 alone proves SIGKILL, not necessarily OOM. Compare histograms, heap trends, NMT, and thread/direct-buffer growth.
+    - **Fix:** follow dominator paths to GC roots; bound caches, remove listeners, clear scoped state, and stream large results.
+    - **Safety:** histograms and heap dumps can pause and contain secrets; collect on a safe replica with access-controlled storage and sufficient disk.
+    - **Follow-up:** Why can high RSS persist after objects are collected?
+    - **Takeaway:** Prove retention and identify its owner before increasing limits.
+
+### CPU is saturated: how do you separate hot code, GC, and throttling?
+
+Merged from: §3 CPU diagnosis + §19.4
+
+??? question "Reveal answer"
+    - **Correlate CPU consumption, completed work, profiles, and resource limits.**
+    - **Mechanism:** CPU may be spent in application loops, allocation/GC, contention, or repeated retries. Container quotas can throttle bursts even below a misleading averaged CPU graph.
+    - **Diagnosis:** compare pods and revisions; use JFR samples, allocation and GC events, throttling counters, and repeated thread dumps. OS thread-ID matching is platform-specific.
+    - **Fix:** bound pathological input, remove quadratic scans, cap retries, or correct CPU requests/limits after measurement.
+    - **Trade-off:** adding replicas helps parallelizable load, not one hot key or shared bottleneck; profiling has overhead and sampling blind spots.
+    - **Follow-up:** How would you validate a regex-backtracking hypothesis without replaying harmful load into production?
+    - **Takeaway:** Optimize the measured hot path, not the busiest-looking stack once.
+
+### How does JIT warm-up affect deployment and benchmark design?
+
+??? question "Reveal answer"
+    - **A newly ready JVM may not yet have steady-state latency or throughput.**
+    - **Mechanism:** tiered compilation uses runtime profiles for optimization; class loading, cache population, and connection establishment also contribute to cold behavior.
+    - **Failure:** a probe succeeds before representative paths are warm; load tests mix startup and steady-state results or suffer deoptimization after workload changes.
+    - **Fix:** measure cold and warm behavior separately; use representative warm-up, gradual traffic, and startup probes with explicit readiness criteria.
+    - **Trade-off:** warming every path delays deployment; CDS or other startup techniques reduce selected costs, not every runtime dependency.
+    - **Follow-up:** Why can a microbenchmark optimize away the work being measured?
+    - **Takeaway:** Readiness, warm-up, and steady-state performance are different contracts.
+
 
 ## Related
 

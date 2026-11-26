@@ -6,7 +6,7 @@
 
 ---
 
-### 1. What is Structured Concurrency in Java 25 and what problem does it solve?
+### What is Structured Concurrency in Java 25 and what problem does it solve?
 
 ??? question "Reveal answer"
     Structured Concurrency (`StructuredTaskScope`) treats multiple concurrent tasks running on behalf of a single operation as a single unit of work. In unstructured concurrency (e.g. `CompletableFuture` or thread pools), child tasks have independent lifecycles: if one fails or is cancelled, sibling tasks continue running in the background as orphans, leaking threads, connections, and CPU.
@@ -23,7 +23,7 @@
 
 ---
 
-### 2. How does `ScopedValue` differ from `ThreadLocal` in virtual thread architectures?
+### How does `ScopedValue` differ from `ThreadLocal` in virtual thread architectures?
 
 ??? question "Reveal answer"
     `ThreadLocal` has three major liabilities when used with millions of virtual threads:
@@ -43,7 +43,7 @@
 
 ---
 
-### 3. How was the carrier thread pinning issue with `synchronized` resolved in Java 25?
+### How was the carrier thread pinning issue with `synchronized` resolved in Java 25?
 
 ??? question "Reveal answer"
     In Java 21, when a virtual thread blocked inside a `synchronized` block or method (e.g. on I/O, `Thread.sleep()`, or lock acquisition), it pinned its carrier platform thread, preventing the carrier from executing other virtual threads.
@@ -60,7 +60,7 @@
 
 ---
 
-### 4. What is the behavior of `StructuredTaskScope.open(Joiner.awaitAllSuccessfulOrThrow())`?
+### What is the behavior of `StructuredTaskScope.open(Joiner.awaitAllSuccessfulOrThrow())`?
 
 ??? question "Reveal answer"
     `Joiner.awaitAllSuccessfulOrThrow()` coordinates a fan-out where every subtask must succeed.
@@ -75,7 +75,7 @@
 
 ---
 
-### 5. How does `Joiner.anySuccessfulResultOrThrow()` implement fastest-first racing?
+### How does `Joiner.anySuccessfulResultOrThrow()` implement fastest-first racing?
 
 ??? question "Reveal answer"
     `Joiner.anySuccessfulResultOrThrow()` is used for redundant or speculative queries across multiple replicas:
@@ -90,7 +90,7 @@
 
 ---
 
-### 6. Can a `ScopedValue` be rebound in an inner execution scope?
+### Can a `ScopedValue` be rebound in an inner execution scope?
 
 ??? question "Reveal answer"
     Yes. `ScopedValue` supports rebinding in nested scopes. When an inner block invokes `ScopedValue.where(KEY, newValue).run(...)`, the inner scope observes `newValue`. Once the inner block exits, the outer scope transparently observes the original value again, without mutation or side effects.
@@ -102,7 +102,7 @@
 
 ---
 
-### 7. How do you implement a custom `StructuredTaskScope.Joiner` in Java 25?
+### How do you implement a custom `StructuredTaskScope.Joiner` in Java 25?
 
 ??? question "Reveal answer"
     A custom joiner implements `StructuredTaskScope.Joiner<T, R>`:
@@ -117,7 +117,7 @@
 
 ---
 
-### 8. How do you detect and monitor carrier thread pinning in Java 25?
+### How do you detect and monitor carrier thread pinning in Java 25?
 
 ??? question "Reveal answer"
     Use JVM diagnostics and Flight Recorder:
@@ -132,7 +132,7 @@
 
 ---
 
-### 9. How do you migrate legacy `ThreadLocal` context holders to Java 25 `ScopedValue`?
+### How do you migrate legacy `ThreadLocal` context holders to Java 25 `ScopedValue`?
 
 ??? question "Reveal answer"
     Migration steps:
@@ -148,7 +148,7 @@
 
 ---
 
-### 10. How do you migrate `CompletableFuture.allOf()` pipelines to Structured Concurrency?
+### How do you migrate `CompletableFuture.allOf()` pipelines to Structured Concurrency?
 
 ??? question "Reveal answer"
     Migration steps:
@@ -163,7 +163,7 @@
 
 ---
 
-### 11. How do `ScopedValue` bindings propagate to subtasks within a `StructuredTaskScope`?
+### How do `ScopedValue` bindings propagate to subtasks within a `StructuredTaskScope`?
 
 ??? question "Reveal answer"
     `ScopedValue` bindings established on the parent thread are automatically inherited by any virtual thread forked within a nested `StructuredTaskScope`. The child tasks share the parent's carrier snapshot with $O(1)$ constant time overhead and zero memory allocation, unlike `InheritableThreadLocal` which performs expensive deep copies.
@@ -175,7 +175,7 @@
 
 ---
 
-### 12. What operations still pin virtual threads to carrier threads in Java 25?
+### What operations still pin virtual threads to carrier threads in Java 25?
 
 ??? question "Reveal answer"
     While `synchronized` monitor acquisition and wait/notify have been completely unpinned in Java 25, carrier pinning still occurs when:
@@ -190,7 +190,7 @@
 
 ---
 
-### 13. High-volume service experiences latency spikes after adopting virtual threads. How do you troubleshoot carrier starvation?
+### High-volume service experiences latency spikes after adopting virtual threads. How do you troubleshoot carrier starvation?
 
 ??? question "Reveal answer"
     Diagnosis and mitigation:

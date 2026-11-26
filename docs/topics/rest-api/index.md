@@ -1,6 +1,6 @@
 # REST API Design & Architecture
 
-[Practice Q&A](practice.md) — senior-depth idempotency and safe error contracts.
+[Practice Q&A](questions.md#practice-qa) — senior-depth idempotency and safe error contracts.
 
 ## Why this matters
 

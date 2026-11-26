@@ -5,7 +5,7 @@ Four levels of interview questions covering authentication, authorization, Secur
 <!-- --8<-- [start:basic] -->
 ## Basic
 
-### 1. What is the difference between Authentication and Authorization in Spring Security?
+### What is the difference between Authentication and Authorization in Spring Security?
 
 ??? question "Reveal answer"
     - **Authentication**: The process of validating **who** a user is. It establishes identity by verifying credentials (passwords, certificates, tokens) and populates the `Authentication` principal in `SecurityContextHolder`.
@@ -16,7 +16,7 @@ Four levels of interview questions covering authentication, authorization, Secur
         --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q01AuthenticationVsAuthorization.java"
         ```
 
-### 2. How does the `SecurityFilterChain` architecture work and what is the execution order of core filters?
+### How does the `SecurityFilterChain` architecture work and what is the execution order of core filters?
 
 ??? question "Reveal answer"
     Incoming HTTP requests traverse `DelegatingFilterProxy` in the Servlet container, which delegates to `FilterChainProxy` in Spring's `ApplicationContext`. `FilterChainProxy` executes an ordered list of security filters:
@@ -27,7 +27,7 @@ Four levels of interview questions covering authentication, authorization, Secur
         --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q02SecurityFilterChainArchitecture.java"
         ```
 
-### 3. How does `DelegatingPasswordEncoder` work and why is plain MD5 or SHA-256 unsuitable for passwords?
+### How does `DelegatingPasswordEncoder` work and why is plain MD5 or SHA-256 unsuitable for passwords?
 
 ??? question "Reveal answer"
     Standard cryptographic hash functions like MD5 or SHA-256 are designed for fast computation and lack random per-user salts and tunable work factors, making them vulnerable to precomputed rainbow tables and GPU cracking.
@@ -39,7 +39,7 @@ Four levels of interview questions covering authentication, authorization, Secur
         --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q03PasswordEncoderMechanics.java"
         ```
 
-### 4. How does `SecurityContextHolder` store authentication state and when must it be cleared?
+### How does `SecurityContextHolder` store authentication state and when must it be cleared?
 
 ??? question "Reveal answer"
     `SecurityContextHolder` stores the `SecurityContext` using a `ThreadLocal` strategy (`MODE_THREADLOCAL`) by default. Because Servlet containers and thread pools reuse worker threads across requests, the context must always be cleared (via `SecurityContextHolder.clearContext()`) at request completion or in a `finally` block to prevent identity leakage across requests.
@@ -49,7 +49,7 @@ Four levels of interview questions covering authentication, authorization, Secur
         --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q04SecurityContextHolderStrategies.java"
         ```
 
-### 5. What is the difference between Roles and Authorities in Spring Security?
+### What is the difference between Roles and Authorities in Spring Security?
 
 ??? question "Reveal answer"
     In Spring Security, a **Role** is simply a `GrantedAuthority` that begins with the prefix `ROLE_` (e.g. `ROLE_ADMIN`).
@@ -61,7 +61,7 @@ Four levels of interview questions covering authentication, authorization, Secur
         --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q05RolesVsAuthorities.java"
         ```
 
-### 6. What are the common HTTP authentication schemes (Basic, Bearer, Session Cookie) and their use cases?
+### What are the common HTTP authentication schemes (Basic, Bearer, Session Cookie) and their use cases?
 
 ??? question "Reveal answer"
     - **HTTP Basic (`Authorization: Basic base64(user:pass)`)**: Simple, stateless, but transmits credentials on every request; used for internal APIs and service-to-service calls.
@@ -77,7 +77,7 @@ Four levels of interview questions covering authentication, authorization, Secur
 <!-- --8<-- [start:intermediate] -->
 ## Intermediate
 
-### 7. How does Method Security work in Spring Security 6+ with `@PreAuthorize` and SpEL?
+### How does Method Security work in Spring Security 6+ with `@PreAuthorize` and SpEL?
 
 ??? question "Reveal answer"
     Enabling `@EnableMethodSecurity` activates AOP method interception via `AuthorizationManagerBeforeMethodInterceptor`. Method annotations like `@PreAuthorize` evaluate Spring Expression Language (SpEL) expressions against the current `Authentication` and method arguments (e.g. `@PreAuthorize("hasRole('ADMIN') or #owner == authentication.name")`) before method execution.
@@ -87,7 +87,7 @@ Four levels of interview questions covering authentication, authorization, Secur
         --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q07MethodSecurityPreAuthorize.java"
         ```
 
-### 8. What is the anatomy of a JWT and what critical validations must be performed?
+### What is the anatomy of a JWT and what critical validations must be performed?
 
 ??? question "Reveal answer"
     A JWT comprises three Base64Url segments: `Header.Payload.Signature`.
@@ -102,7 +102,7 @@ Four levels of interview questions covering authentication, authorization, Secur
         --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q08JwtStructureAndSignature.java"
         ```
 
-### 9. What is the role of an OAuth2 Resource Server versus Authorization Server?
+### What is the role of an OAuth2 Resource Server versus Authorization Server?
 
 ??? question "Reveal answer"
     - **Authorization Server (IdP)**: Authenticates the resource owner and issues cryptographically signed access tokens and OIDC ID tokens (e.g. Keycloak, Auth0, Okta).
@@ -113,7 +113,7 @@ Four levels of interview questions covering authentication, authorization, Secur
         --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q09OAuth2ResourceServerConcepts.java"
         ```
 
-### 10. When is CSRF protection necessary and how does the Synchronizer Token Pattern operate?
+### When is CSRF protection necessary and how does the Synchronizer Token Pattern operate?
 
 ??? question "Reveal answer"
     CSRF is mandatory for applications using browser session cookies (`JSESSIONID`) where browsers automatically attach cookies to cross-site requests. The Synchronizer Token Pattern generates a unique, unguessable token (`X-XSRF-TOKEN`) stored in a cookie/session and mandates that mutating HTTP requests (`POST`, `PUT`, `DELETE`) submit that token in a custom header. Purely stateless APIs using `Authorization: Bearer` headers do not require CSRF protection.
@@ -123,7 +123,7 @@ Four levels of interview questions covering authentication, authorization, Secur
         --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q10CsrfProtectionMechanisms.java"
         ```
 
-### 11. What are the major pitfalls in Spring Security CORS configuration?
+### What are the major pitfalls in Spring Security CORS configuration?
 
 ??? question "Reveal answer"
     - Setting `allowedOriginPatterns("*")` paired with `allowCredentials(true)` allows arbitrary malicious domains to read authenticated responses via browser `fetch` (CWE-942).
@@ -134,7 +134,7 @@ Four levels of interview questions covering authentication, authorization, Secur
         --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q11CorsConfigurationRules.java"
         ```
 
-### 12. What is the difference between `AuthenticationEntryPoint` and `AccessDeniedHandler`?
+### What is the difference between `AuthenticationEntryPoint` and `AccessDeniedHandler`?
 
 ??? question "Reveal answer"
     Both are handled by `ExceptionTranslationFilter`:
@@ -146,7 +146,7 @@ Four levels of interview questions covering authentication, authorization, Secur
         --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q12AuthenticationEntryPointVsAccessDenied.java"
         ```
 
-### 13. Why should custom authentication filters extend `OncePerRequestFilter`?
+### Why should custom authentication filters extend `OncePerRequestFilter`?
 
 ??? question "Reveal answer"
     `OncePerRequestFilter` guarantees that a filter's logic executes at most once per request dispatch within a single request lifecycle, preventing duplicate token validation or authentication overhead during servlet error dispatches, async dispatches, or forward operations.
@@ -156,7 +156,7 @@ Four levels of interview questions covering authentication, authorization, Secur
         --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q13CustomOncePerRequestFilter.java"
         ```
 
-### 24. How does Spring Security configure HSTS, Content-Security-Policy (CSP), and X-Frame-Options to mitigate clickjacking and XSS?
+### How does Spring Security configure HSTS, Content-Security-Policy (CSP), and X-Frame-Options to mitigate clickjacking and XSS?
 
 ??? question "Reveal answer"
 
@@ -172,7 +172,7 @@ Four levels of interview questions covering authentication, authorization, Secur
         --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q24SecurityHeadersHstsCspXFrame.java"
         ```
 
-### 25. How does Spring Security prevent session fixation attacks and limit concurrent sessions per user?
+### How does Spring Security prevent session fixation attacks and limit concurrent sessions per user?
 
 ??? question "Reveal answer"
 
@@ -192,7 +192,7 @@ Four levels of interview questions covering authentication, authorization, Secur
 <!-- --8<-- [start:senior] -->
 ## Senior
 
-### 14. How do you safely propagate `SecurityContext` across Virtual Threads and asynchronous executors?
+### How do you safely propagate `SecurityContext` across Virtual Threads and asynchronous executors?
 
 ??? question "Reveal answer"
     Standard `ThreadLocal` does not automatically propagate to child threads or Virtual Threads. Using `MODE_INHERITABLETHREADLOCAL` is dangerous with thread pools due to context retention across pooled tasks.
@@ -204,7 +204,7 @@ Four levels of interview questions covering authentication, authorization, Secur
         --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q14SecurityContextVirtualThreads.java"
         ```
 
-### 15. What architectural patterns prevent Insecure Direct Object Reference (IDOR / BOLA)?
+### What architectural patterns prevent Insecure Direct Object Reference (IDOR / BOLA)?
 
 ??? question "Reveal answer"
     1. **Data-Driven Ownership Queries**: Scope database queries to the authenticated user ID (`WHERE id = :id AND owner_id = :currentUserId`).
@@ -216,7 +216,7 @@ Four levels of interview questions covering authentication, authorization, Secur
         --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q15IdorBolaPreventionPatterns.java"
         ```
 
-### 16. How is authentication propagated in a Zero Trust Microservices Gateway architecture?
+### How is authentication propagated in a Zero Trust Microservices Gateway architecture?
 
 ??? question "Reveal answer"
     The API Gateway validates the external public OAuth2 token, verifies tenant status, strips public credentials, and generates an internal cryptographically signed assertion token (e.g. short-lived internal JWT or signed mTLS headers) containing verified user identity and permissions to propagate downstream.
@@ -226,7 +226,7 @@ Four levels of interview questions covering authentication, authorization, Secur
         --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q16ZeroTrustGatewayTokenPropagation.java"
         ```
 
-### 17. How do you implement distributed brute-force protection and rate limiting in Spring Security?
+### How do you implement distributed brute-force protection and rate limiting in Spring Security?
 
 ??? question "Reveal answer"
     Use a distributed cache (e.g. Redis) storing IP and username failure counts with TTLs (e.g. sliding window / token bucket). Once failure thresholds are breached, intercept requests before password hashing executes and immediately return `429 Too Many Requests` with a `Retry-After` header.
@@ -236,7 +236,7 @@ Four levels of interview questions covering authentication, authorization, Secur
         --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q17RateLimitingAndBruteForceProtection.java"
         ```
 
-### 18. How does JWKS (JSON Web Key Set) key rotation work in production OAuth2 resource servers?
+### How does JWKS (JSON Web Key Set) key rotation work in production OAuth2 resource servers?
 
 ??? question "Reveal answer"
     The Authorization Server signs JWTs with a private key and publishes active public keys at `/.well-known/jwks.json`, each tagged with a unique Key ID (`kid`). Resource servers cache the JWKS set and resolve the matching public key using the incoming token's `kid` header, supporting seamless key rotation without deployment downtime.
@@ -246,7 +246,7 @@ Four levels of interview questions covering authentication, authorization, Secur
         --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q18JwksKeyRotationMechanics.java"
         ```
 
-### 19. How do Spring Security mechanisms map to the OWASP API Security Top 10?
+### How do Spring Security mechanisms map to the OWASP API Security Top 10?
 
 ??? question "Reveal answer"
     - **API1:2023 (BOLA/IDOR)** $\rightarrow$ Principal ownership checks and `@PreAuthorize`.
@@ -260,7 +260,7 @@ Four levels of interview questions covering authentication, authorization, Secur
         --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q19OwaspTop10ApiSecurityMapping.java"
         ```
 
-### 26. How do you implement fine-grained, dynamic Attribute-Based Access Control (ABAC) using Spring Security 6's `AuthorizationManager`?
+### How do you implement fine-grained, dynamic Attribute-Based Access Control (ABAC) using Spring Security 6's `AuthorizationManager`?
 
 ??? question "Reveal answer"
 
@@ -286,7 +286,7 @@ Four levels of interview questions covering authentication, authorization, Secur
         --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q26DynamicAttributeAuthorizationManager.java"
         ```
 
-### 27. How do you configure a Spring Security OAuth2 Resource Server to dynamically resolve multiple tenant JWKS issuers at runtime?
+### How do you configure a Spring Security OAuth2 Resource Server to dynamically resolve multiple tenant JWKS issuers at runtime?
 
 ??? question "Reveal answer"
 
@@ -303,8 +303,8 @@ Four levels of interview questions covering authentication, authorization, Secur
     **Production Consideration:** Always enforce a strict, immutable tenant whitelist. Cache tenant `JwtDecoder` instances in memory with bounded Caffeine caches so each request does not recreate decoder instances.
 
     **Follow-up Questions:**
-    - How do OAuth2 Resource Servers cache JWKS public keys while handling zero-downtime key rotation? See [Spring Security: JWKS Rotation](#18-how-does-jwks-json-web-key-set-key-rotation-work-in-production-oauth2-resource-servers)
-    - How does Zero-Trust gateway token propagation secure internal downstream calls? See [Spring Security: Zero Trust Gateway](#16-how-is-authentication-propagated-in-a-zero-trust-microservices-gateway-architecture)
+    - How do OAuth2 Resource Servers cache JWKS public keys while handling zero-downtime key rotation? See [Spring Security: JWKS Rotation](#how-does-jwks-json-web-key-set-key-rotation-work-in-production-oauth2-resource-servers)
+    - How does Zero-Trust gateway token propagation secure internal downstream calls? See [Spring Security: Zero Trust Gateway](#how-is-authentication-propagated-in-a-zero-trust-microservices-gateway-architecture)
 
     ??? example "Example"
 
@@ -312,7 +312,7 @@ Four levels of interview questions covering authentication, authorization, Secur
         --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q27MultiTenantJwtIssuerRouting.java"
         ```
 
-### 28. How does Spring Security authenticate client certificates via `X509AuthenticationFilter` and validate Subject Alternative Names (SANs)?
+### How does Spring Security authenticate client certificates via `X509AuthenticationFilter` and validate Subject Alternative Names (SANs)?
 
 ??? question "Reveal answer"
 
@@ -342,7 +342,7 @@ Four levels of interview questions covering authentication, authorization, Secur
 <!-- --8<-- [start:scenarios] -->
 ## Scenario
 
-### 20. Production Incident: Customer invoice data leaked via IDOR vulnerability. How do you diagnose and remediate?
+### Production Incident: Customer invoice data leaked via IDOR vulnerability. How do you diagnose and remediate?
 
 ??? question "Reveal answer"
     - **Root Cause**: The invoice endpoint fetched records by UUID path variable without verifying that the requesting user matched the invoice's owner in the database.
@@ -353,7 +353,7 @@ Four levels of interview questions covering authentication, authorization, Secur
         --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q20IdorDataBreachIncident.java"
         ```
 
-### 21. Production Incident: Attacker bypasses authentication by submitting unsigned JWT with `alg: none`. How do you fix it?
+### Production Incident: Attacker bypasses authentication by submitting unsigned JWT with `alg: none`. How do you fix it?
 
 ??? question "Reveal answer"
     - **Root Cause**: A custom JWT filter decoded the payload Base64 content without verifying signatures or explicitly checking the `alg` header property.
@@ -364,7 +364,7 @@ Four levels of interview questions covering authentication, authorization, Secur
         --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q21JwtAlgNoneSignatureBypassIncident.java"
         ```
 
-### 22. Production Incident: Anonymous users intermittently observe administrative privileges due to `ThreadLocal` context leakage. How do you resolve it?
+### Production Incident: Anonymous users intermittently observe administrative privileges due to `ThreadLocal` context leakage. How do you resolve it?
 
 ??? question "Reveal answer"
     - **Root Cause**: An asynchronous task or filter set an administrative authentication context on a pooled thread but failed to invoke `SecurityContextHolder.clearContext()` in a `finally` block when done.
@@ -375,7 +375,7 @@ Four levels of interview questions covering authentication, authorization, Secur
         --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q22ThreadLocalContextLeakIncident.java"
         ```
 
-### 23. Production Incident: Cross-origin credentials stolen via wildcard CORS configuration. How do you remediate?
+### Production Incident: Cross-origin credentials stolen via wildcard CORS configuration. How do you remediate?
 
 ??? question "Reveal answer"
     - **Root Cause**: The application configured `allowedOriginPatterns("*")` paired with `allowCredentials(true)`, allowing any third-party website to make credentialed requests and read user financial balances.
@@ -386,7 +386,7 @@ Four levels of interview questions covering authentication, authorization, Secur
         --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q23WildcardCorsCredentialTheftIncident.java"
         ```
 
-### 29. Production Incident: Timing attack on HMAC signature verification allows API key forgery
+### Production Incident: Timing attack on HMAC signature verification allows API key forgery
 
 ??? question "Reveal answer"
 
@@ -405,8 +405,8 @@ Four levels of interview questions covering authentication, authorization, Secur
     **Production Consideration:** Always use constant-time comparison algorithms like `MessageDigest.isEqual(byte[] a, byte[] b)`. Constant-time comparisons always inspect every byte regardless of mismatch position, completely eliminating timing side-channels.
 
     **Follow-up Questions:**
-    - How does `BCrypt.checkpw` ensure constant-time password verification? See [Spring Security: Password Encoders](#3-how-does-delegatingpasswordencoder-work-and-why-is-plain-md5-or-sha-256-unsuitable-for-passwords)
-    - How does JWT signature verification prevent timing attacks? See [Spring Security: JWT Verification](#8-what-is-the-anatomy-of-a-jwt-and-what-critical-validations-must-be-performed)
+    - How does `BCrypt.checkpw` ensure constant-time password verification? See [Spring Security: Password Encoders](#how-does-delegatingpasswordencoder-work-and-why-is-plain-md5-or-sha-256-unsuitable-for-passwords)
+    - How does JWT signature verification prevent timing attacks? See [Spring Security: JWT Verification](#what-is-the-anatomy-of-a-jwt-and-what-critical-validations-must-be-performed)
 
     ??? example "Example"
 
@@ -414,7 +414,7 @@ Four levels of interview questions covering authentication, authorization, Secur
         --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q29TimingAttackHmacVerificationIncident.java"
         ```
 
-### 30. Production Incident: OAuth2 authorization code flow triggers infinite HTTP-to-HTTPS redirect loop behind reverse proxy
+### Production Incident: OAuth2 authorization code flow triggers infinite HTTP-to-HTTPS redirect loop behind reverse proxy
 
 ??? question "Reveal answer"
 
@@ -440,3 +440,41 @@ Four levels of interview questions covering authentication, authorization, Secur
         --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q30OAuth2RedirectLoopTlsTerminationIncident.java"
         ```
 <!-- --8<-- [end:scenarios] -->
+
+## Practice Q&A
+
+Quick-recall questions. Answers are collapsed; think before revealing. The canonical
+versions of these questions, with runnable example classes, live in the sections above.
+
+### Which layered controls should protect an order API and its admin operations?
+
+??? question "Reveal answer"
+    - **Authenticate identity and authorize every sensitive operation at the application boundary.**
+    - **Mechanism:** edge filtering, Spring Security, method/object-level authorization, scoped database access, network policies, and restricted runtime identities protect different boundaries.
+    - **Failure:** blocking `/admin` only at ingress leaves internal callers or alternative routes exposed. JWT validation without order ownership checks still permits object-level authorization failures.
+    - **Fix:** validate issuer/audience/signature/expiry, enforce tenant/owner constraints in queries and operations, authorize replay separately, and expose only required Actuator endpoints.
+    - **Trade-off:** least privilege and segmentation add administration; test both expected allow and deny paths, including direct app access.
+    - **Follow-up:** How does a support operator replay events without acquiring unrestricted data access?
+    - **Takeaway:** Network location is not business authorization.
+
+### How do you prioritize hardening work for a commerce service?
+
+??? question "Reveal answer"
+    - **Prioritize exploitable correctness and data exposure risks before cosmetic controls.**
+    - **Mechanism:** threat-model actors, trust boundaries, assets, and privilege paths. Cover identity/object authorization, secret lifecycle, transport, dependency privileges, and abuse limits.
+    - **Failure:** default credentials survive into deployment; secrets leak through logs or config endpoints; globally scoped idempotency keys replay another customer's response.
+    - **Fix:** fail startup without required secrets, rotate through approved secret management, apply Kafka ACLs/TLS and protected Redis access, restrict runtime privileges, and cap payloads/pagination.
+    - **Trade-off:** transport encryption does not replace authorization; secret injection through environment is not inherently forbidden but has exposure/lifecycle considerations. Test rotation and revocation.
+    - **Follow-up:** Which control prevents the highest-impact realistic attack in this deployment?
+    - **Takeaway:** Hardening should follow risk and verifiable enforcement.
+
+### Which OWASP API risks remain despite validation and rate limiting?
+
+??? question "Reveal answer"
+    - **Validation cannot substitute for authentication, object authorization, and resource governance.**
+    - **Mechanism:** a syntactically valid order ID may belong to another tenant; a valid large request can still exhaust memory; trusted-looking events can carry unsafe data.
+    - **Failure:** body-supplied identity overrides the principal, event replays invoke privileged work, or a pagination cap leaves another unbounded export endpoint.
+    - **Fix:** derive identity from verified credentials, enforce ownership at every access path, use parameterized SQL, validate event schemas, and bound work by cost as well as request count.
+    - **Trade-off:** quotas can affect legitimate bulk clients; provide authorized asynchronous bulk workflows rather than removing all limits.
+    - **Follow-up:** How do you prove a caller cannot enumerate another tenant's cached orders?
+    - **Takeaway:** Test authorization and abuse as end-to-end properties.
