@@ -9,11 +9,11 @@ Transactions form the bedrock of data integrity in enterprise applications. Unde
 ## Core Concepts
 
 - [PlatformTransactionManager, TransactionDefinition, Propagation, Isolation Levels, Rollback Rules, TransactionSynchronizationManager, and HikariCP](concepts.md)
-- [TransactionInterceptor, ReflectiveMethodInvocation, TransactionSynchronizationManager connection binding, and commit/rollback pipeline](internals.md)
+- [TransactionInterceptor, ReflectiveMethodInvocation, TransactionSynchronizationManager connection binding, and commit/rollback pipeline](concepts.md)
 
 ## How it works internally
 
-Follow how Spring intercepts `@Transactional` methods through `TransactionInterceptor`, acquires connections from HikariCP, binds them to `ThreadLocal` in `TransactionSynchronizationManager`, manages propagation contexts, executes before/after commit synchronizations, and releases database resources in [Internals](internals.md).
+Follow how Spring intercepts `@Transactional` methods through `TransactionInterceptor`, acquires connections from HikariCP, binds them to `ThreadLocal` in `TransactionSynchronizationManager`, manages propagation contexts, executes before/after commit synchronizations, and releases database resources in [Internals](concepts.md#internals).
 
 ## Common Interview Questions
 

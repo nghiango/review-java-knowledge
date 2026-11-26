@@ -148,6 +148,5 @@ Before deploying any microservice to production, verify each of the following ob
 ## Related
 
 - [Concepts](concepts.md) — Telemetry principles and RED/USE methods
-- [Internals](internals.md) — Observation lifecycle and Prometheus scraper architecture
 - [Code Review](code-review.md) — Reviewing broken observability code
 - [Solutions](solutions.md) — Production-grade implementations and trade-offs

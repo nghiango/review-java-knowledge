@@ -65,7 +65,6 @@ flowchart TD
 | Resource | Purpose |
 |---|---|
 | [Concepts](concepts.md) | Architectural foundations: CAP theorem, PACELC, consistency models, sharding, caching, and 8 canonical system blueprints |
-| [Internals](internals.md) | Distributed transactions (Saga vs 2PC), consistent hashing rings, LSM-trees vs B-trees, and Raft consensus mechanics |
 | [Interview Questions](questions.md) | 23 questions across Basic, Intermediate, Senior, and Production Incident Scenarios |
 | [Code Review](code-review.md) | 3 flawed system design proposals (2PC payment, naive Redis limiter, flash sale lock) with collapsible reveals |
 | [Solutions](solutions.md) | Production-grade architectures: Outbox payment processing, atomic sliding-window rate limiting, and multi-tier flash sales |

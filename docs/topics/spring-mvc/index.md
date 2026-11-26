@@ -9,11 +9,11 @@ Spring MVC is the foundational web framework for building synchronous REST APIs 
 ## Core Concepts
 
 - [DispatcherServlet, HandlerMapping, HandlerAdapter, Interceptors, Argument Resolvers, Validation, RFC 9457 Problem Details, Async Processing, and CORS](concepts.md)
-- [DispatcherServlet internal dispatch loop, HandlerExecutionChain, RequestMappingHandlerAdapter, and HttpMessageConverter pipeline](internals.md)
+- [DispatcherServlet internal dispatch loop, HandlerExecutionChain, RequestMappingHandlerAdapter, and HttpMessageConverter pipeline](concepts.md)
 
 ## How it works internally
 
-Follow how `DispatcherServlet` receives incoming HTTP requests, resolves handler chains via `RequestMappingHandlerMapping`, executes pre-handle interceptors, binds and validates parameters via `HandlerMethodArgumentResolverComposite`, invokes controller methods, converts responses with `HttpMessageConverter`, and maps exceptions to RFC 9457 `ProblemDetail` in [Internals](internals.md).
+Follow how `DispatcherServlet` receives incoming HTTP requests, resolves handler chains via `RequestMappingHandlerMapping`, executes pre-handle interceptors, binds and validates parameters via `HandlerMethodArgumentResolverComposite`, invokes controller methods, converts responses with `HttpMessageConverter`, and maps exceptions to RFC 9457 `ProblemDetail` in [Internals](concepts.md#internals).
 
 ## Common Interview Questions
 

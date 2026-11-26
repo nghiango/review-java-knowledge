@@ -13,6 +13,6 @@ Questions are authored in the topic page and included here so answers cannot dri
 ## Related
 
 - [AWS messaging concepts](../topics/aws-messaging/concepts.md)
-- [AWS messaging internals](../topics/aws-messaging/internals.md)
+- [AWS messaging internals](../topics/aws-messaging/concepts.md)
 - [AWS messaging code review](../topics/aws-messaging/code-review.md)
 - [AWS messaging solutions](../topics/aws-messaging/solutions.md)

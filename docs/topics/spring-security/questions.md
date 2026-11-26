@@ -296,7 +296,7 @@ Four levels of interview questions covering authentication, authorization, Secur
 
     **Internal Mechanism:** `JwtAuthenticationProvider` is resolved per request. An initial parser inspects the unverified JWT header/claims to extract `iss`. If the issuer is registered, a cached `NimbusJwtDecoder` bound to that tenant's `/.well-known/jwks.json` verifies the cryptographic signature.
 
-    **Example:** [Multi-tenant OAuth2 Resource Server](/topics/spring-security/internals.md).
+    **Example:** [Multi-tenant OAuth2 Resource Server](/topics/spring-security/concepts.md).
 
     **Common Mistake:** Allowing arbitrary unvalidated `iss` URLs to trigger dynamic JWKS retrieval without an allowlist, allowing attackers to supply an external attacker-controlled issuer URL (SSRF attack) and forge valid tokens signed with their own keys.
 
@@ -431,7 +431,7 @@ Four levels of interview questions covering authentication, authorization, Secur
     **Production Consideration:** Configure `server.forward-headers-strategy=FRAMEWORK` in `application.yml` and restrict trusted proxy CIDR ranges at the edge network so `ForwardedHeaderFilter` safely reconstructs external HTTPS schemes and ports.
 
     **Follow-up Questions:**
-    - How does `OAuth2AuthorizationRequestRedirectFilter` construct authorization request URLs? See [Spring Security: OAuth2 Client](/topics/spring-security/internals.md)
+    - How does `OAuth2AuthorizationRequestRedirectFilter` construct authorization request URLs? See [Spring Security: OAuth2 Client](/topics/spring-security/concepts.md)
     - How do Kubernetes ingress controllers propagate `X-Forwarded-For` and client IP headers? See [Docker: Container Ingress](/topics/docker/questions.md)
 
     ??? example "Example"

@@ -13,6 +13,6 @@ Questions are authored in the topic page and included here so answers cannot dri
 ## Related
 
 - [Database / SQL concepts](../topics/database-sql/concepts.md)
-- [Database / SQL internals](../topics/database-sql/internals.md)
+- [Database / SQL internals](../topics/database-sql/concepts.md)
 - [Database / SQL code review](../topics/database-sql/code-review.md)
 - [Database / SQL solutions](../topics/database-sql/solutions.md)

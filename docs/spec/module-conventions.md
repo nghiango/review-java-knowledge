@@ -121,8 +121,8 @@ Plus `docs/topics/docker/` with the same page set as a code module minus `tests.
 ```text
 docs/topics/spring-transactions/
 ├── index.md              # overview, why it matters, navigation, progress badge
-├── concepts.md           # core theory
-├── internals.md          # how it works inside Spring/JVM/DB
+├── concepts.md           # core theory; how-it-works-inside-Spring/JVM/DB sections live at the
+│                         # end under `## Internals` (demoted one heading level, anchors kept)
 ├── questions.md          # basic → intermediate → senior → scenarios (see §6)
 ├── code-review.md        # one section per broken example: embedded clean code, review prompt, collapsed reveal
 ├── solutions.md          # correct implementation walkthrough, why it works, trade-offs
@@ -300,7 +300,7 @@ baseline requirement only — delta track modules do not need one.
 ## 11. Definition of Done — code module
 
 ```text
-[ ] docs/topics/<slug>/ pages: index, concepts, internals, questions, code-review, solutions, tests, production, exercises
+[ ] docs/topics/<slug>/ pages: index, concepts, questions, code-review, solutions, tests, production, exercises
 [ ] Questions: ≥ 8 basic, ≥ 8 intermediate, ≥ 5 senior, ≥ 2 scenarios
 [ ] Broken examples: at least the number required by curriculum.md for this module, never fewer than 3 (each: clean sources + REVIEW.md + SOLUTION.md); modules listed in §10 include their combined PR exercise
 [ ] Every SOLUTION.md issue registered in docs/issues/ with back-link
@@ -316,7 +316,7 @@ baseline requirement only — delta track modules do not need one.
 ## 12. Definition of Done — doc module
 
 ```text
-[ ] docs/topics/<slug>/ pages: index, concepts, internals, questions, code-review, solutions, production, exercises
+[ ] docs/topics/<slug>/ pages: index, concepts, questions, code-review, solutions, production, exercises
 [ ] Questions: ≥ 6 basic, ≥ 6 intermediate, ≥ 4 senior, ≥ 2 scenarios
 [ ] Broken artefacts (Dockerfile, pipeline YAML, design doc, ADR, IAM policy, ...): at least the number required by curriculum.md, never fewer than 2; each with REVIEW.md + SOLUTION.md
 [ ] Corrected artefact in broken-examples/<example>/correct/ with explanation and trade-offs in solutions.md

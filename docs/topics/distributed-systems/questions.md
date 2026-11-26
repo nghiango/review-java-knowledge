@@ -545,7 +545,6 @@ A financial payment microservice running on Cassandra experienced silent data co
 ## Related
 
 - [Concepts](concepts.md)
-- [Internals](internals.md)
 - [Code Review](code-review.md)
 - [Solutions](solutions.md)
 - [Production](production.md)

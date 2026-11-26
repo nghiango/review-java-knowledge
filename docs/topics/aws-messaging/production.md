@@ -172,7 +172,6 @@ If a poison pill message blocks an entire `MessageGroupId` in an SQS FIFO queue:
 ## Related
 
 - [Concepts](concepts.md)
-- [Internals](internals.md)
 - [Code Review](code-review.md)
 - [Solutions](solutions.md)
 - [Interview Questions](questions.md)

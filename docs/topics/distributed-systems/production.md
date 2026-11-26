@@ -133,7 +133,6 @@ If an alert fires indicating that a network partition has caused nodes to disagr
 ## Related
 
 - [Concepts](concepts.md)
-- [Internals](internals.md)
 - [Code Review](code-review.md)
 - [Solutions](solutions.md)
 - [Interview Questions](questions.md)

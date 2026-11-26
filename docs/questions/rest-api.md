@@ -13,6 +13,6 @@ Questions are authored in the topic page and included here so answers cannot dri
 ## Related
 
 - [REST API concepts](../topics/rest-api/concepts.md)
-- [REST API internals](../topics/rest-api/internals.md)
+- [REST API internals](../topics/rest-api/concepts.md)
 - [REST API code review](../topics/rest-api/code-review.md)
 - [REST API solutions](../topics/rest-api/solutions.md)

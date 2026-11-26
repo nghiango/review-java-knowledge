@@ -161,7 +161,6 @@ Merged from: §15 partition sizing + §18.8
 ## Related
 
 - [Concepts](concepts.md)
-- [Internals](internals.md)
 - [Interview Questions](questions.md)
 - [Code Review](code-review.md)
 - [Solutions](solutions.md)

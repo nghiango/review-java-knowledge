@@ -13,6 +13,6 @@ Questions are authored in the topic page and included here so answers cannot dri
 ## Related
 
 - [Testing concepts](../topics/testing/concepts.md)
-- [Testing internals](../topics/testing/internals.md)
+- [Testing internals](../topics/testing/concepts.md)
 - [Testing code review](../topics/testing/code-review.md)
 - [Testing solutions](../topics/testing/solutions.md)

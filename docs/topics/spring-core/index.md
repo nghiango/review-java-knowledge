@@ -9,11 +9,11 @@ The Spring IoC (Inversion of Control) container powers modern enterprise Java ap
 ## Core Concepts
 
 - [IoC, DI paradigms, bean definitions, scopes, proxies, AOP, and application events](concepts.md)
-- [DefaultListableBeanFactory, three-level singleton cache, CGLIB enhancer, and BPP lifecycle](internals.md)
+- [DefaultListableBeanFactory, three-level singleton cache, CGLIB enhancer, and BPP lifecycle](concepts.md)
 
 ## How it works internally
 
-Follow how Spring creates and initializes beans, resolves dependencies through the 3-level singleton cache, wraps instances in CGLIB/JDK proxies via `BeanPostProcessor`s, and routes method invocations through `ReflectiveMethodInvocation` interceptor chains in [Internals](internals.md).
+Follow how Spring creates and initializes beans, resolves dependencies through the 3-level singleton cache, wraps instances in CGLIB/JDK proxies via `BeanPostProcessor`s, and routes method invocations through `ReflectiveMethodInvocation` interceptor chains in [Internals](concepts.md#internals).
 
 ## Common Interview Questions
 

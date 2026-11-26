@@ -79,25 +79,27 @@ Ask about fairness, fraud prevention, existing systems, and budget. For example:
 actual requests per second. For example, if 500,000 users submit one purchase request within
 5 seconds:
 
-```text
-RPS = 500,000 / 5 = 100,000 req/s
-```
+$$
+RPS = \frac{500{,}000}{5} = 100{,}000 \ \text{req/s}
+$$
 
 Maximum purchase requests during the entire event if peak traffic were sustained:
 
-```text
-100,000 * 600 = 60,000,000 requests
-```
+$$
+100{,}000 \times 600 = 60{,}000{,}000 \ \text{requests}
+$$
 
 ### Application concurrency
 
 We have a target P95 latency below 200 ms for the initial request acknowledgement.
 
-```text
-Concurrency = Throughput x Latency
-            = 100,000 x 0.2
-            = 20,000 requests in flight
-```
+$$
+\begin{aligned}
+Concurrency &= Throughput \times Latency \\
+            &= 100{,}000 \times 0.2 \\
+            &= 20{,}000 \ \text{requests in flight}
+\end{aligned}
+$$
 
 That means approximately 20,000 requests could be in flight across the application tier. This
 matters for HTTP connection handling, thread pools, CPU utilization, memory, and downstream
@@ -129,16 +131,15 @@ reservation recovery, idempotency, and database reconciliation.
 
 Suppose a load test demonstrates that one Spring Boot instance can sustain 2,000 RPS while meeting
 the latency target:
-
-```text
-Instances = 100,000 / 2,000 = 50
-```
+$$
+Instances = \frac{100,000}{2,000} = 50
+$$
 
 If we target 70% maximum utilization to retain headroom:
 
-```text
-Instances = 100,000 / (2,000 * 0.7) ≈ 72
-```
+$$
+Instances = \frac{100,000}{2,000 \times 0.7} \approx 72
+$$
 
 We should also consider load balancer capacity, Redis throughput, queue partitions, and database
 connection limits.
@@ -681,8 +682,9 @@ stepping on each other or double-restoring inventory.
 
 ##### Step 1: PostgreSQL order repository query
 
-Create a repository method that fetches abandoned `PENDING` orders older than your threshold
-(e.g., 3 minutes) while safely locking those rows so other server instances ignore them:
+Create a repository method that fetches `PENDING` orders whose `expires_at` deadline has passed
+while safely locking those rows so other server instances ignore them. Expiry is evaluated
+against the **database clock** — see the clock-skew caveat below:
 
 ```java
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -690,14 +692,13 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import jakarta.persistence.LockModeType;
-import java.time.LocalDateTime;
 import java.util.List;
 
 public interface OrderRepository extends JpaRepository<Order, Long> {
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT o FROM Order o WHERE o.status = 'PENDING' AND o.createdAt < :threshold")
-    List<Order> findExpiredPendingOrdersForUpdate(@Param("threshold") LocalDateTime threshold);
+    @Query("SELECT o FROM Order o WHERE o.status = 'PENDING' AND o.expiresAt <= CURRENT_TIMESTAMP")
+    List<Order> findExpiredPendingOrdersForUpdate();
 }
 ```
 
@@ -711,7 +712,6 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Component
@@ -729,11 +729,9 @@ public class OrderReconciliationWorker {
     @Scheduled(fixedRate = 60000)
     @Transactional
     public void reconcileAbandonedOrders() {
-        // Define the threshold (e.g., orders older than 3 minutes still stuck in PENDING)
-        LocalDateTime threshold = LocalDateTime.now().minusMinutes(3);
-
-        // Fetch expired orders with a pessimistic row lock
-        List<Order> expiredOrders = orderRepository.findExpiredPendingOrdersForUpdate(threshold);
+        // Fetch expired orders with a pessimistic row lock; expires_at is
+        // evaluated against the database clock, not the application clock
+        List<Order> expiredOrders = orderRepository.findExpiredPendingOrdersForUpdate();
 
         if (expiredOrders.isEmpty()) {
             return;
@@ -877,7 +875,6 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -894,9 +891,9 @@ public class ReconciliationService {
 
     @Transactional
     public void expireAbandonedOrders() {
-        LocalDateTime threshold = LocalDateTime.now().minusMinutes(3);
+        // Expiry is evaluated against the database clock (see expires_at below)
         List<Order> expiredOrders = orderRepository
-                .findExpiredPendingOrdersForUpdate(threshold);
+                .findExpiredPendingOrdersForUpdate();
 
         for (Order order : expiredOrders) {
             // 1. Update status in PostgreSQL to EXPIRED
@@ -910,6 +907,35 @@ public class ReconciliationService {
     }
 }
 ```
+
+**Clock-skew caveat**: `LocalDateTime.now()` runs on the application server, whose clock can drift
+relative to the database. A more robust design stores an explicit `expires_at` column computed by
+PostgreSQL (`CURRENT_TIMESTAMP + INTERVAL '3 minutes'`) when the order is created, and compares
+expiry against the database clock:
+
+```java
+public interface OrderRepository extends JpaRepository<Order, Long> {
+
+    @Modifying
+    @Query(value = """
+            INSERT INTO orders (item_id, quantity, status, created_at, expires_at)
+            VALUES (:itemId, :quantity, 'PENDING',
+                    CURRENT_TIMESTAMP, CURRENT_TIMESTAMP + INTERVAL '3 minutes')
+            """, nativeQuery = true)
+    int createOrderWithDbTimestamp(@Param("itemId") String itemId,
+                                   @Param("quantity") int quantity);
+
+    // Expiry is evaluated against the database clock, not the application clock
+    @Query(value = """
+            SELECT * FROM orders
+            WHERE status = 'PENDING' AND expires_at <= CURRENT_TIMESTAMP
+            FOR UPDATE SKIP LOCKED
+            """, nativeQuery = true)
+    List<Order> findExpiredPendingOrdersForUpdate();
+}
+```
+
+
 
 ##### Why this pattern excels in Kubernetes
 
@@ -999,6 +1025,30 @@ SET status = 'CANCELLED',
 WHERE id = :orderId
   AND status = 'PENDING_PAYMENT';
 ```
+
+## Redis hot key problem
+
+### Local-Side Caching
+
+Cache the hot data inside your application's memory with a short TTL.
+
+This absorbs 95%+ of the traffic before it ever hits Redis.
+
+### Distributed Counters/Key Sharding (Write-heavy or Counter Hot Keys)
+
+Split a single logical counter or key into multiple physical buckets by appending a random or deterministic suffix(e.g instead of writing to `counter:views`, split it across `counter:views:1`, `counter:views:2`,...)
+
+Aggregate or sum the buckets when you need the total value.
+
+### Replicating Read-Only Hot Keys
+
+If the hot key is read-only (such as global feature flags, public keys, or configuration data), create multiple replica copies with suffixes and round-robin read requests across them
+
+### Preventing Cache Breakdown on Expiration
+
+Use jitter/randomized TTLs so hot keys do not all expire at the exact same milisecond.
+
+Implement distributed locking or single-flight/mutex patterns in your application layer so only one thread fetches from the database and repopulates Redis while others wait.
 
 ## Production incident: traffic spike during the campaign
 

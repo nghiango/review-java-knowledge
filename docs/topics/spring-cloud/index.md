@@ -57,7 +57,6 @@ flowchart TD
 | Resource | Purpose |
 |---|---|
 | [Concepts](concepts.md) | Gateway architecture, OpenFeign mechanics, Config Server & RefreshScope, Discovery, Load Balancing, Cloud-native migration |
-| [Internals](internals.md) | Netty event loop & connection pooling, Feign invocation pipeline & decoders, `@RefreshScope` CGLIB proxy lifecycle |
 | [Interview Questions](questions.md) | 23 questions across Basic, Intermediate, Senior, and Production Incident Scenarios |
 | [Code Review](code-review.md) | 2 architectural review targets (Gateway unbounded routes, Feign missing timeouts/decoder) with collapsed issue reveals |
 | [Solutions](solutions.md) | Corrected configuration & Feign clients with why it works and operational trade-offs |

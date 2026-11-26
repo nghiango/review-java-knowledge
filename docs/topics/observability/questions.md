@@ -662,6 +662,5 @@
 ## Related
 
 - [Concepts](concepts.md) — Three pillars, structured logging, and metric dimensions
-- [Internals](internals.md) — Observation lifecycle and Prometheus scraper mechanics
 - [Code Review](code-review.md) — Broken examples demonstrating context loss and cardinality bugs
 - [Solutions](solutions.md) — Production solutions for context propagation and histograms

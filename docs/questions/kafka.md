@@ -13,6 +13,6 @@ Questions are authored in the topic page and included here so answers cannot dri
 ## Related
 
 - [Kafka concepts](../topics/kafka/concepts.md)
-- [Kafka internals](../topics/kafka/internals.md)
+- [Kafka internals](../topics/kafka/concepts.md)
 - [Kafka code review](../topics/kafka/code-review.md)
 - [Kafka solutions](../topics/kafka/solutions.md)

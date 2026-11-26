@@ -28,6 +28,5 @@
 
 ## Related
 
-- [Internals](internals.md)
 - [Code review](code-review.md)
 - [Production](production.md)

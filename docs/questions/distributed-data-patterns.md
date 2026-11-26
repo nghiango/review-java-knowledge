@@ -13,6 +13,6 @@ Questions are authored in the topic page and included here so answers cannot dri
 ## Related
 
 - [Distributed data concepts](../topics/distributed-data-patterns/concepts.md)
-- [Distributed data internals](../topics/distributed-data-patterns/internals.md)
+- [Distributed data internals](../topics/distributed-data-patterns/concepts.md)
 - [Distributed data code review](../topics/distributed-data-patterns/code-review.md)
 - [Distributed data solutions](../topics/distributed-data-patterns/solutions.md)

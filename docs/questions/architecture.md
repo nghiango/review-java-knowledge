@@ -13,7 +13,7 @@ Questions are authored in the topic page and included here so answers cannot dri
 ## Related
 
 - [Architecture concepts](../topics/architecture/concepts.md)
-- [Architecture internals](../topics/architecture/internals.md)
+- [Architecture internals](../topics/architecture/concepts.md)
 - [Architecture code review](../topics/architecture/code-review.md)
 - [Architecture solutions](../topics/architecture/solutions.md)
 - [Architecture tests](../topics/architecture/tests.md)

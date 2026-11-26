@@ -62,5 +62,4 @@ java -Xmx32m -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp/oom.hprof \
 ## Related
 
 - [Concepts](concepts.md)
-- [Internals](internals.md)
 - [Solutions](solutions.md)

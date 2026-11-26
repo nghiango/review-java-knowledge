@@ -24,7 +24,6 @@ Spring Boot is the industry-standard framework for building production-ready, cl
 | Page | Purpose |
 |---|---|
 | [Concepts](concepts.md) | Architectural foundations, auto-configuration principles, and core features |
-| [Internals](internals.md) | Deep dive into `SpringApplication`, `ConditionEvaluator`, `Binder`, and runtime phases |
 | [Interview Questions](questions.md) | 23 categorized interview questions (Basic, Intermediate, Senior, Scenarios) with compilable code examples |
 | [Code Review](code-review.md) | 5 realistic pull-request code review targets covering common security, concurrency, and configuration anti-patterns |
 | [Solutions](solutions.md) | Production-grade reference fixes, design rationale, and trade-off evaluations |

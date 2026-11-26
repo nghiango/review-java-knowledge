@@ -3,7 +3,7 @@
 Senior-depth practice from the supplied interview-prep case study (§2 and §17).
 Answers are collapsed: give the verdict first, then defend the mechanism and trade-offs.
 HyperScale Commerce names and measurements describe the supplied case study, not verified lab implementations.
-Examples and deeper explanations live in [Concepts](concepts.md), [Internals](internals.md),
+Examples and deeper explanations live in [Concepts](concepts.md),
 [Code Review](code-review.md), and [Solutions](solutions.md).
 
 ### Why is composition often preferred over inheritance?
@@ -357,7 +357,6 @@ Also relevant: [Concurrency](../concurrency/index.md)
 ## Related
 
 - [Concepts](concepts.md)
-- [Internals](internals.md)
 - [Interview Questions](questions.md)
 - [Correct implementations](solutions.md)
 - [Concurrency practice](../concurrency/practice.md)

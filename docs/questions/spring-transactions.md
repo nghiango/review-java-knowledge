@@ -13,6 +13,6 @@ Questions are authored in the topic page and included here so answers cannot dri
 ## Related
 
 - [Spring Transactions concepts](../topics/spring-transactions/concepts.md)
-- [Spring Transactions internals](../topics/spring-transactions/internals.md)
+- [Spring Transactions internals](../topics/spring-transactions/concepts.md)
 - [Spring Transactions code review](../topics/spring-transactions/code-review.md)
 - [Spring Transactions solutions](../topics/spring-transactions/solutions.md)

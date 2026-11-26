@@ -8,3 +8,120 @@
   overflow-x: auto;
   overflow-y: hidden;
 }
+
+/* ==========================================================================
+   IntelliJ Islands Light Theme (Material 'default' scheme)
+   ========================================================================== */
+[data-md-color-scheme="default"] {
+  --md-code-bg-color: #f0f1f4;          /* Inline `code` pill — visible on white page */
+  --md-code-bg-color--light: #f0f1f4;
+  --md-code-fg-color: #080808;
+  --md-code-hl-color: #fcfaed;          /* Active/highlighted line */
+  --md-code-hl-number-color: #1750eb;   /* Numbers */
+  --md-code-hl-special-color: #871094;  /* Annotations & metadata */
+  --md-code-hl-function-color: #00627a; /* Function/method declarations */
+  --md-code-hl-constant-color: #871094; /* Constants & static fields */
+  --md-code-hl-keyword-color: #0033b3;  /* Keywords */
+  --md-code-hl-string-color: #067d17;   /* Strings */
+  --md-code-hl-name-color: #080808;     /* Identifiers & variables */
+  --md-code-hl-operator-color: #080808; /* Operators & punctuation */
+  --md-code-hl-punctuation-color: #080808;
+  --md-code-hl-comment-color: #8c8c8c;  /* Comments */
+  --md-code-hl-generic-color: #00627a;
+  --md-code-hl-variable-color: #080808;
+}
+
+/* ==========================================================================
+   IntelliJ Islands Dark Theme (Material 'slate' scheme)
+   ========================================================================== */
+[data-md-color-scheme="slate"] {
+  --md-default-fg-color: hsla(var(--md-hue), 15%, 92%, 0.95); /* Brighter body text */
+  --md-code-bg-color: #3a3d42;          /* Inline `code` pill — must contrast the page */
+  --md-code-bg-color--light: #3a3d42;
+  --md-code-bg-color--lighter: #3a3d428a;
+  --md-code-fg-color: #dfe1e6;          /* Brighter default text */
+  --md-code-hl-color: #34373c;          /* Caret / highlighted line */
+  --md-code-hl-number-color: #4fd6e2;   /* Numbers (brighter cyan) */
+  --md-code-hl-special-color: #cfc578;  /* Annotations & metadata */
+  --md-code-hl-function-color: #6cb6ff; /* Function/method declarations (brighter blue) */
+  --md-code-hl-constant-color: #d895d0; /* Constants & static fields (brighter purple) */
+  --md-code-hl-keyword-color: #e0a37f;  /* Keywords (brighter warm orange) */
+  --md-code-hl-string-color: #86c78d;   /* Strings (brighter green) */
+  --md-code-hl-name-color: #dfe1e6;     /* Identifiers & variables */
+  --md-code-hl-operator-color: #dfe1e6; /* Operators & punctuation */
+  --md-code-hl-punctuation-color: #dfe1e6;
+  --md-code-hl-comment-color: #9aa1ab;  /* Line & block comments — readable but muted */
+  --md-code-hl-generic-color: #6cb6ff;
+  --md-code-hl-variable-color: #dfe1e6;
+}
+
+/* ==========================================================================
+   Islands Layout Styling & Typography
+   ========================================================================== */
+.highlight code,
+.md-typeset pre > code {
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 0.85em;
+  line-height: 1.55;
+}
+
+/* Rounded 10px island cards matching JetBrains Islands UI */
+.highlight,
+.md-typeset pre {
+  border-radius: 10px;
+}
+
+/* Code blocks keep a darker background so inline pills stand out from blocks */
+[data-md-color-scheme="slate"] .md-typeset .highlight,
+[data-md-color-scheme="slate"] .md-typeset .highlight pre,
+[data-md-color-scheme="slate"] .md-typeset pre {
+  background-color: #1e2023;
+}
+
+[data-md-color-scheme="slate"] .highlight pre {
+  border: 1px solid #4a4d52;
+}
+
+[data-md-color-scheme="default"] .md-typeset .highlight,
+[data-md-color-scheme="default"] .md-typeset .highlight pre,
+[data-md-color-scheme="default"] .md-typeset pre {
+  background-color: #ffffff;
+}
+
+[data-md-color-scheme="default"] .highlight pre {
+  border: 1px solid #dfe1e5;
+}
+
+/* Italic comments and medium-bold keywords */
+.highlight .c,
+.highlight .c1,
+.highlight .cm {
+  font-style: italic;
+}
+
+.highlight .k,
+.highlight .kd,
+.highlight .kn,
+.highlight .kp,
+.highlight .kr,
+.highlight .kt {
+  font-weight: 600;
+}
+
+/* Docstrings & Javadoc in Islands Dark */
+[data-md-color-scheme="slate"] .highlight .sd {
+  color: #7fa88d;
+  font-style: italic;
+}
+
+[data-md-color-scheme="default"] .highlight .sd {
+  color: #8c8c8c;
+  font-style: italic;
+}
+
+/* Parameter & property tinting in Islands Dark */
+[data-md-color-scheme="slate"] .highlight .na,
+[data-md-color-scheme="slate"] .highlight .py {
+  color: #d895d0;
+}
+

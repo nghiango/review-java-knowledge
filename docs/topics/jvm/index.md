@@ -11,13 +11,13 @@ how collectors reclaim memory, and how to diagnose incidents using standard JDK 
 ## Core Concepts
 
 - [JVM Architecture, Runtime Areas, Object Allocation, JIT, Garbage Collection & Error Taxonomy](concepts.md)
-- [Class Loading Lifecycle, Bytecode Execution, TLABs, Tiered JIT & Collector Mechanics](internals.md)
+- [Class Loading Lifecycle, Bytecode Execution, TLABs, Tiered JIT & Collector Mechanics](concepts.md)
 
 ## How it works internally
 
 Understand class loading through parent delegation and initialization triggers, follow JIT compilation
 from the template interpreter through C1 and C2 with deoptimization traps, trace allocation fast paths
-via TLABs and escape analysis, and inspect generational garbage collection with remembered sets in [Internals](internals.md).
+via TLABs and escape analysis, and inspect generational garbage collection with remembered sets in [Internals](concepts.md#internals).
 
 ## Common Interview Questions
 

@@ -13,7 +13,7 @@ Questions are authored in the topic page and included here so answers cannot dri
 ## Related
 
 - [Senior Engineering concepts](../topics/senior-engineering/concepts.md)
-- [Senior Engineering internals](../topics/senior-engineering/internals.md)
+- [Senior Engineering internals](../topics/senior-engineering/concepts.md)
 - [Senior Engineering code review](../topics/senior-engineering/code-review.md)
 - [Senior Engineering solutions](../topics/senior-engineering/solutions.md)
 - [Senior Engineering production runbooks](../topics/senior-engineering/production.md)

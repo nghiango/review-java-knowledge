@@ -567,7 +567,7 @@ immutability/Java 21 types; String/pass-by-value/modifiers; exceptions/resources
 collections; generics; streams; `var`/`java.time`. Each group includes when to use, when not,
 common failure and trade-off. No source copies.
 
-- [ ] **Step 3: Write `internals.md`**
+- [ ] **Step 3: Write `concepts.md`**
 
 Explain HashMap hash spreading, buckets, resize, collision list → red-black tree threshold (capacity
 conditions included), equality dispatch, type erasure/bridge methods, stream sink pipeline/lazy

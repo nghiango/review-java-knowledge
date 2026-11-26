@@ -594,6 +594,6 @@ During a network partition, Redis Sentinel promoted a new primary while the isol
 ## Related
 
 - [Caching and Redis Concepts](concepts.md)
-- [Caching and Redis Internals](internals.md)
+- [Caching and Redis Internals](concepts.md)
 - [Code Review](code-review.md)
 - [Solutions](solutions.md)

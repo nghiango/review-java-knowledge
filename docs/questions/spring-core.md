@@ -13,6 +13,6 @@ Questions are authored in the topic page and included here so answers cannot dri
 ## Related
 
 - [Spring Core concepts](../topics/spring-core/concepts.md)
-- [Spring Core internals](../topics/spring-core/internals.md)
+- [Spring Core internals](../topics/spring-core/concepts.md)
 - [Spring Core code review](../topics/spring-core/code-review.md)
 - [Spring Core solutions](../topics/spring-core/solutions.md)

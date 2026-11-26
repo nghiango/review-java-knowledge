@@ -34,6 +34,13 @@ Instead of creating a new String for each modification, it generally modifies it
 !!! note "Consider using"
     Although `StringBuilder` and `StringBuffer` are good for concatenating strings, which doesn't mean `String` concatenation is always slow. For simple concatenation expressions, modern Java compilers and the JVM can optimize string concatenation efficiently. Use `StringBuilder` when repeated accumulation make it useful, not automatically for every `+` operation.
 
+### String representation and pool
+
+Since Java 9, String stores bytes plus a coder when content fits Latin-1, otherwise UTF-16 bytes.
+This compact-string detail reduces many heaps but does not change the UTF-16-indexed public
+contract. Literal strings are interned; `new String("x")` creates a distinct object despite equal
+content. Immutability enables sharing, cached hashing and safe use as keys.
+
 ### Model interview answer
 
 ??? question "Model answer"

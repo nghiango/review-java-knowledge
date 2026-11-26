@@ -43,7 +43,6 @@ mindmap
 | Page | What You Will Learn |
 |---|---|
 | [Concepts](concepts.md) | The mental models of Senior+ engineering: ADRs, blameless post-mortems, debt quadrants, Conventional Comments, estimation, and disagreement resolution. |
-| [Internals](internals.md) | Concrete templates, operational workflows, RFC lifecycles, PR review SLAs, and DORA engineering metrics. |
 | [Interview Questions](questions.md) | 23 comprehensive questions across Basic, Intermediate, Senior, and Incident Scenario tiers. |
 | [Code Review](code-review.md) | Hands-on review targets: flawed ADRs, blame-oriented post-mortems, and destructive PR reviews. |
 | [Solutions](solutions.md) | In-depth critique, root-cause analyses, and full corrected artifacts from `broken-examples/`. |

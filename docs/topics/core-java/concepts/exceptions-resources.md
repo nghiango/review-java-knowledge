@@ -637,3 +637,9 @@ Error represents serious failures, often related to the JVM, runtime environment
 Although Java allows us to catch Error, we generally should not because the application may not be in a safe state to recover.
 
 In production, I prefer catching specific exceptions, logging meaningful diagnostic information, and using monitoring and process recovery mechanisms for serious runtime failures.
+
+### Try-with-resources translation
+
+The compiler expands the construct into nested close logic that retains a primary exception and
+calls `addSuppressed` for close failures. Close order is reverse declaration order. This explains why
+manual `finally` code frequently loses the original cause or fails to close a later resource.

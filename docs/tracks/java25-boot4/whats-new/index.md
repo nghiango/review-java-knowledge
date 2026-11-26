@@ -47,13 +47,12 @@ flowchart TD
 ## 2. Module Roadmap
 
 1. [Concepts](concepts.md) — Comprehensive overview of Java 22–25 language/JVM capabilities and Spring Boot 4 architectural shifts.
-2. [Internals](internals.md) — Deep-dive into memory segment lifecycle, the Gatherer protocol, ObjectMonitor continuation parking, and the Spring Boot 4 Binder engine.
-3. [Interview Questions](questions.md) — 23 interview questions spanning Basic, Intermediate, Senior, and Incident Scenarios with runnable verification snippets.
-4. [Code Review](code-review.md) — Three realistic pull-request review targets with intentional anti-patterns: `unsafe-offheap-buffer`, `security-manager-authorization`, and `boot4-renamed-property-silent`.
-5. [Solutions](solutions.md) — Production-grade refactorings explaining root causes, corrective mechanisms, and architectural trade-offs.
-6. [Testing Guide](tests.md) — Automated test suite verifying bounded memory deallocation, fail-closed authorization, and startup property validation.
-7. [Production Scenarios](production.md) — Real-world outage triage, diagnostic commands, JFR event profiling, and pre-upgrade safety checklists.
-8. [Exercises](exercises.md) — Hands-on migration exercises with hidden, expandable solutions.
+2. [Interview Questions](questions.md) — 23 interview questions spanning Basic, Intermediate, Senior, and Incident Scenarios with runnable verification snippets.
+3. [Code Review](code-review.md) — Three realistic pull-request review targets with intentional anti-patterns: `unsafe-offheap-buffer`, `security-manager-authorization`, and `boot4-renamed-property-silent`.
+4. [Solutions](solutions.md) — Production-grade refactorings explaining root causes, corrective mechanisms, and architectural trade-offs.
+5. [Testing Guide](tests.md) — Automated test suite verifying bounded memory deallocation, fail-closed authorization, and startup property validation.
+6. [Production Scenarios](production.md) — Real-world outage triage, diagnostic commands, JFR event profiling, and pre-upgrade safety checklists.
+7. [Exercises](exercises.md) — Hands-on migration exercises with hidden, expandable solutions.
 
 ---
 

@@ -9,11 +9,11 @@ The relational database is the single source of truth for enterprise backend sys
 ## Core Concepts
 
 - [Relational Modeling, B-Tree Indexes, Composite Index Ordering, Covering & Partial Indexes, Joins, and Keyset Pagination](concepts.md)
-- [PostgreSQL MVCC Internals, Tuple Visibility (xmin/xmax), Lock Hierarchies, WAL, Autovacuum, and EXPLAIN ANALYZE BUFFERS](internals.md)
+- [PostgreSQL MVCC Internals, Tuple Visibility (xmin/xmax), Lock Hierarchies, WAL, Autovacuum, and EXPLAIN ANALYZE BUFFERS](concepts.md)
 
 ## How it works internally
 
-Discover how PostgreSQL resolves queries using B-Tree index traversal, how `EXPLAIN (ANALYZE, BUFFERS)` reveals disk reads versus shared buffer cache hits, how MVCC coordinates multi-version snapshots without reader/writer lock contention, and how the autovacuum daemon prevents transaction ID wraparound in [Internals](internals.md).
+Discover how PostgreSQL resolves queries using B-Tree index traversal, how `EXPLAIN (ANALYZE, BUFFERS)` reveals disk reads versus shared buffer cache hits, how MVCC coordinates multi-version snapshots without reader/writer lock contention, and how the autovacuum daemon prevents transaction ID wraparound in [Internals](concepts.md#internals).
 
 ## Common Interview Questions
 

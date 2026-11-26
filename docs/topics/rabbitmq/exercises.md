@@ -172,7 +172,6 @@ In a multi-tenant SaaS application, events must be routed dynamically based on t
 ## Related
 
 - [Concepts](concepts.md)
-- [Internals](internals.md)
 - [Solutions](solutions.md)
 - [Tests](tests.md)
 - [Production](production.md)

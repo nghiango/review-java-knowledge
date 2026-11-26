@@ -146,7 +146,6 @@ Implement the following operations:
 ## Related
 
 - [Concepts](concepts.md)
-- [Internals](internals.md)
 - [Code Review](code-review.md)
 - [Solutions](solutions.md)
 - [Production](production.md)

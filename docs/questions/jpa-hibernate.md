@@ -13,6 +13,6 @@ Questions are authored in the topic page and included here so answers cannot dri
 ## Related
 
 - [JPA / Hibernate concepts](../topics/jpa-hibernate/concepts.md)
-- [JPA / Hibernate internals](../topics/jpa-hibernate/internals.md)
+- [JPA / Hibernate internals](../topics/jpa-hibernate/concepts.md)
 - [JPA / Hibernate code review](../topics/jpa-hibernate/code-review.md)
 - [JPA / Hibernate solutions](../topics/jpa-hibernate/solutions.md)

@@ -71,6 +71,13 @@ This means:
 - Appending is O(1) amortized
 - Inserting or removing near the beginning requires shifting elements, making it O(n)
 
+##### ArrayList growth and iteration
+
+ArrayList stores a contiguous object-reference array. Appending is amortized O(1): occasional growth
+copies O(n) elements. Insertion/removal away from the end shifts a suffix. Iterators capture a
+modification count and usually throw ConcurrentModificationException after structural interference;
+this is best-effort detection, not synchronization.
+
 #### LinkedList internals
 
 `LinkedList` is backed by a doubly-linked list. Each element is a node that contains a reference to the next and previous nodes.
@@ -265,6 +272,32 @@ In the Java 8+ implementation, treeification is attempted when insertion encount
 3. Traverse the bucket to find an entry with an equal key.
 4. Return the associated value if found.
 5. Return null if no matching key is found.
+
+##### HashMap lookup
+
+HashMap spreads high hash bits into low bits, then masks against a power-of-two table length. A
+bucket is empty, a linked chain or a red-black tree. Candidate keys first compare hash, then identity
+or `equals`. Resize redistributes nodes because the mask changes.
+
+```mermaid
+flowchart LR
+    K[Key] --> H[hashCode and spread]
+    H --> B[index = hash & length - 1]
+    B --> C{bucket shape}
+    C -->|empty| M[miss]
+    C -->|list| E[hash then equals]
+    C -->|tree| T[tree search plus equals]
+    E --> R[match or miss]
+    T --> R
+```
+
+A long bucket can treeify around eight nodes only when the table is at least 64 entries; otherwise
+HashMap prefers resize. A tree can return toward a list as collisions shrink. These are
+implementation details, not API promises. Worst-case reasoning matters, but good key design matters
+more than memorizing constants.
+
+A key's insertion hash is not watched. Mutation changes the lookup bucket without relocating the
+node—exactly the failure in the [mutable-key review](code-review.md#mutable-map-key).
 
 #### LinkedHashMap internals
 

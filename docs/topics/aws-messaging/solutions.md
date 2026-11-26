@@ -86,6 +86,5 @@ Publishers must populate message attributes consistently with accurate naming an
 
 - [Code Review](code-review.md)
 - [Concepts](concepts.md)
-- [Internals](internals.md)
 - [Production](production.md)
 - [Interview Questions](questions.md)

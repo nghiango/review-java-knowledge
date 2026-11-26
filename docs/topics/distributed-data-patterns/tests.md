@@ -52,5 +52,4 @@ Testing distributed data patterns requires validating local transaction atomicit
 - [Code Review](code-review.md)
 - [Solutions](solutions.md)
 - [Concepts](concepts.md)
-- [Internals](internals.md)
 - [Production](production.md)

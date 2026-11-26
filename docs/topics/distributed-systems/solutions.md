@@ -66,6 +66,5 @@ Sagas introduce intermediate states (e.g. `PENDING`, `RESERVED`) that are visibl
 
 - [Code Review](code-review.md)
 - [Concepts](concepts.md)
-- [Internals](internals.md)
 - [Production](production.md)
 - [Interview Questions](questions.md)

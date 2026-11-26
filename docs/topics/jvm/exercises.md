@@ -61,5 +61,4 @@ Consider the class initialization sequence in `ClassInitializationDemo.java`:
 ## Related
 
 - [Concepts](concepts.md)
-- [Internals](internals.md)
 - [Solutions](solutions.md)

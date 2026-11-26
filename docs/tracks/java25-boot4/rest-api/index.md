@@ -59,10 +59,9 @@ flowchart TD
 ## 3. Module Roadmap
 
 1. [Concepts](concepts.md) — Declarative `@HttpExchange`, native API versioning, RFC 8594 headers, and Jackson 3.
-2. [Internals](internals.md) — Framework 7 version resolution mechanisms, HTTP interface proxies, and RFC 9457 error decoding.
-3. [Interview Questions](questions.md) — 13 senior and scenario questions with runnable code snippets.
-4. [Code Review](code-review.md) — Review targets exhibiting ad-hoc versioning traps and unbounded HTTP client leaks.
-5. [Solutions](solutions.md) — Production refactoring guide with issue catalogue mappings.
-6. [Testing Guide](tests.md) — Verifying version negotiation, sunset headers, and HTTP exchange proxies.
-7. [Production Scenarios](production.md) — Graceful API version sunsetting and high-concurrency client timeouts.
-8. [Exercises](exercises.md) — Hands-on migration exercises.
+2. [Interview Questions](questions.md) — 13 senior and scenario questions with runnable code snippets.
+3. [Code Review](code-review.md) — Review targets exhibiting ad-hoc versioning traps and unbounded HTTP client leaks.
+4. [Solutions](solutions.md) — Production refactoring guide with issue catalogue mappings.
+5. [Testing Guide](tests.md) — Verifying version negotiation, sunset headers, and HTTP exchange proxies.
+6. [Production Scenarios](production.md) — Graceful API version sunsetting and high-concurrency client timeouts.
+7. [Exercises](exercises.md) — Hands-on migration exercises.

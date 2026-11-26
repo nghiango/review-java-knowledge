@@ -59,7 +59,6 @@ flowchart TD
 | Resource | Purpose |
 |---|---|
 | [Concepts](concepts.md) | Fallacies, Partial Failure, CAP & PACELC, Consistency Models, Quorums, Clocks & Distributed Locking |
-| [Internals](internals.md) | Quorum overlap proofs ($R + W > N$), Vector Clocks, Fencing Token validation, and 2PC blocking mechanics |
 | [Interview Questions](questions.md) | 23 questions across Basic, Intermediate, Senior, and Incident Scenarios |
 | [Code Review](code-review.md) | 3 architectural ADR & Design Document review targets with collapsed issue explanations |
 | [Solutions](solutions.md) | Corrected architecture designs, fencing tokens, Hybrid Logical Clocks, and Saga orchestration |

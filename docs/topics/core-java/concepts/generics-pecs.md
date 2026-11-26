@@ -360,6 +360,9 @@ class NumberBox {
 
 The compiler inserts the necessary casts when required.
 
+Generic signatures remain in class metadata for reflection even though runtime objects do not
+carry full reified arguments.
+
 #### Restrictions caused by type erasure
 
 - Cannot create an instance of a type parameter

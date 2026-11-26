@@ -99,7 +99,6 @@ Also relevant: [Database / SQL](../database-sql/index.md)
 ## Related
 
 - [Concepts](concepts.md)
-- [Internals](internals.md)
 - [Interview Questions](questions.md)
 - [Related: generated `@Id` in `hashCode()`](questions.md#13-why-is-using-a-generated-id-in-hashcode-an-anti-pattern)
 - [Core Java: `equals` and `hashCode`](../core-java/questions.md#2-what-contract-connects-equals-and-hashcode)

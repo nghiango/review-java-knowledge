@@ -145,4 +145,3 @@ no web server.
 - [Code review](code-review.md)
 - [Production](production.md)
 - [Concepts](concepts.md)
-- [Internals](internals.md)

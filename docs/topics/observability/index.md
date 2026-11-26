@@ -47,7 +47,6 @@ flowchart TD
 | Section | Focus |
 |---|---|
 | [Concepts](concepts.md) | Three pillars, structured JSON logging, MDC, Micrometer core meters, Actuator, RED vs USE methods, W3C TraceContext |
-| [Internals](internals.md) | Micrometer Observation lifecycle, Logback appender mechanics, Prometheus TSDB scraper internals, OTel span context |
 | [Interview Questions](questions.md) | 23 interview questions spanning Basic, Intermediate, Senior, and Production Incident tiers |
 | [Code Review](code-review.md) | 5 realistic broken PR reviews: leaking secrets/PII, missing async correlation, metric cardinality, swallowed errors, and missing histograms |
 | [Solutions](solutions.md) | Production-grade implementations with rationale, trade-offs, and failure prevention analysis |

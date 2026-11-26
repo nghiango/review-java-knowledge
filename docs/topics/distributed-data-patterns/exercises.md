@@ -45,7 +45,6 @@ Implement an orchestrated Saga coordinator executing a sequence of transactional
 ## Related
 
 - [Concepts](concepts.md)
-- [Internals](internals.md)
 - [Solutions](solutions.md)
 - [Tests](tests.md)
 - [Production](production.md)

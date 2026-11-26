@@ -192,7 +192,7 @@ allocating until failure or overflowing the stack.
 
 - `index.md`: learning path and module navigation
 - `concepts.md`: architecture, runtime areas, allocation/JIT/GC and error taxonomy
-- `internals.md`: class lifecycle/delegation, bytecode execution, TLAB/escape analysis, tiered JIT,
+- `concepts.md`: class lifecycle/delegation, bytecode execution, TLAB/escape analysis, tiered JIT,
   GC roots/safepoints and collector trade-offs
 - `questions.md`: at least 8 Basic, 8 Intermediate, 5 Senior, 2 symptom-first Scenarios; every
   question keeps its complete answer collapsed, with a separately collapsed example nested inside

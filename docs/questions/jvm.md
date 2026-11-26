@@ -13,6 +13,6 @@ Questions are authored in the topic page and included here so answers cannot dri
 ## Related
 
 - [JVM concepts](../topics/jvm/concepts.md)
-- [JVM internals](../topics/jvm/internals.md)
+- [JVM internals](../topics/jvm/concepts.md)
 - [JVM code review](../topics/jvm/code-review.md)
 - [JVM solutions](../topics/jvm/solutions.md)

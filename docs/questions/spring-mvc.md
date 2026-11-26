@@ -13,6 +13,6 @@ Questions are authored in the topic page and included here so answers cannot dri
 ## Related
 
 - [Spring MVC concepts](../topics/spring-mvc/concepts.md)
-- [Spring MVC internals](../topics/spring-mvc/internals.md)
+- [Spring MVC internals](../topics/spring-mvc/concepts.md)
 - [Spring MVC code review](../topics/spring-mvc/code-review.md)
 - [Spring MVC solutions](../topics/spring-mvc/solutions.md)

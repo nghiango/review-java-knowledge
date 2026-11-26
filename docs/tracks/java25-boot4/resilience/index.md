@@ -53,10 +53,9 @@ flowchart TD
 ## 3. Module Roadmap
 
 1. [Concepts](concepts.md) — Native retry pipelines, virtual thread concurrency limits, and jitter algorithms.
-2. [Internals](internals.md) — Lock-free circuit breaker state transitions and carrier thread unpinning mechanics.
-3. [Interview Questions](questions.md) — 13 senior and scenario questions with runnable demonstrations.
-4. [Code Review](code-review.md) — Review targets exhibiting unbounded retry storms and carrier-pinning synchronized circuit breakers.
-5. [Solutions](solutions.md) — Production refactoring guide with issue catalogue mappings.
-6. [Testing Guide](tests.md) — Verifying circuit breaker trip/recovery and retry backoffs with Awaitility.
-7. [Production Scenarios](production.md) — Diagnosing cascading payment gateway outages and carrier thread exhaustion.
-8. [Exercises](exercises.md) — Hands-on resilience migration exercises.
+2. [Interview Questions](questions.md) — 13 senior and scenario questions with runnable demonstrations.
+3. [Code Review](code-review.md) — Review targets exhibiting unbounded retry storms and carrier-pinning synchronized circuit breakers.
+4. [Solutions](solutions.md) — Production refactoring guide with issue catalogue mappings.
+5. [Testing Guide](tests.md) — Verifying circuit breaker trip/recovery and retry backoffs with Awaitility.
+6. [Production Scenarios](production.md) — Diagnosing cascading payment gateway outages and carrier thread exhaustion.
+7. [Exercises](exercises.md) — Hands-on resilience migration exercises.

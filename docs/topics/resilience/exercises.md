@@ -47,7 +47,6 @@ $$\text{gradient} = \frac{\text{RTT}_{\text{no\_load}}}{\text{RTT}_{\text{observ
 ## Related
 
 - [Concepts](concepts.md)
-- [Internals](internals.md)
 - [Solutions](solutions.md)
 - [Tests](tests.md)
 - [Production](production.md)

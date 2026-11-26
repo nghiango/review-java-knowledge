@@ -48,7 +48,6 @@ demonstrations under `src/main/java/lab/java25boot4/corejava/`.
 ## Navigate
 
 - [Concepts](concepts.md) — the language and runtime delta
-- [Internals](internals.md) — how gatherers, constructor bodies and unpinning work
 - [Interview questions](questions.md) — 4 basic · 4 intermediate · 4 senior · 1 scenario
 - [Code review](code-review.md) — the two broken examples
 - [Solutions](solutions.md) — correct implementations and trade-offs

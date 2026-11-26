@@ -53,7 +53,7 @@ Review `ReactivePaymentGateway.java` with focus on:
 
     #### Related
     - [Concepts — Netty Event Loop Architecture](concepts.md#2-netty-event-loop-architecture)
-    - [Internals — Netty EventLoop Execution Engine](internals.md#1-netty-eventloop-execution-engine)
+    - [Internals — Netty EventLoop Execution Engine](concepts.md#1-netty-eventloop-execution-engine)
 
 [View Solution & Correct Implementation](solutions.md#1-non-blocking-request-flows-avoiding-block)
 
@@ -162,7 +162,7 @@ Review `NotificationBatchSender.java` with focus on:
     > How does `concatMap` differ from `flatMap` with concurrency=1?
 
     #### Related
-    - [Internals — Reactor Netty Connection Pool State Machine](internals.md#4-reactor-netty-connection-pool-state-machine)
+    - [Internals — Reactor Netty Connection Pool State Machine](concepts.md#4-reactor-netty-connection-pool-state-machine)
     - [Questions — Q12 FlatMap Concurrency Limiting](questions.md#q12-how-does-fluxflatmapmapper-maxconcurrency-enforce-concurrency-limits-compared-to-default-unbound-concurrency)
 
 [View Solution & Correct Implementation](solutions.md#3-bounded-flatmap-concurrency-and-error-isolation)

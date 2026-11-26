@@ -702,7 +702,7 @@ a coupling; and what a second allocator or a second test class would observe.
 ## Related
 
 - [Testing concepts](concepts.md)
-- [Testing internals](internals.md)
+- [Testing internals](concepts.md)
 - [Solutions](solutions.md)
 - [Tests](tests.md)
 - [Production](production.md)

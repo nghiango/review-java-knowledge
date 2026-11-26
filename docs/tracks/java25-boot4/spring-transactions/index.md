@@ -24,10 +24,9 @@
 ## 2. Module Roadmap
 
 1. [Concepts](concepts.md) — Virtual thread transaction boundaries, connection lease duration, and scoped coordination.
-2. [Internals](internals.md) — `TransactionSynchronizationManager` state, connection holding, and thread confinement.
-3. [Interview Questions](questions.md) — 13 questions with runnable examples.
-4. [Code Review](code-review.md) — Review targets with structured scope transaction leaks and context loss.
-5. [Solutions](solutions.md) — Step-by-step refactoring with production patterns.
-6. [Testing Guide](tests.md) — Testing transaction rollback semantics in virtual thread environments.
-7. [Production Scenarios](production.md) — Sizing HikariCP pools with virtual threads, connection leak detection, and timeout monitoring.
-8. [Exercises](exercises.md) — Hands-on katas for refactoring multi-threaded transactions.
+2. [Interview Questions](questions.md) — 13 questions with runnable examples.
+3. [Code Review](code-review.md) — Review targets with structured scope transaction leaks and context loss.
+4. [Solutions](solutions.md) — Step-by-step refactoring with production patterns.
+5. [Testing Guide](tests.md) — Testing transaction rollback semantics in virtual thread environments.
+6. [Production Scenarios](production.md) — Sizing HikariCP pools with virtual threads, connection leak detection, and timeout monitoring.
+7. [Exercises](exercises.md) — Hands-on katas for refactoring multi-threaded transactions.

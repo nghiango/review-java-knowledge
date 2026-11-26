@@ -10,12 +10,12 @@ state. Senior engineers must connect Java contracts to production symptoms and A
 ## Core Concepts
 
 - [Object design, equality, collections, generics, exceptions and streams](concepts.md)
-- [HashMap, type erasure, String and stream internals](internals.md)
+- [HashMap, type erasure, String and stream internals](concepts.md)
 
 ## How it works internally
 
 Follow a HashMap lookup from spread hash to bucket and equality checks; then examine type erasure,
-compact strings and lazy stream evaluation in [Internals](internals.md).
+compact strings and lazy stream evaluation in [Concepts](concepts.md).
 
 ## Common Interview Questions
 

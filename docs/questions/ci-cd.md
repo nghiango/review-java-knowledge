@@ -13,6 +13,6 @@ Questions are authored in the topic page and included here so answers cannot dri
 ## Related
 
 - [CI/CD concepts](../topics/ci-cd/concepts.md)
-- [CI/CD internals](../topics/ci-cd/internals.md)
+- [CI/CD internals](../topics/ci-cd/concepts.md)
 - [CI/CD code review](../topics/ci-cd/code-review.md)
 - [CI/CD solutions](../topics/ci-cd/solutions.md)

@@ -158,6 +158,5 @@ Publisher confirms introduce network and disk fsync latency on the broker, reduc
 
 - [Code Review](code-review.md)
 - [Concepts](concepts.md)
-- [Internals](internals.md)
 - [Tests](tests.md)
 - [Production](production.md)

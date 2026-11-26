@@ -459,6 +459,5 @@ Four levels of interview questions covering Inversion of Control, Dependency Inj
 ## Related
 
 - [Concepts](concepts.md)
-- [Internals](internals.md)
 - [Code Review](code-review.md)
 - [Solutions](solutions.md)

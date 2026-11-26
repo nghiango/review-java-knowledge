@@ -13,6 +13,6 @@ Questions are authored in the topic page and included here so answers cannot dri
 ## Related
 
 - [Docker concepts](../topics/docker/concepts.md)
-- [Docker internals](../topics/docker/internals.md)
+- [Docker internals](../topics/docker/concepts.md)
 - [Docker code review](../topics/docker/code-review.md)
 - [Docker solutions](../topics/docker/solutions.md)

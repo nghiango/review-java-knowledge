@@ -9,11 +9,11 @@ Concurrent execution is at the core of high-throughput backend services. Subtle 
 ## Core Concepts
 
 - [Java Memory Model, visibility, atomicity, synchronization primitives, and Virtual Threads](concepts.md)
-- [Monitors, AQS, CAS hardware primitives, ThreadPoolExecutor internals, and carrier scheduling](internals.md)
+- [Monitors, AQS, CAS hardware primitives, ThreadPoolExecutor internals, and carrier scheduling](concepts.md)
 
 ## How it works internally
 
-Follow how intrinsic monitor locks transition from biased to thin to fat locks, how `AbstractQueuedSynchronizer` manages wait queues, how CAS instructions drive lock-free structures, and how Java 21 unmounts virtual threads in [Internals](internals.md).
+Follow how intrinsic monitor locks transition from biased to thin to fat locks, how `AbstractQueuedSynchronizer` manages wait queues, how CAS instructions drive lock-free structures, and how Java 21 unmounts virtual threads in [Internals](concepts.md#internals).
 
 ## Common Interview Questions
 

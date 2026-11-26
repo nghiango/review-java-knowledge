@@ -39,7 +39,6 @@ flowchart TD
 | Section | Focus |
 |---|---|
 | [Concepts](concepts.md) | Cache patterns, local vs distributed caching, Spring Cache, Redis data structures, eviction policies |
-| [Internals](internals.md) | Spring `CacheInterceptor`, Redis single-threaded event loop, Lettuce Netty multiplexing, Redlock consensus |
 | [Interview Questions](questions.md) | 23 questions spanning basic, intermediate, senior, and production outage scenarios |
 | [Code Review](code-review.md) | 6 realistic broken examples to practice spotting caching bugs in PRs |
 | [Solutions](solutions.md) | Production-grade implementations with design rationale and architectural trade-offs |

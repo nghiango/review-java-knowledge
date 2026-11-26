@@ -473,7 +473,7 @@ Comprehensive, battle-tested interview questions exploring software architecture
 ## Related
 
 - [Architecture concepts](concepts.md)
-- [Architecture internals](internals.md)
+- [Architecture internals](concepts.md)
 - [Architecture code review](code-review.md)
 - [Architecture solutions](solutions.md)
 - [Architecture tests](tests.md)

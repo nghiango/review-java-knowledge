@@ -49,10 +49,9 @@ flowchart TD
 ## 3. Module Roadmap
 
 1. [Concepts](concepts.md) — Unified REST client testing, deterministic virtual thread verification, and ArchUnit invariants.
-2. [Internals](internals.md) — How test runners synchronize with virtual threads and how RFC 9457 errors are mapped in test contexts.
-3. [Interview Questions](questions.md) — 13 senior and scenario questions with runnable demonstrations.
-4. [Code Review](code-review.md) — Review targets exhibiting unbound test concurrency and assertion drift.
-5. [Solutions](solutions.md) — Production refactoring guide with issue catalogue mappings.
-6. [Testing Guide](tests.md) — Writing robust unit and integration tests without flaky timeouts.
-7. [Production Scenarios](production.md) — Diagnosing flaky CI builds caused by thread race conditions.
-8. [Exercises](exercises.md) — Hands-on migration exercises.
+2. [Interview Questions](questions.md) — 13 senior and scenario questions with runnable demonstrations.
+3. [Code Review](code-review.md) — Review targets exhibiting unbound test concurrency and assertion drift.
+4. [Solutions](solutions.md) — Production refactoring guide with issue catalogue mappings.
+5. [Testing Guide](tests.md) — Writing robust unit and integration tests without flaky timeouts.
+6. [Production Scenarios](production.md) — Diagnosing flaky CI builds caused by thread race conditions.
+7. [Exercises](exercises.md) — Hands-on migration exercises.

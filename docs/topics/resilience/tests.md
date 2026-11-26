@@ -51,5 +51,4 @@ Testing resilience mechanisms requires verifying both algorithmic behavior (boun
 - [Code Review](code-review.md)
 - [Solutions](solutions.md)
 - [Concepts](concepts.md)
-- [Internals](internals.md)
 - [Production](production.md)

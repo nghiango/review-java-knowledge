@@ -386,7 +386,7 @@ Comprehensive, battle-tested interview questions exploring creational, structura
 ## Related
 
 - [Design patterns concepts](concepts.md)
-- [Design patterns internals](internals.md)
+- [Design patterns internals](concepts.md)
 - [Design patterns code review](code-review.md)
 - [Design patterns solutions](solutions.md)
 - [Design patterns tests](tests.md)

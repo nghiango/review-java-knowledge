@@ -112,7 +112,7 @@ Answers are collapsed. Reason from prose first, then open the example.
     release leaks the lock on the exception path — a permanent outage where pinning was a
     performance risk.
 
-    See [How `synchronized` stops pinning](internals.md#how-synchronized-stops-pinning).
+    See [How `synchronized` stops pinning](concepts.md#how-synchronized-stops-pinning).
 
     ??? example "Example"
         ```java
@@ -132,7 +132,7 @@ Answers are collapsed. Reason from prose first, then open the example.
     **Common Mistake:** omitting `case null` and getting a `NullPointerException` from an
     exhaustively-looking `switch`.
 
-    See [Exact conversions in primitive patterns](internals.md#exact-conversions-in-primitive-patterns).
+    See [Exact conversions in primitive patterns](concepts.md#exact-conversions-in-primitive-patterns).
 
     ??? example "Example"
         ```java
@@ -334,7 +334,6 @@ Answers are collapsed. Reason from prose first, then open the example.
 ## Related
 
 - [Concepts](concepts.md)
-- [Internals](internals.md)
 - [Code review](code-review.md)
 - [Solutions](solutions.md)
 - [Baseline Core Java questions](../../../topics/core-java/questions.md)

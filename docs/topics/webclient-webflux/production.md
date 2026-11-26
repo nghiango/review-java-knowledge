@@ -143,6 +143,5 @@ Before deploying a Spring WebFlux application to production, verify each of the 
 ## Related
 
 - [Concepts](concepts.md) — Fundamental reactive streams architecture
-- [Internals](internals.md) — Deep dive into Netty and Reactor execution mechanics
 - [Code Review](code-review.md) — Reviewing broken examples for production hazards
 - [Solutions](solutions.md) — Production-grade non-blocking implementations

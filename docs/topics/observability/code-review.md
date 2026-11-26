@@ -109,7 +109,7 @@ Review `AsyncOrderAuditService.java` with focus on:
 
     #### Related
     - [Concepts — Structured Logging & Mapped Diagnostic Context (MDC)](concepts.md#2-structured-logging-mapped-diagnostic-context-mdc)
-    - [Internals — Logback Appender Architecture & Async Buffering](internals.md#2-logback-appender-architecture-async-buffering)
+    - [Internals — Logback Appender Architecture & Async Buffering](concepts.md#2-logback-appender-architecture-async-buffering)
 
 [View Solution & Correct Implementation](solutions.md#2-propagating-mdc-across-asynchronous-threads)
 
@@ -166,7 +166,7 @@ Review `OrderPaymentMetricsService.java` with focus on:
 
     #### Related
     - [Concepts — Metric Cardinality Explosion](concepts.md#5-metric-cardinality-explosion)
-    - [Internals — Prometheus Scraper & OpenMetrics Exposition](internals.md#3-prometheus-scraper-openmetrics-exposition)
+    - [Internals — Prometheus Scraper & OpenMetrics Exposition](concepts.md#3-prometheus-scraper-openmetrics-exposition)
 
 [View Solution & Correct Implementation](solutions.md#3-preventing-high-cardinality-metric-tag-explosion)
 

@@ -142,7 +142,6 @@ Merged from: §10 HA + §15 failover and split-brain follow-ups
 ## Related
 
 - [Concepts](concepts.md)
-- [Internals](internals.md)
 - [Interview Questions](questions.md)
 - [Code Review](code-review.md)
 - [Solutions](solutions.md)

@@ -88,7 +88,6 @@ graph TB
 | Section | Focus Areas |
 |---|---|
 | [Concepts](concepts.md) | Layered vs Hexagonal vs Onion; Modular Monolith vs Microservices; DDD Strategic & Tactical; CQRS; Event Sourcing. |
-| [Internals](internals.md) | ArchUnit bytecode inspection engine; Spring ApplicationContext module slicing; Event Sourcing append log & snapshotting mechanics. |
 | [Questions](questions.md) | 23 categorized senior interview questions with code examples (8 Basic, 8 Intermediate, 5 Senior, 2 Scenarios). |
 | [Code Review](code-review.md) | Hands-on PR reviews: domain depending on infrastructure, anemic domain god service, cross-module database access. |
 | [Solutions](solutions.md) | Correct implementations: pure hexagonal domain core, DDD rich aggregates, modular event-driven boundaries. |

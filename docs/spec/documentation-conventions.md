@@ -92,7 +92,7 @@ and the study loop:
 
 ## 4. Two navigation styles (both required)
 
-**Topic-first:** Topics → Spring Transactions → concepts → internals → broken examples.
+**Topic-first:** Topics → Spring Transactions → concepts → broken examples.
 
 **Problem-first:** Issues → Connection pool exhaustion → long transaction → remote call →
 `@Transactional` → HikariCP → redesign.

@@ -13,6 +13,6 @@ Questions are authored in the topic page and included here so answers cannot dri
 ## Related
 
 - [Spring Boot concepts](../topics/spring-boot/concepts.md)
-- [Spring Boot internals](../topics/spring-boot/internals.md)
+- [Spring Boot internals](../topics/spring-boot/concepts.md)
 - [Spring Boot code review](../topics/spring-boot/code-review.md)
 - [Spring Boot solutions](../topics/spring-boot/solutions.md)

@@ -13,6 +13,6 @@ Questions are authored in the topic page and included here so answers cannot dri
 ## Related
 
 - [Spring Security concepts](../topics/spring-security/concepts.md)
-- [Spring Security internals](../topics/spring-security/internals.md)
+- [Spring Security internals](../topics/spring-security/concepts.md)
 - [Spring Security code review](../topics/spring-security/code-review.md)
 - [Spring Security solutions](../topics/spring-security/solutions.md)

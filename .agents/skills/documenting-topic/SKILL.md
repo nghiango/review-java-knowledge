@@ -14,7 +14,7 @@ always **included** from `modules/`, never pasted.
 
 ## Page set per topic
 
-`index` · `concepts` · `internals` · `questions` · `code-review` · `solutions` · `tests`
+`index` · `concepts` · `questions` · `code-review` · `solutions` · `tests`
 (code modules) · `production` · `exercises`. Every page ends with `## Related`.
 
 ## Non-negotiables

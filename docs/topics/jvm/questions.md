@@ -55,7 +55,7 @@
 
 ??? question "Reveal answer"
 
-    **Short Answer:** Class loaders delegate loading requests to their parent before attempting to load locally (Bootstrap $\to$ Platform $\to$ Application $\to$ Custom). This prevents application classes from overriding trusted core system classes like `java.lang.String`. [Internals](/topics/jvm/internals.md#class-loader-hierarchy-and-parent-delegation)
+    **Short Answer:** Class loaders delegate loading requests to their parent before attempting to load locally (Bootstrap $\to$ Platform $\to$ Application $\to$ Custom). This prevents application classes from overriding trusted core system classes like `java.lang.String`. [Internals](/topics/jvm/concepts.md#class-loader-hierarchy-and-parent-delegation)
 
     ??? example "Example"
 
@@ -67,7 +67,7 @@
 
 ??? question "Reveal answer"
 
-    **Short Answer:** The JIT compiler profiles running bytecode to identify "hot" methods and loops, compiling them into optimized native machine code at runtime with inlining, loop unrolling, and dead code elimination. [Internals](/topics/jvm/internals.md#jit-optimizations-and-deoptimization)
+    **Short Answer:** The JIT compiler profiles running bytecode to identify "hot" methods and loops, compiling them into optimized native machine code at runtime with inlining, loop unrolling, and dead code elimination. [Internals](/topics/jvm/concepts.md#jit-optimizations-and-deoptimization)
 
     ??? example "Example"
 
@@ -91,7 +91,7 @@
 
 ??? question "Reveal answer"
 
-    **Short Answer:** A pause where all application threads are halted at safepoints to allow the GC engine to safely mutate reference graphs, scan root references, or compact memory regions without concurrent race conditions. [Internals](/topics/jvm/internals.md#safepoints-and-thread-coordination)
+    **Short Answer:** A pause where all application threads are halted at safepoints to allow the GC engine to safely mutate reference graphs, scan root references, or compact memory regions without concurrent race conditions. [Internals](/topics/jvm/concepts.md#safepoints-and-thread-coordination)
 
     ??? example "Example"
 
@@ -108,7 +108,7 @@
 
 ??? question "Reveal answer"
 
-    **Short Answer:** Loading (reading byte stream into `Class` object), Linking (Verification, Preparation allocating default static field values, Resolution of symbolic references), and Initialization (`<clinit>` execution). [Internals](/topics/jvm/internals.md#class-loading-and-lifecycle)
+    **Short Answer:** Loading (reading byte stream into `Class` object), Linking (Verification, Preparation allocating default static field values, Resolution of symbolic references), and Initialization (`<clinit>` execution). [Internals](/topics/jvm/concepts.md#class-loading-and-lifecycle)
 
     ??? example "Example"
 
@@ -120,7 +120,7 @@
 
 ??? question "Reveal answer"
 
-    **Short Answer:** Direct instantiation (`new`), accessing/mutating a non-constant static field, calling a static method, reflective loading with `initialize=true`, or subclass initialization. Accessing compile-time constants (`static final`) does not trigger initialization. [Internals](/topics/jvm/internals.md#class-initialization-triggers)
+    **Short Answer:** Direct instantiation (`new`), accessing/mutating a non-constant static field, calling a static method, reflective loading with `initialize=true`, or subclass initialization. Accessing compile-time constants (`static final`) does not trigger initialization. [Internals](/topics/jvm/concepts.md#class-initialization-triggers)
 
     ??? example "Example"
 
@@ -144,7 +144,7 @@
 
 ??? question "Reveal answer"
 
-    **Short Answer:** Tier 0 (Interpreter) starts instantly; C1 (Tiers 1–3) adds fast compilation and profiling; C2 (Tier 4) produces heavily optimized machine code. When optimistic profiling assumptions are violated by new class loading, deoptimization unwinds machine frames back to the interpreter. [Internals](/topics/jvm/internals.md#jit-optimizations-and-deoptimization)
+    **Short Answer:** Tier 0 (Interpreter) starts instantly; C1 (Tiers 1–3) adds fast compilation and profiling; C2 (Tier 4) produces heavily optimized machine code. When optimistic profiling assumptions are violated by new class loading, deoptimization unwinds machine frames back to the interpreter. [Internals](/topics/jvm/concepts.md#jit-optimizations-and-deoptimization)
 
     ??? example "Example"
 
@@ -168,7 +168,7 @@
 
 ??? question "Reveal answer"
 
-    **Short Answer:** G1 divides the heap into 1 MB–32 MB equal regions dynamically assigned as Eden, Survivor, or Old. Remembered Sets (RSets) track Old-to-Young references using Card Tables, enabling independent regional collection without full-heap scans. [Internals](/topics/jvm/internals.md#remembered-sets-rset-and-card-tables)
+    **Short Answer:** G1 divides the heap into 1 MB–32 MB equal regions dynamically assigned as Eden, Survivor, or Old. Remembered Sets (RSets) track Old-to-Young references using Card Tables, enabling independent regional collection without full-heap scans. [Internals](/topics/jvm/concepts.md#remembered-sets-rset-and-card-tables)
 
     ??? example "Example"
 
@@ -545,6 +545,5 @@
 ## Related
 
 - [Concepts](concepts.md)
-- [Internals](internals.md)
 - [Code review](code-review.md)
 - [Solutions](solutions.md)

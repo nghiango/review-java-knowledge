@@ -13,7 +13,7 @@ Questions are authored in the topic page and included here so answers cannot dri
 ## Related
 
 - [Design patterns concepts](../topics/design-patterns/concepts.md)
-- [Design patterns internals](../topics/design-patterns/internals.md)
+- [Design patterns internals](../topics/design-patterns/concepts.md)
 - [Design patterns code review](../topics/design-patterns/code-review.md)
 - [Design patterns solutions](../topics/design-patterns/solutions.md)
 - [Design patterns tests](../topics/design-patterns/tests.md)

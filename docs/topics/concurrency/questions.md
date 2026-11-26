@@ -498,6 +498,6 @@ Four levels of interview questions covering memory consistency, synchronization 
 ## Related
 
 - [Concurrency Concepts](concepts.md)
-- [Concurrency Internals](internals.md)
+- [Concurrency Internals](concepts.md)
 - [Code Review](code-review.md)
 - [Solutions](solutions.md)

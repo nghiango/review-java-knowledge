@@ -45,7 +45,6 @@ flowchart TD
 | Section | Focus |
 |---|---|
 | [Concepts](concepts.md) | Event loops, Reactive Streams, Mono/Flux, backpressure, Schedulers, BlockHound, R2DBC vs JDBC, WebFlux vs Virtual Threads |
-| [Internals](internals.md) | Netty event loop polling, Reactor operator assembly, `subscribeOn` vs `publishOn` pipelines, connection pool state machines |
 | [Interview Questions](questions.md) | 23 interview questions across Basic, Intermediate, Senior, and Production Incident tiers |
 | [Code Review](code-review.md) | 5 realistic broken review targets: `.block()` in request flow, blocking JDBC, uncontrolled flatMap, missing timeouts, and unhandled errors |
 | [Solutions](solutions.md) | Correct non-blocking implementations, trade-offs, and failure mode analyses |

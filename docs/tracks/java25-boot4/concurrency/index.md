@@ -25,10 +25,9 @@
 ## 2. Module Roadmap
 
 1. [Concepts](concepts.md) — Structured Concurrency, Scoped Values, and Unpinning mechanisms.
-2. [Internals](internals.md) — Loom Continuation scheduler, state machine of `StructuredTaskScope`, and ScopedValue cache tables.
-3. [Interview Questions](questions.md) — 13 questions with runnable examples.
-4. [Code Review](code-review.md) — Real-world code review scenarios with intentional anti-patterns.
-5. [Solutions](solutions.md) — Step-by-step refactoring with production patterns.
-6. [Testing Guide](tests.md) — Asserting cancellation semantics and virtual thread behavior.
-7. [Production Scenarios](production.md) — Diagnosing carrier starvation and monitoring JFR events.
-8. [Exercises](exercises.md) — Hands-on migration katas.
+2. [Interview Questions](questions.md) — 13 questions with runnable examples.
+3. [Code Review](code-review.md) — Real-world code review scenarios with intentional anti-patterns.
+4. [Solutions](solutions.md) — Step-by-step refactoring with production patterns.
+5. [Testing Guide](tests.md) — Asserting cancellation semantics and virtual thread behavior.
+6. [Production Scenarios](production.md) — Diagnosing carrier starvation and monitoring JFR events.
+7. [Exercises](exercises.md) — Hands-on migration katas.

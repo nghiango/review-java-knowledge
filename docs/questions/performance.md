@@ -13,6 +13,6 @@ Questions are authored in the topic page and included here so answers cannot dri
 ## Related
 
 - [Performance concepts](../topics/performance/concepts.md)
-- [Performance internals](../topics/performance/internals.md)
+- [Performance internals](../topics/performance/concepts.md)
 - [Performance code review](../topics/performance/code-review.md)
 - [Performance solutions](../topics/performance/solutions.md)

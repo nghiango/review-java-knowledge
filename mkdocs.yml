@@ -55,7 +55,6 @@ nav:
       - Core Java:
           - Overview: topics/core-java/index.md
           - Concepts: topics/core-java/concepts.md
-          - Internals: topics/core-java/internals.md
           - Interview Questions: topics/core-java/questions.md
           - Practice Q&A: topics/core-java/practice.md
           - Code Review: topics/core-java/code-review.md
@@ -66,7 +65,6 @@ nav:
       - JVM:
           - Overview: topics/jvm/index.md
           - Concepts: topics/jvm/concepts.md
-          - Internals: topics/jvm/internals.md
           - Interview Questions: topics/jvm/questions.md
           - Practice Q&A: topics/jvm/practice.md
           - Code Review: topics/jvm/code-review.md
@@ -77,7 +75,6 @@ nav:
       - Concurrency:
           - Overview: topics/concurrency/index.md
           - Concepts: topics/concurrency/concepts.md
-          - Internals: topics/concurrency/internals.md
           - Interview Questions: topics/concurrency/questions.md
           - Practice Q&A: topics/concurrency/practice.md
           - Code Review: topics/concurrency/code-review.md
@@ -88,7 +85,6 @@ nav:
       - Spring Core:
           - Overview: topics/spring-core/index.md
           - Concepts: topics/spring-core/concepts.md
-          - Internals: topics/spring-core/internals.md
           - Interview Questions: topics/spring-core/questions.md
           - Practice Q&A: topics/spring-core/practice.md
           - Code Review: topics/spring-core/code-review.md
@@ -99,7 +95,6 @@ nav:
       - Spring Boot:
           - Overview: topics/spring-boot/index.md
           - Concepts: topics/spring-boot/concepts.md
-          - Internals: topics/spring-boot/internals.md
           - Interview Questions: topics/spring-boot/questions.md
           - Practice Q&A: topics/spring-boot/practice.md
           - Code Review: topics/spring-boot/code-review.md
@@ -110,7 +105,6 @@ nav:
       - Spring MVC:
           - Overview: topics/spring-mvc/index.md
           - Concepts: topics/spring-mvc/concepts.md
-          - Internals: topics/spring-mvc/internals.md
           - Interview Questions: topics/spring-mvc/questions.md
           - Practice Q&A: topics/spring-mvc/practice.md
           - Code Review: topics/spring-mvc/code-review.md
@@ -121,7 +115,6 @@ nav:
       - Spring Transactions:
           - Overview: topics/spring-transactions/index.md
           - Concepts: topics/spring-transactions/concepts.md
-          - Internals: topics/spring-transactions/internals.md
           - Interview Questions: topics/spring-transactions/questions.md
           - Practice Q&A: topics/spring-transactions/practice.md
           - Code Review: topics/spring-transactions/code-review.md
@@ -132,7 +125,6 @@ nav:
       - JPA and Hibernate:
           - Overview: topics/jpa-hibernate/index.md
           - Concepts: topics/jpa-hibernate/concepts.md
-          - Internals: topics/jpa-hibernate/internals.md
           - Interview Questions: topics/jpa-hibernate/questions.md
           - Practice Q&A: topics/jpa-hibernate/practice.md
           - Code Review: topics/jpa-hibernate/code-review.md
@@ -143,7 +135,6 @@ nav:
       - Database and SQL:
           - Overview: topics/database-sql/index.md
           - Concepts: topics/database-sql/concepts.md
-          - Internals: topics/database-sql/internals.md
           - Interview Questions: topics/database-sql/questions.md
           - Practice Q&A: topics/database-sql/practice.md
           - Code Review: topics/database-sql/code-review.md
@@ -154,7 +145,6 @@ nav:
       - REST API:
           - Overview: topics/rest-api/index.md
           - Concepts: topics/rest-api/concepts.md
-          - Internals: topics/rest-api/internals.md
           - Interview Questions: topics/rest-api/questions.md
           - Practice Q&A: topics/rest-api/practice.md
           - Code Review: topics/rest-api/code-review.md
@@ -165,7 +155,6 @@ nav:
       - Spring Security:
           - Overview: topics/spring-security/index.md
           - Concepts: topics/spring-security/concepts.md
-          - Internals: topics/spring-security/internals.md
           - Interview Questions: topics/spring-security/questions.md
           - Practice Q&A: topics/spring-security/practice.md
           - Code Review: topics/spring-security/code-review.md
@@ -176,7 +165,6 @@ nav:
       - Testing:
           - Overview: topics/testing/index.md
           - Concepts: topics/testing/concepts.md
-          - Internals: topics/testing/internals.md
           - Interview Questions: topics/testing/questions.md
           - Practice Q&A: topics/testing/practice.md
           - Code Review: topics/testing/code-review.md
@@ -187,7 +175,6 @@ nav:
       - Caching and Redis:
           - Overview: topics/caching-redis/index.md
           - Concepts: topics/caching-redis/concepts.md
-          - Internals: topics/caching-redis/internals.md
           - Interview Questions: topics/caching-redis/questions.md
           - Practice Q&A: topics/caching-redis/practice.md
           - Code Review: topics/caching-redis/code-review.md
@@ -198,7 +185,6 @@ nav:
       - Kafka:
           - Overview: topics/kafka/index.md
           - Concepts: topics/kafka/concepts.md
-          - Internals: topics/kafka/internals.md
           - Interview Questions: topics/kafka/questions.md
           - Practice Q&A: topics/kafka/practice.md
           - Code Review: topics/kafka/code-review.md
@@ -209,7 +195,6 @@ nav:
       - RabbitMQ:
           - Overview: topics/rabbitmq/index.md
           - Concepts: topics/rabbitmq/concepts.md
-          - Internals: topics/rabbitmq/internals.md
           - Interview Questions: topics/rabbitmq/questions.md
           - Code Review: topics/rabbitmq/code-review.md
           - Solutions: topics/rabbitmq/solutions.md
@@ -219,7 +204,6 @@ nav:
       - AWS Messaging:
           - Overview: topics/aws-messaging/index.md
           - Concepts: topics/aws-messaging/concepts.md
-          - Internals: topics/aws-messaging/internals.md
           - Interview Questions: topics/aws-messaging/questions.md
           - Code Review: topics/aws-messaging/code-review.md
           - Solutions: topics/aws-messaging/solutions.md
@@ -228,7 +212,6 @@ nav:
       - Distributed Systems:
           - Overview: topics/distributed-systems/index.md
           - Concepts: topics/distributed-systems/concepts.md
-          - Internals: topics/distributed-systems/internals.md
           - Interview Questions: topics/distributed-systems/questions.md
           - Practice Q&A: topics/distributed-systems/practice.md
           - Code Review: topics/distributed-systems/code-review.md
@@ -238,7 +221,6 @@ nav:
       - Resilience:
           - Overview: topics/resilience/index.md
           - Concepts: topics/resilience/concepts.md
-          - Internals: topics/resilience/internals.md
           - Interview Questions: topics/resilience/questions.md
           - Practice Q&A: topics/resilience/practice.md
           - Code Review: topics/resilience/code-review.md
@@ -249,7 +231,6 @@ nav:
       - Distributed Data Patterns:
           - Overview: topics/distributed-data-patterns/index.md
           - Concepts: topics/distributed-data-patterns/concepts.md
-          - Internals: topics/distributed-data-patterns/internals.md
           - Interview Questions: topics/distributed-data-patterns/questions.md
           - Practice Q&A: topics/distributed-data-patterns/practice.md
           - Code Review: topics/distributed-data-patterns/code-review.md
@@ -260,7 +241,6 @@ nav:
       - Spring Cloud:
           - Overview: topics/spring-cloud/index.md
           - Concepts: topics/spring-cloud/concepts.md
-          - Internals: topics/spring-cloud/internals.md
           - Interview Questions: topics/spring-cloud/questions.md
           - Code Review: topics/spring-cloud/code-review.md
           - Solutions: topics/spring-cloud/solutions.md
@@ -269,7 +249,6 @@ nav:
       - WebClient / WebFlux:
           - Overview: topics/webclient-webflux/index.md
           - Concepts: topics/webclient-webflux/concepts.md
-          - Internals: topics/webclient-webflux/internals.md
           - Interview Questions: topics/webclient-webflux/questions.md
           - Code Review: topics/webclient-webflux/code-review.md
           - Solutions: topics/webclient-webflux/solutions.md
@@ -279,7 +258,6 @@ nav:
       - Observability:
           - Overview: topics/observability/index.md
           - Concepts: topics/observability/concepts.md
-          - Internals: topics/observability/internals.md
           - Interview Questions: topics/observability/questions.md
           - Practice Q&A: topics/observability/practice.md
           - Code Review: topics/observability/code-review.md
@@ -290,7 +268,6 @@ nav:
       - Performance:
           - Overview: topics/performance/index.md
           - Concepts: topics/performance/concepts.md
-          - Internals: topics/performance/internals.md
           - Interview Questions: topics/performance/questions.md
           - Practice Q&A: topics/performance/practice.md
           - Code Review: topics/performance/code-review.md
@@ -301,7 +278,6 @@ nav:
       - Docker:
           - Overview: topics/docker/index.md
           - Concepts: topics/docker/concepts.md
-          - Internals: topics/docker/internals.md
           - Interview Questions: topics/docker/questions.md
           - Practice Q&A: topics/docker/practice.md
           - Code Review: topics/docker/code-review.md
@@ -311,7 +287,6 @@ nav:
       - AWS:
           - Overview: topics/aws/index.md
           - Concepts: topics/aws/concepts.md
-          - Internals: topics/aws/internals.md
           - Interview Questions: topics/aws/questions.md
           - Code Review: topics/aws/code-review.md
           - Solutions: topics/aws/solutions.md
@@ -320,7 +295,6 @@ nav:
       - CI/CD:
           - Overview: topics/ci-cd/index.md
           - Concepts: topics/ci-cd/concepts.md
-          - Internals: topics/ci-cd/internals.md
           - Interview Questions: topics/ci-cd/questions.md
           - Practice Q&A: topics/ci-cd/practice.md
           - Code Review: topics/ci-cd/code-review.md
@@ -330,7 +304,6 @@ nav:
       - System Design:
           - Overview: topics/system-design/index.md
           - Concepts: topics/system-design/concepts.md
-          - Internals: topics/system-design/internals.md
           - Interview Questions: topics/system-design/questions.md
           - Practice Q&A:
               - Guided Sequence: topics/system-design/practice.md
@@ -349,7 +322,6 @@ nav:
       - Architecture:
           - Overview: topics/architecture/index.md
           - Concepts: topics/architecture/concepts.md
-          - Internals: topics/architecture/internals.md
           - Interview Questions: topics/architecture/questions.md
           - Practice Q&A: topics/architecture/practice.md
           - Code Review: topics/architecture/code-review.md
@@ -360,7 +332,6 @@ nav:
       - Design Patterns:
           - Overview: topics/design-patterns/index.md
           - Concepts: topics/design-patterns/concepts.md
-          - Internals: topics/design-patterns/internals.md
           - Interview Questions: topics/design-patterns/questions.md
           - Code Review: topics/design-patterns/code-review.md
           - Solutions: topics/design-patterns/solutions.md
@@ -370,7 +341,6 @@ nav:
       - Senior Engineering:
           - Overview: topics/senior-engineering/index.md
           - Concepts: topics/senior-engineering/concepts.md
-          - Internals: topics/senior-engineering/internals.md
           - Interview Questions: topics/senior-engineering/questions.md
           - Practice Q&A: topics/senior-engineering/practice.md
           - Code Review: topics/senior-engineering/code-review.md
@@ -387,7 +357,6 @@ nav:
           - Core Java:
               - Overview: tracks/java25-boot4/core-java/index.md
               - Concepts: tracks/java25-boot4/core-java/concepts.md
-              - Internals: tracks/java25-boot4/core-java/internals.md
               - Interview Questions: tracks/java25-boot4/core-java/questions.md
               - Code Review: tracks/java25-boot4/core-java/code-review.md
               - Solutions: tracks/java25-boot4/core-java/solutions.md
@@ -397,7 +366,6 @@ nav:
           - Concurrency:
               - Overview: tracks/java25-boot4/concurrency/index.md
               - Concepts: tracks/java25-boot4/concurrency/concepts.md
-              - Internals: tracks/java25-boot4/concurrency/internals.md
               - Interview Questions: tracks/java25-boot4/concurrency/questions.md
               - Code Review: tracks/java25-boot4/concurrency/code-review.md
               - Solutions: tracks/java25-boot4/concurrency/solutions.md
@@ -407,7 +375,6 @@ nav:
           - Spring MVC:
               - Overview: tracks/java25-boot4/spring-mvc/index.md
               - Concepts: tracks/java25-boot4/spring-mvc/concepts.md
-              - Internals: tracks/java25-boot4/spring-mvc/internals.md
               - Interview Questions: tracks/java25-boot4/spring-mvc/questions.md
               - Code Review: tracks/java25-boot4/spring-mvc/code-review.md
               - Solutions: tracks/java25-boot4/spring-mvc/solutions.md
@@ -417,7 +384,6 @@ nav:
           - Spring Transactions:
               - Overview: tracks/java25-boot4/spring-transactions/index.md
               - Concepts: tracks/java25-boot4/spring-transactions/concepts.md
-              - Internals: tracks/java25-boot4/spring-transactions/internals.md
               - Interview Questions: tracks/java25-boot4/spring-transactions/questions.md
               - Code Review: tracks/java25-boot4/spring-transactions/code-review.md
               - Solutions: tracks/java25-boot4/spring-transactions/solutions.md
@@ -427,7 +393,6 @@ nav:
           - REST API:
               - Overview: tracks/java25-boot4/rest-api/index.md
               - Concepts: tracks/java25-boot4/rest-api/concepts.md
-              - Internals: tracks/java25-boot4/rest-api/internals.md
               - Interview Questions: tracks/java25-boot4/rest-api/questions.md
               - Code Review: tracks/java25-boot4/rest-api/code-review.md
               - Solutions: tracks/java25-boot4/rest-api/solutions.md
@@ -437,7 +402,6 @@ nav:
           - Spring Security:
               - Overview: tracks/java25-boot4/spring-security/index.md
               - Concepts: tracks/java25-boot4/spring-security/concepts.md
-              - Internals: tracks/java25-boot4/spring-security/internals.md
               - Interview Questions: tracks/java25-boot4/spring-security/questions.md
               - Code Review: tracks/java25-boot4/spring-security/code-review.md
               - Solutions: tracks/java25-boot4/spring-security/solutions.md
@@ -447,7 +411,6 @@ nav:
           - Testing:
               - Overview: tracks/java25-boot4/testing/index.md
               - Concepts: tracks/java25-boot4/testing/concepts.md
-              - Internals: tracks/java25-boot4/testing/internals.md
               - Interview Questions: tracks/java25-boot4/testing/questions.md
               - Code Review: tracks/java25-boot4/testing/code-review.md
               - Solutions: tracks/java25-boot4/testing/solutions.md
@@ -457,7 +420,6 @@ nav:
           - Resilience:
               - Overview: tracks/java25-boot4/resilience/index.md
               - Concepts: tracks/java25-boot4/resilience/concepts.md
-              - Internals: tracks/java25-boot4/resilience/internals.md
               - Interview Questions: tracks/java25-boot4/resilience/questions.md
               - Code Review: tracks/java25-boot4/resilience/code-review.md
               - Solutions: tracks/java25-boot4/resilience/solutions.md
@@ -467,7 +429,6 @@ nav:
           - What's New (Feature Tour):
               - Overview: tracks/java25-boot4/whats-new/index.md
               - Concepts: tracks/java25-boot4/whats-new/concepts.md
-              - Internals: tracks/java25-boot4/whats-new/internals.md
               - Interview Questions: tracks/java25-boot4/whats-new/questions.md
               - Code Review: tracks/java25-boot4/whats-new/code-review.md
               - Solutions: tracks/java25-boot4/whats-new/solutions.md

@@ -47,7 +47,6 @@ flowchart TD
 | Section | Focus |
 |---|---|
 | [Concepts](concepts.md) | Connect/read timeouts, bounded retries, jitter algorithms, circuit breakers, sliding windows, bulkheads, rate limiters, load shedding, fallback patterns |
-| [Internals](internals.md) | Resilience4j decorator execution order, ring bit-set sliding window data structure, concurrency limiters, and thread isolation mechanics |
 | [Interview Questions](questions.md) | 23 questions across 4 tiers: Basic, Intermediate, Senior, and Production Incident Scenarios |
 | [Code Review](code-review.md) | 5 realistic broken review targets covering infinite retries, missing timeouts, non-idempotent retries, retry storms, and swallowed errors |
 | [Solutions](solutions.md) | Production-grade implementations with rationale, trade-offs, and failure prevention analysis |

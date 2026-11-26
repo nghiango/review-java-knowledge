@@ -7,11 +7,11 @@ Jakarta Persistence (JPA) and Hibernate form the core persistence engine for mos
 ## Core Concepts
 
 - [Entity Lifecycle States, PersistenceContext, FlushMode, ID Generation Strategies, and Fetch Types](concepts.md)
-- [Dirty Checking Mechanism, Bytecode Enhancement, Proxy Initialization, and 1st/2nd Level Caches](internals.md)
+- [Dirty Checking Mechanism, Bytecode Enhancement, Proxy Initialization, and 1st/2nd Level Caches](concepts.md)
 
 ## How it works internally
 
-Discover how Hibernate tracks entity modifications through snapshot comparison, how CGLIB/ByteBuddy proxies intercept method calls to trigger lazy initialization, how JDBC batching coordinates with database sequences, and how first-level cache identity maps ensure reference consistency in [Internals](internals.md).
+Discover how Hibernate tracks entity modifications through snapshot comparison, how CGLIB/ByteBuddy proxies intercept method calls to trigger lazy initialization, how JDBC batching coordinates with database sequences, and how first-level cache identity maps ensure reference consistency in [Internals](concepts.md#internals).
 
 ## Common Interview Questions
 

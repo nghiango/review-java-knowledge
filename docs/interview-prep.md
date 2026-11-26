@@ -1726,6 +1726,7 @@ List<Integer> ok = Stream.of("1", "x2", "3").<Integer>mapMulti((s, sink) -> {
 a loop is often the most readable choice. Streams are not a goal in themselves.
 
 Things to mention as a senior engineer:
+
 - **"Sneaky throw"** (a generics trick that rethrows a checked exception without declaring it) compiles, but it
   hides checked exceptions from callers. Avoid it in application code.
 - Streams are **lazy**: the exception is thrown at the *terminal* operation, not where you wrote `.map(...)`. This often

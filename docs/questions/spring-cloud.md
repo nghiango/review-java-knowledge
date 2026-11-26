@@ -13,6 +13,6 @@ Questions are authored in the topic page and included here so answers cannot dri
 ## Related
 
 - [Spring Cloud concepts](../topics/spring-cloud/concepts.md)
-- [Spring Cloud internals](../topics/spring-cloud/internals.md)
+- [Spring Cloud internals](../topics/spring-cloud/concepts.md)
 - [Spring Cloud code review](../topics/spring-cloud/code-review.md)
 - [Spring Cloud solutions](../topics/spring-cloud/solutions.md)

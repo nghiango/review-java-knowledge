@@ -174,7 +174,7 @@
 
     **Internal Mechanism:** Buckets hold nodes as lists or trees; resize changes the mask and redistributes nodes.
 
-    **Common Mistake:** Assuming hash equality means object equality. [Internals](/topics/core-java/internals.md#hashmap-lookup)
+    **Common Mistake:** Assuming hash equality means object equality. [Internals](/topics/core-java/concepts.md#hashmap-lookup)
 
     ??? example "Example"
 
@@ -190,7 +190,7 @@
 
     **Internal Mechanism:** Below the minimum capacity HashMap prefers resize; trees can untreeify as they shrink.
 
-    **Common Mistake:** Treating implementation constants as API guarantees. [Internals](/topics/core-java/internals.md#hashmap-lookup)
+    **Common Mistake:** Treating implementation constants as API guarantees. [Internals](/topics/core-java/concepts.md#hashmap-lookup)
 
     ??? example "Example"
 
@@ -224,7 +224,7 @@
     **Internal Mechanism:** Elements are references in a contiguous array.
 
     **Common Mistake:** Choosing LinkedList for indexed or cache-sensitive workloads without measuring.
-    [Internals](/topics/core-java/internals.md#arraylist-growth-and-iteration)
+    [Internals](/topics/core-java/concepts.md#arraylist-growth-and-iteration)
 
     ??? example "Example"
 
@@ -256,7 +256,7 @@
 
     **Internal Mechanism:** Generic signatures may remain as metadata, but objects are not generally reified.
 
-    **Common Mistake:** Expecting `instanceof List<String>` or `new T()`. [Internals](/topics/core-java/internals.md#type-erasure)
+    **Common Mistake:** Expecting `instanceof List<String>` or `new T()`. [Internals](/topics/core-java/concepts.md#type-erasure)
 
     ??? example "Example"
 
@@ -272,7 +272,7 @@
 
     **Internal Mechanism:** The terminal operation drives a sink chain; stateful stages form barriers.
 
-    **Common Mistake:** Assuming each stage first creates a full collection. [Internals](/topics/core-java/internals.md#stream-execution)
+    **Common Mistake:** Assuming each stage first creates a full collection. [Internals](/topics/core-java/concepts.md#stream-execution)
 
     ??? example "Example"
 
@@ -288,7 +288,7 @@
 
     **Internal Mechanism:** Compiler-generated nested close logic calls `addSuppressed` in reverse resource order.
 
-    **Common Mistake:** Manual finally blocks that replace the original failure. [Internals](/topics/core-java/internals.md#try-with-resources-translation)
+    **Common Mistake:** Manual finally blocks that replace the original failure. [Internals](/topics/core-java/concepts.md#try-with-resources-translation)
 
     ??? example "Example"
 
@@ -641,5 +641,4 @@
 ## Related
 
 - [Concepts](/topics/core-java/concepts.md)
-- [Internals](/topics/core-java/internals.md)
 - [Code review](/topics/core-java/code-review.md)

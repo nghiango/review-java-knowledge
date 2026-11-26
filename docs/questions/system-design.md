@@ -13,6 +13,6 @@ Questions are authored in the topic page and included here so answers cannot dri
 ## Related
 
 - [System Design concepts](../topics/system-design/concepts.md)
-- [System Design internals](../topics/system-design/internals.md)
+- [System Design internals](../topics/system-design/concepts.md)
 - [System Design code review](../topics/system-design/code-review.md)
 - [System Design solutions](../topics/system-design/solutions.md)

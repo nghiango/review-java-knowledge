@@ -65,6 +65,5 @@ Consider coordinator failure modes, in-doubt participant blocking, database row 
 
 - [Solutions](solutions.md)
 - [Concepts](concepts.md)
-- [Internals](internals.md)
 - [Production](production.md)
 - [Interview Questions](questions.md)

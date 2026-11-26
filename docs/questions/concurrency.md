@@ -13,6 +13,6 @@ Questions are authored in the topic page and included here so answers cannot dri
 ## Related
 
 - [Concurrency concepts](../topics/concurrency/concepts.md)
-- [Concurrency internals](../topics/concurrency/internals.md)
+- [Concurrency internals](../topics/concurrency/concepts.md)
 - [Concurrency code review](../topics/concurrency/code-review.md)
 - [Concurrency solutions](../topics/concurrency/solutions.md)

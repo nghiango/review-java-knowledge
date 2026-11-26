@@ -55,7 +55,6 @@ flowchart TD
 | Resource | Purpose |
 |---|---|
 | [Concepts](concepts.md) | Image layers, overlay2, cgroups v1 vs v2, JVM ergonomics, non-root security, signal propagation, and Cloud Native Buildpacks |
-| [Internals](internals.md) | cgroup memory limits calculation, Linux OOM killer mechanics, signal handling in PID 1, and Spring Boot `layertools` layer layout |
 | [Interview Questions](questions.md) | 23 questions across Basic, Intermediate, Senior, and Production Incident Scenarios |
 | [Code Review](code-review.md) | 4 architectural Dockerfile & Compose review targets with collapsible issue reveals |
 | [Solutions](solutions.md) | Production-grade multi-stage Dockerfiles, cgroup-aware Compose specs, and BuildKit secret mounts with trade-offs |

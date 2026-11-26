@@ -638,6 +638,5 @@
 ## Related
 
 - [Concepts](concepts.md) — Fundamental reactive streams and WebClient mechanics
-- [Internals](internals.md) — Deep dive into Netty event loops and Reactor schedulers
 - [Code Review](code-review.md) — Spotting and fixing real-world WebFlux anti-patterns
 - [Solutions](solutions.md) — Production code patterns and trade-off evaluations

@@ -1,7 +1,7 @@
 # Concurrency — Practice Q&A
 
 Senior-depth practice from interview-prep §2, §3, §15, and §17. Case-study policies are not lab facts.
-Use [Internals](internals.md) and [Solutions](solutions.md) to connect these answers to runnable examples.
+Use [Internals](concepts.md#internals) and [Solutions](solutions.md) to connect these answers to runnable examples.
 
 ### Q1. How do race conditions, visibility failures, and atomicity violations differ?
 

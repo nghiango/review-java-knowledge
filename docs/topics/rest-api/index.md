@@ -11,11 +11,11 @@ Subtle design errors lead directly to severe production incidents: duplicate fin
 ## Core Concepts
 
 - [HTTP Semantics, Methods, Status Codes, Caching, RFC 9457 Problem Details, Idempotency, Pagination, and Optimistic Concurrency](concepts.md)
-- [Spring MVC REST Pipeline, HttpMessageConverter, Content Negotiation, HandlerMethodArgumentResolver, and ProblemDetail Response Pipeline](internals.md)
+- [Spring MVC REST Pipeline, HttpMessageConverter, Content Negotiation, HandlerMethodArgumentResolver, and ProblemDetail Response Pipeline](concepts.md)
 
 ## How it works internally
 
-Understand how Spring Boot processes REST requests through `DispatcherServlet`, resolves argument types, negotiates content via `HttpMessageConverter`, serializes RFC 9457 `ProblemDetail` via `ResponseEntityExceptionHandler`, and validates conditional preconditions in [Internals](internals.md).
+Understand how Spring Boot processes REST requests through `DispatcherServlet`, resolves argument types, negotiates content via `HttpMessageConverter`, serializes RFC 9457 `ProblemDetail` via `ResponseEntityExceptionHandler`, and validates conditional preconditions in [Internals](concepts.md#internals).
 
 ## Common Interview Questions
 

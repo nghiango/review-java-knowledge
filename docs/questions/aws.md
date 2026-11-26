@@ -13,6 +13,6 @@ Questions are authored in the topic page and included here so answers cannot dri
 ## Related
 
 - [AWS concepts](../topics/aws/concepts.md)
-- [AWS internals](../topics/aws/internals.md)
+- [AWS internals](../topics/aws/concepts.md)
 - [AWS code review](../topics/aws/code-review.md)
 - [AWS solutions](../topics/aws/solutions.md)

@@ -82,7 +82,6 @@ graph TD
 | Resource | Purpose |
 |---|---|
 | [Concepts](concepts.md) | SQS Standard vs FIFO, Visibility Timeout, Long Polling, DLQ, SNS Fanout, EventBridge Bus & Comprehensive Comparison Matrix |
-| [Internals](internals.md) | SQS distributed multi-AZ architecture, lease state machine, receipt handle lifecycle, FIFO partition lanes |
 | [Interview Questions](questions.md) | 23 questions across Basic, Intermediate, Senior, and Incident Scenarios |
 | [Code Review](code-review.md) | 4 CloudFormation review targets with collapsed issue explanations |
 | [Solutions](solutions.md) | Corrected infrastructure templates, design rationales, and trade-offs |

@@ -150,7 +150,6 @@ To prevent duplicate execution while avoiding an excessively high static visibil
 ## Related
 
 - [Concepts](concepts.md)
-- [Internals](internals.md)
 - [Code Review](code-review.md)
 - [Solutions](solutions.md)
 - [Production](production.md)

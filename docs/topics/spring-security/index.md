@@ -11,11 +11,11 @@ Senior backend engineers must understand the Spring Security architecture inside
 ## Core Concepts
 
 - [Authentication vs Authorization, SecurityFilterChain Architecture, Password Hashing, JWT Tokens, OAuth2 Resource Server, CSRF, and CORS](concepts.md)
-- [FilterChainProxy, SecurityContextHolderFilter, ProviderManager, ExceptionTranslationFilter, and AuthorizationManager Interceptors](internals.md)
+- [FilterChainProxy, SecurityContextHolderFilter, ProviderManager, ExceptionTranslationFilter, and AuthorizationManager Interceptors](concepts.md)
 
 ## How it works internally
 
-Understand how Spring Security routes requests through `DelegatingFilterProxy` to `FilterChainProxy`, manages authentication via `ProviderManager` and `UserDetailsService`, stores principals in `SecurityContextHolder`, evaluates method security with `AuthorizationManagerBeforeMethodInterceptor`, and translates exceptions in [Internals](internals.md).
+Understand how Spring Security routes requests through `DelegatingFilterProxy` to `FilterChainProxy`, manages authentication via `ProviderManager` and `UserDetailsService`, stores principals in `SecurityContextHolder`, evaluates method security with `AuthorizationManagerBeforeMethodInterceptor`, and translates exceptions in [Internals](concepts.md#internals).
 
 ## Common Interview Questions
 

@@ -84,6 +84,5 @@ Consider fanout traffic amplification, noisy subscriber queues, unnecessary AWS 
 
 - [Solutions](solutions.md)
 - [Concepts](concepts.md)
-- [Internals](internals.md)
 - [Production](production.md)
 - [Interview Questions](questions.md)

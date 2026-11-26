@@ -102,3 +102,10 @@ From java 8, when a bucket reachs at least 8 elements and array size is equals o
     Therefore, whenever I override equals(), I also override hashCode() using the same equality-defining fields. Otherwise, hash-based collections may behave incorrectly.
 
     I also avoid modifying fields involved in equality while an object is stored as a key in a HashMap.
+
+### Equality dispatch
+
+Record equality is final and component-based. For open classes, `instanceof` allows cross-subtype
+comparison while `getClass()` restricts equality to one runtime class. Neither is universally right:
+value types generally avoid open inheritance; persistence entities often need a carefully documented
+identity policy that accounts for proxies and generated identifiers.

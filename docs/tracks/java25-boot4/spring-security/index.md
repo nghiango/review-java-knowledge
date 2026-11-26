@@ -55,10 +55,9 @@ flowchart TD
 ## 3. Module Roadmap
 
 1. [Concepts](concepts.md) — Lambda-only DSL, ScopedValue security propagation, and modern authorization.
-2. [Internals](internals.md) — Security filter chain invocation, holder strategy mechanics, and scoped value inheritance.
-3. [Interview Questions](questions.md) — 13 senior and scenario questions with runnable code snippets.
-4. [Code Review](code-review.md) — Review targets exhibiting legacy `and()` chaining and context leakage.
-5. [Solutions](solutions.md) — Production refactoring guide with issue catalogue mappings.
-6. [Testing Guide](tests.md) — Testing security filter chains and scoped context isolation.
-7. [Production Scenarios](production.md) — InheritableThreadLocal identity spoofing and carrier thread leaks.
-8. [Exercises](exercises.md) — Hands-on migration exercises.
+2. [Interview Questions](questions.md) — 13 senior and scenario questions with runnable code snippets.
+3. [Code Review](code-review.md) — Review targets exhibiting legacy `and()` chaining and context leakage.
+4. [Solutions](solutions.md) — Production refactoring guide with issue catalogue mappings.
+5. [Testing Guide](tests.md) — Testing security filter chains and scoped context isolation.
+6. [Production Scenarios](production.md) — InheritableThreadLocal identity spoofing and carrier thread leaks.
+7. [Exercises](exercises.md) — Hands-on migration exercises.

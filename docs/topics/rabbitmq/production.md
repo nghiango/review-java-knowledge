@@ -155,7 +155,6 @@ Monitor these vital Prometheus metrics exposed by the RabbitMQ Prometheus plugin
 ## Related
 
 - [Concepts](concepts.md)
-- [Internals](internals.md)
 - [Solutions](solutions.md)
 - [Tests](tests.md)
 - [Code Review](code-review.md)

@@ -69,7 +69,6 @@ flowchart TD
 | Resource | Purpose |
 |---|---|
 | [Concepts](concepts.md) | Compute models (ECS, EKS, Lambda), storage & DB, networking, IAM security, asynchronous messaging, and resilience |
-| [Internals](internals.md) | RDS Multi-AZ replication mechanics, IAM STS token exchange (IRSA), ALB health check algorithms, and SQS visibility timeouts |
 | [Interview Questions](questions.md) | 23 questions across Basic, Intermediate, Senior, and Production Incident Scenarios |
 | [Code Review](code-review.md) | 3 broken review targets (IAM policy, ECS task definition, RDS Terraform) with collapsible issue reveals |
 | [Solutions](solutions.md) | Production-grade IAM policies, secure ECS task definitions, and Multi-AZ Terraform configs with trade-offs |

@@ -140,6 +140,5 @@ Consider broker network disconnections, disk alarms, and unroutable messages wit
 
 - [Solutions](solutions.md)
 - [Concepts](concepts.md)
-- [Internals](internals.md)
 - [Tests](tests.md)
 - [Production](production.md)

@@ -46,7 +46,6 @@ flowchart TD
 | Section | Focus |
 |---|---|
 | [Concepts](concepts.md) | Log architecture, partitions, consumer groups, delivery semantics, error handling, transactional outbox |
-| [Internals](internals.md) | Page cache sequential I/O, zero-copy `sendfile`, replication consensus & ISR, consumer group coordinator state machine |
 | [Interview Questions](questions.md) | 23 questions spanning basic, intermediate, senior, and production incident scenarios |
 | [Code Review](code-review.md) | 6 realistic broken examples to practice spotting Kafka concurrency and reliability bugs in PRs |
 | [Solutions](solutions.md) | Production-grade implementations with design rationale and architectural trade-offs |

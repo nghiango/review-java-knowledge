@@ -13,6 +13,6 @@ Questions are authored in the topic page and included here so answers cannot dri
 ## Related
 
 - [Resilience concepts](../topics/resilience/concepts.md)
-- [Resilience internals](../topics/resilience/internals.md)
+- [Resilience internals](../topics/resilience/concepts.md)
 - [Resilience code review](../topics/resilience/code-review.md)
 - [Resilience solutions](../topics/resilience/solutions.md)

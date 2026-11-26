@@ -26,10 +26,9 @@
 ## 2. Module Roadmap
 
 1. [Concepts](concepts.md) — Native API versioning, JSpecify nullness contracts, and Jackson 3.
-2. [Internals](internals.md) — DispatcherServlet version routing, `ApiVersionResolver`, and bytecode nullness attributes.
-3. [Interview Questions](questions.md) — 13 questions with runnable examples.
-4. [Code Review](code-review.md) — Review targets with hand-rolled versioning and nullness contract breaches.
-5. [Solutions](solutions.md) — Step-by-step refactoring with production patterns.
-6. [Testing Guide](tests.md) — Testing versioned routes and null-safety contracts in MVC.
-7. [Production Scenarios](production.md) — API version sunsetting, deprecation headers, and canary rollouts.
-8. [Exercises](exercises.md) — Hands-on katas for migrating legacy MVC versioning.
+2. [Interview Questions](questions.md) — 13 questions with runnable examples.
+3. [Code Review](code-review.md) — Review targets with hand-rolled versioning and nullness contract breaches.
+4. [Solutions](solutions.md) — Step-by-step refactoring with production patterns.
+5. [Testing Guide](tests.md) — Testing versioned routes and null-safety contracts in MVC.
+6. [Production Scenarios](production.md) — API version sunsetting, deprecation headers, and canary rollouts.
+7. [Exercises](exercises.md) — Hands-on katas for migrating legacy MVC versioning.

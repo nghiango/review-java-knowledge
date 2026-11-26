@@ -47,7 +47,6 @@ flowchart LR
 | Section | Focus |
 |---|---|
 | [Concepts](concepts.md) | 2PC limitations, Dual Write problem, Transactional Outbox, CDC / Debezium, Inbox pattern, Saga orchestration vs choreography, eventual consistency |
-| [Internals](internals.md) | Outbox SQL schemas, `SELECT FOR UPDATE SKIP LOCKED` mechanics, Debezium WAL replication slots, inbox deduplication indexes |
 | [Interview Questions](questions.md) | 23 questions across 4 tiers: Basic, Intermediate, Senior, and Production Incident Scenarios |
 | [Code Review](code-review.md) | 4 realistic broken review targets covering dual writes, non-idempotent compensations, missing inbox deduplication, and outbox PR hazards |
 | [Solutions](solutions.md) | Production-grade implementations with rationale, trade-offs, and failure prevention analysis |

@@ -21,7 +21,6 @@ Testcontainers, WireMock, Awaitility and ArchUnit — instead of on toy snippets
 | Page | What it gives you |
 |---|---|
 | [Concepts](concepts.md) | The testing pyramid and test levels, test doubles, JUnit 5, AssertJ, Spring slices, Testcontainers, WireMock, Awaitility, database and messaging integration tests, determinism, fixtures and builders, ArchUnit, mutation testing and consumer-driven contracts |
-| [Internals](internals.md) | JUnit Platform engines and extension callbacks, Mockito proxies and strict-stub detection, the Spring `TestContext` cache and its key, slice auto-configuration, `@ServiceConnection` property resolution, Testcontainers lifecycle and Ryuk, WireMock stub matching, the Awaitility polling loop, ArchUnit's bytecode import |
 | [Questions](questions.md) | 23 interview questions — 8 basic, 8 intermediate, 5 senior, 2 scenarios — each with a hidden answer and its own dedicated example class |
 | [Code review](code-review.md) | The six broken review targets, embedded clean, with the dimensions to consider and a collapsed reveal |
 | [Solutions](solutions.md) | The correct implementation for each exercise, why it fixes the issue, and the trade-off it introduces |
@@ -78,7 +77,7 @@ The canonical module table is in [Progress](../../progress.md); this page tracks
 
 | Step | Pages | State |
 |---|---|---|
-| Theory | [Concepts](concepts.md) · [Internals](internals.md) | ✅ |
+| Theory | [Concepts](concepts.md) | ✅ |
 | Interview questions | [Questions](questions.md) | ✅ |
 | Review exercises | [Code review](code-review.md) | ✅ |
 | Correct implementations | [Solutions](solutions.md) · [Tests](tests.md) | ✅ |
@@ -88,7 +87,7 @@ The canonical module table is in [Progress](../../progress.md); this page tracks
 ## Related
 
 - [Testing concepts](concepts.md)
-- [Testing internals](internals.md)
+- [Testing internals](concepts.md)
 - [Testing interview questions](questions.md)
 - [Progress](../../progress.md)
 - [Interview checklist](../../interview-checklist.md)

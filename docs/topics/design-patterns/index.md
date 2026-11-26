@@ -64,7 +64,6 @@ Modern Java has transformed how patterns are implemented:
 | Section | Focus |
 |---|---|
 | [**Concepts**](concepts.md) | Deep dives into GoF patterns, Spring implementations, and trade-offs. |
-| [**Internals**](internals.md) | Under-the-hood analysis: Spring AOP Proxies, `BeanPostProcessor`, and Event Multicaster. |
 | [**Questions**](questions.md) | 23 interview questions spanning Basic, Intermediate, Senior, and Scenarios with code examples. |
 | [**Code Review**](code-review.md) | 3 realistic pull-request reviews: switch-on-type, pattern over-engineering, decorator order bug. |
 | [**Solutions**](solutions.md) | Production refactoring walkthroughs, sequence diagrams, and trade-off matrices. |

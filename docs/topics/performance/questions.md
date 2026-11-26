@@ -61,7 +61,7 @@
         --8<-- "modules/23-performance/src/examples/java/lab/performance/questions/Q04CpuVsMemoryExample.java"
         ```
 
-    [Concept](/topics/performance/internals.md#allocation-and-gc) · [Review exercises](/topics/performance/code-review.md) · [Solutions](/topics/performance/solutions.md)
+    [Concept](/topics/performance/concepts.md#allocation-and-gc) · [Review exercises](/topics/performance/code-review.md) · [Solutions](/topics/performance/solutions.md)
 
 ### Q: Which Hikari metrics indicate pool exhaustion?
 
@@ -91,7 +91,7 @@
         --8<-- "modules/23-performance/src/examples/java/lab/performance/questions/Q06ThreadSizingExample.java"
         ```
 
-    [Internals](/topics/performance/internals.md#executor-sizing) · [Review exercise](/topics/performance/code-review.md#oversized-thread-pool) · [Solution](/topics/performance/solutions.md#bounded-workload-aware-executors)
+    [Internals](/topics/performance/concepts.md#executor-sizing) · [Review exercise](/topics/performance/code-review.md#oversized-thread-pool) · [Solution](/topics/performance/solutions.md#bounded-workload-aware-executors)
 
 ### Q: What is Java Flight Recorder used for?
 
@@ -121,7 +121,7 @@
         --8<-- "modules/23-performance/src/examples/java/lab/performance/questions/Q08BenchmarkExample.java"
         ```
 
-    [Internals](/topics/performance/internals.md#jmh-and-profiling) · [Review exercises](/topics/performance/code-review.md) · [Solutions](/topics/performance/solutions.md)
+    [Internals](/topics/performance/concepts.md#jmh-and-profiling) · [Review exercises](/topics/performance/code-review.md) · [Solutions](/topics/performance/solutions.md)
 <!-- --8<-- [end:basic] -->
 
 <!-- --8<-- [start:intermediate] -->
@@ -201,7 +201,7 @@
         --8<-- "modules/23-performance/src/examples/java/lab/performance/questions/Q12QueueingExample.java"
         ```
 
-    [Concept](/topics/performance/internals.md#queues-and-tail-latency) · [Review exercise](/topics/performance/code-review.md#oversized-thread-pool) · [Solution](/topics/performance/solutions.md#bounded-workload-aware-executors)
+    [Concept](/topics/performance/concepts.md#queues-and-tail-latency) · [Review exercise](/topics/performance/code-review.md#oversized-thread-pool) · [Solution](/topics/performance/solutions.md#bounded-workload-aware-executors)
 
 ### Q: How can GC affect p99 latency when average CPU looks healthy?
 
@@ -220,7 +220,7 @@
         --8<-- "modules/23-performance/src/examples/java/lab/performance/questions/Q13GcTailLatencyExample.java"
         ```
 
-    [Internals](/topics/performance/internals.md#allocation-and-gc) · [Review exercise](/topics/performance/code-review.md#excessive-allocation) · [Solution](/topics/performance/solutions.md#allocation-conscious-encoding)
+    [Internals](/topics/performance/concepts.md#allocation-and-gc) · [Review exercise](/topics/performance/code-review.md#excessive-allocation) · [Solution](/topics/performance/solutions.md#allocation-conscious-encoding)
 
 ### Q: How do you prove an N+1 query problem?
 
@@ -257,7 +257,7 @@
         --8<-- "modules/23-performance/src/examples/java/lab/performance/questions/Q15AllocationRateExample.java"
         ```
 
-    [Internals](/topics/performance/internals.md#allocation-and-gc) · [Review exercise](/topics/performance/code-review.md#excessive-allocation) · [Solution](/topics/performance/solutions.md#allocation-conscious-encoding)
+    [Internals](/topics/performance/concepts.md#allocation-and-gc) · [Review exercise](/topics/performance/code-review.md#excessive-allocation) · [Solution](/topics/performance/solutions.md#allocation-conscious-encoding)
 
 ### Q: How do you distinguish lock contention from high CPU?
 
@@ -276,7 +276,7 @@
         --8<-- "modules/23-performance/src/examples/java/lab/performance/questions/Q16LockContentionExample.java"
         ```
 
-    [Internals](/topics/performance/internals.md#locks-and-striped-counters) · [Review exercise](/topics/performance/code-review.md#lock-contention) · [Solution](/topics/performance/solutions.md#contention-friendly-accumulation)
+    [Internals](/topics/performance/concepts.md#locks-and-striped-counters) · [Review exercise](/topics/performance/code-review.md#lock-contention) · [Solution](/topics/performance/solutions.md#contention-friendly-accumulation)
 
 ### Q: How does JFR (Java Flight Recorder) continuous event streaming work in production environments?
 
@@ -294,7 +294,7 @@
         --8<-- "modules/23-performance/src/examples/java/lab/performance/questions/Q24JfrEventStreamingProductionProfilingExample.java"
         ```
 
-    [Internals](/topics/performance/internals.md#jmh-and-profiling) · [Production](/topics/performance/production.md#jfr-recipes) · [Solutions](/topics/performance/solutions.md)
+    [Internals](/topics/performance/concepts.md#jmh-and-profiling) · [Production](/topics/performance/production.md#jfr-recipes) · [Solutions](/topics/performance/solutions.md)
 
 ### Q: How do you size HikariCP database connection pools using hardware spindle and core formulas?
 
@@ -442,7 +442,7 @@
         --8<-- "modules/23-performance/src/examples/java/lab/performance/questions/Q21OptimizationTradeoffExample.java"
         ```
 
-    [Internals](/topics/performance/internals.md#allocation-and-gc) · [Review exercise](/topics/performance/code-review.md#excessive-allocation) · [Allocation solution](/topics/performance/solutions.md#allocation-conscious-encoding)
+    [Internals](/topics/performance/concepts.md#allocation-and-gc) · [Review exercise](/topics/performance/code-review.md#excessive-allocation) · [Allocation solution](/topics/performance/solutions.md#allocation-conscious-encoding)
 
 ### Q: What is the 32GB Compressed OOPs cliff and how does it impact JVM heap sizing decisions?
 
@@ -460,7 +460,7 @@
         --8<-- "modules/23-performance/src/examples/java/lab/performance/questions/Q26CompressedOopsThirtyTwoGigabyteCliffExample.java"
         ```
 
-    [Internals](/topics/performance/internals.md#allocation-and-gc) · [Concepts](/topics/performance/concepts.md#resource-budgets) · [Solutions](/topics/performance/solutions.md)
+    [Internals](/topics/performance/concepts.md#allocation-and-gc) · [Concepts](/topics/performance/concepts.md#resource-budgets) · [Solutions](/topics/performance/solutions.md)
 
 ### Q: How do you interpret Async-Profiler allocation flame graphs (`-e alloc`) to eliminate garbage collection pauses?
 
@@ -478,7 +478,7 @@
         --8<-- "modules/23-performance/src/examples/java/lab/performance/questions/Q27AsyncProfilerFlameGraphAllocationProfilingExample.java"
         ```
 
-    [Internals](/topics/performance/internals.md#jmh-and-profiling) · [Review exercise](/topics/performance/code-review.md#excessive-allocation) · [Solutions](/topics/performance/solutions.md#allocation-conscious-encoding)
+    [Internals](/topics/performance/concepts.md#jmh-and-profiling) · [Review exercise](/topics/performance/code-review.md#excessive-allocation) · [Solutions](/topics/performance/solutions.md#allocation-conscious-encoding)
 
 ### Q: How does Linux cgroups v2 CFS quota CPU throttling degrade Java latency in containerized Kubernetes pods?
 
@@ -552,7 +552,7 @@
         --8<-- "modules/23-performance/src/examples/java/lab/performance/questions/Q23LatencyIncidentExample.java"
         ```
 
-    [Internals](/topics/performance/internals.md#allocation-and-gc) · [Review exercise](/topics/performance/code-review.md#excessive-allocation) · [Solution](/topics/performance/solutions.md#allocation-conscious-encoding)
+    [Internals](/topics/performance/concepts.md#allocation-and-gc) · [Review exercise](/topics/performance/code-review.md#excessive-allocation) · [Solution](/topics/performance/solutions.md#allocation-conscious-encoding)
 
 ### Q: Incident: A production microservice crashes with `OutOfMemoryError: Metaspace` after 48 hours of uptime. How do you triage and fix classloader leaks?
 
@@ -574,7 +574,7 @@
 
     **Production Consideration:** Monitor `jvm.memory.used{area="nonheap",id="Metaspace"}` in Prometheus and alert on steady upward trends that do not drop after full garbage collection.
 
-    [Internals](/topics/performance/internals.md#allocation-and-gc) · [Review exercise](/topics/performance/code-review.md) · [Solutions](/topics/performance/solutions.md)
+    [Internals](/topics/performance/concepts.md#allocation-and-gc) · [Review exercise](/topics/performance/code-review.md) · [Solutions](/topics/performance/solutions.md)
 
 ### Q: Incident: A service freezes under load with 0% CPU utilization and all threads blocked. How do you identify thread pool starvation deadlocks?
 

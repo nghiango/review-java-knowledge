@@ -590,7 +590,6 @@ A flash sale generated a 10x traffic surge on an EventBridge event bus. Downstre
 ## Related
 
 - [Concepts](concepts.md)
-- [Internals](internals.md)
 - [Code Review](code-review.md)
 - [Solutions](solutions.md)
 - [Production](production.md)

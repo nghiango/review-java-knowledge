@@ -13,6 +13,6 @@ Questions are authored in the topic page and included here so answers cannot dri
 ## Related
 
 - [Observability concepts](../topics/observability/concepts.md)
-- [Observability internals](../topics/observability/internals.md)
+- [Observability internals](../topics/observability/concepts.md)
 - [Observability code review](../topics/observability/code-review.md)
 - [Observability solutions](../topics/observability/solutions.md)

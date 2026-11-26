@@ -45,7 +45,6 @@ flowchart LR
 | Section | Focus |
 |---|---|
 | [Concepts](concepts.md) | Exchanges, queues, bindings, acks/nacks, DLX/DLQ, prefetch, publisher confirms, Quorum queues |
-| [Internals](internals.md) | Erlang actor model, Mnesia, Raft quorum consensus, AMQP protocol frames, flow control alarms |
 | [Interview Questions](questions.md) | 23 questions spanning basic, intermediate, senior, and production incident scenarios |
 | [Code Review](code-review.md) | 6 realistic broken examples to practice spotting RabbitMQ reliability and routing bugs in PRs |
 | [Solutions](solutions.md) | Production-grade implementations with design rationale and architectural trade-offs |

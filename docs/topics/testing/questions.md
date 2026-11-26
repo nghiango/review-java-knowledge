@@ -58,7 +58,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
 ### 6. What does Mockito strict stubs actually check?
 
 ??? question "Reveal answer"
-    **Short Answer:** `MockitoExtension` opens a `MockitoSession` with `STRICT_STUBS` before the test and calls `finishMocking()` after it, so a stub that nothing used fails the test with `UnnecessaryStubbingException` even though every assertion passed. An argument mismatch is reported immediately instead of quietly returning `null`. [Concept](/topics/testing/concepts.md#5-mockito-strictness-and-argument-captors) · [Internals](/topics/testing/internals.md#2-mockito-bytecode-proxies-and-strict-stub-detection)
+    **Short Answer:** `MockitoExtension` opens a `MockitoSession` with `STRICT_STUBS` before the test and calls `finishMocking()` after it, so a stub that nothing used fails the test with `UnnecessaryStubbingException` even though every assertion passed. An argument mismatch is reported immediately instead of quietly returning `null`. [Concept](/topics/testing/concepts.md#5-mockito-strictness-and-argument-captors) · [Internals](/topics/testing/concepts.md#2-mockito-bytecode-proxies-and-strict-stub-detection)
 
     ??? example "Example"
         ```java
@@ -96,7 +96,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
 
     **Internal Mechanism:** A mock records its invocations in an `InvocationContainer`; a verification mode reads that record and matches it against a `Verification` with argument matchers. A captor is a matcher whose `capture()` appends the actual value to a list and returns a placeholder, so `verify(gateway, times(2)).charge(captor.capture())` both asserts the cardinality and collects the arguments.
 
-    **Common Mistake:** Capturing an argument the test could have asserted directly, or verifying interactions on every collaborator. A captor on each dependency turns the test into a description of the implementation instead of a statement about the outcome. [Concept](/topics/testing/concepts.md#5-mockito-strictness-and-argument-captors) · [Internals](/topics/testing/internals.md#2-mockito-bytecode-proxies-and-strict-stub-detection)
+    **Common Mistake:** Capturing an argument the test could have asserted directly, or verifying interactions on every collaborator. A captor on each dependency turns the test into a description of the implementation instead of a statement about the outcome. [Concept](/topics/testing/concepts.md#5-mockito-strictness-and-argument-captors) · [Internals](/topics/testing/concepts.md#2-mockito-bytecode-proxies-and-strict-stub-detection)
 
     ??? example "Example"
         ```java
@@ -110,7 +110,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
 
     **Internal Mechanism:** The engine discovers a template once, then asks every registered `TestTemplateInvocationContextProvider` for invocation contexts — that is why a four-row `@CsvSource` is four tests, each with its own `@BeforeEach`. Extensions registered by `@ExtendWith` or `@RegisterExtension` are composed into a chain and invoked around each invocation, which is how Mockito, Spring and Testcontainers hook in without the test doing anything.
 
-    **Common Mistake:** Writing the rows as a loop inside a single `@Test`. A failure then names the method rather than the failing row, and state from one row leaks into the next because there is only one invocation. [Concept](/topics/testing/concepts.md#7-junit-5-parameterized-tests-nesting-and-extensions) · [Internals](/topics/testing/internals.md#1-junit-platform-engines-discovery-and-the-extension-callback-flow)
+    **Common Mistake:** Writing the rows as a loop inside a single `@Test`. A failure then names the method rather than the failing row, and state from one row leaks into the next because there is only one invocation. [Concept](/topics/testing/concepts.md#7-junit-5-parameterized-tests-nesting-and-extensions) · [Internals](/topics/testing/concepts.md#1-junit-platform-engines-discovery-and-the-extension-callback-flow)
 
     ??? example "Example"
         ```java
@@ -124,7 +124,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
 
     **Internal Mechanism:** Each slice annotation carries `@ImportAutoConfiguration` naming the auto-configurations to apply; the import selector filters them and disables the rest, and the resulting context is cached under the context key — the configuration classes, properties and active profile. `@AutoConfigureTestDatabase(replace = NONE)` keeps the container-backed DataSource instead of swapping in an embedded one.
 
-    **Common Mistake:** Assuming a slice is "the web layer" without checking what it left out. A missing bean inside a slice is the slice boundary, not a broken application — and a `@DataJpaTest` that keeps its default `replace = NON_TEST` silently tests a different database. [Concept](/topics/testing/concepts.md#8-spring-test-slices-webmvctest-datajpatest-springboottest) · [Internals](/topics/testing/internals.md#4-slice-auto-configuration-how-a-slice-decides-what-to-load)
+    **Common Mistake:** Assuming a slice is "the web layer" without checking what it left out. A missing bean inside a slice is the slice boundary, not a broken application — and a `@DataJpaTest` that keeps its default `replace = NON_TEST` silently tests a different database. [Concept](/topics/testing/concepts.md#8-spring-test-slices-webmvctest-datajpatest-springboottest) · [Internals](/topics/testing/concepts.md#4-slice-auto-configuration-how-a-slice-decides-what-to-load)
 
     ??? example "Example"
         ```java
@@ -138,7 +138,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
 
     **Internal Mechanism:** `TestcontainersExtension` starts and stops each `@Container` field at the lifecycle point its modifier implies — `beforeAll` for a static field, `beforeEach` for an instance field. `@ServiceConnection` is resolved by a `ConnectionDetailsFactory` that matches the container type and publishes connection details as properties before the DataSource bean is created, which is why the two mechanisms are alternatives rather than complements.
 
-    **Common Mistake:** Constructing a container and assuming it started. Construction and image-name parsing are pure string work; only `start()` touches Docker. The other mistake is a container per test method, which multiplies the startup and migration cost by the number of tests. [Concept](/topics/testing/concepts.md#9-testcontainers-real-infrastructure-with-a-managed-lifecycle) · [Internals](/topics/testing/internals.md#6-testcontainers-lifecycle-and-ryuk) · [Internals](/topics/testing/internals.md#5-property-resolution-dynamicpropertysource-vs-serviceconnection)
+    **Common Mistake:** Constructing a container and assuming it started. Construction and image-name parsing are pure string work; only `start()` touches Docker. The other mistake is a container per test method, which multiplies the startup and migration cost by the number of tests. [Concept](/topics/testing/concepts.md#9-testcontainers-real-infrastructure-with-a-managed-lifecycle) · [Internals](/topics/testing/concepts.md#6-testcontainers-lifecycle-and-ryuk) · [Internals](/topics/testing/concepts.md#5-property-resolution-dynamicpropertysource-vs-serviceconnection)
 
     ??? example "Example"
         ```java
@@ -152,7 +152,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
 
     **Internal Mechanism:** `await()` only builds a `ConditionFactory`; nothing is polled until a condition is supplied. The condition then runs a `ConditionAwaiter` that polls on a scheduled executor and re-runs the whole assertion chain, swallowing `AssertionError` between polls. Any other exception aborts the wait unless `ignoreExceptions()` says otherwise.
 
-    **Common Mistake:** Reading `atMost` as "the wait" and pairing it with a sleep, or awaiting a condition that cannot distinguish "not yet" from "never" — a permanently broken path then simply consumes the whole ceiling before failing. [Concept](/topics/testing/concepts.md#11-awaitility-bounded-polling-instead-of-sleeps) · [Internals](/topics/testing/internals.md#8-awaitility-the-polling-loop-and-condition-evaluation) · [Review](/topics/testing/code-review.md#sleep-based-async-assertions)
+    **Common Mistake:** Reading `atMost` as "the wait" and pairing it with a sleep, or awaiting a condition that cannot distinguish "not yet" from "never" — a permanently broken path then simply consumes the whole ceiling before failing. [Concept](/topics/testing/concepts.md#11-awaitility-bounded-polling-instead-of-sleeps) · [Internals](/topics/testing/concepts.md#8-awaitility-the-polling-loop-and-condition-evaluation) · [Review](/topics/testing/code-review.md#sleep-based-async-assertions)
 
     ??? example "Example"
         ```java
@@ -166,7 +166,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
 
     **Internal Mechanism:** Every stub is a `StubMapping` carrying a `RequestPattern`; the server matches an incoming request against the registered stubs and returns the first match's response, so the URL matcher decides what "the same path" means. Verification builds the same `RequestPattern` type and counts the journal entries it matches, which is why `getRequestedFor(urlEqualTo(...)).withHeader("Accept", equalTo(...))` proves the client sent what the contract describes.
 
-    **Common Mistake:** Stubbing a URL and calling it a contract test while the client's path, `Accept` header or JSON field names are never checked. A near miss such as `/inventory/a-1` is a different matcher result, and a mocked client never sends a request at all. [Concept](/topics/testing/concepts.md#10-contract-tests-with-wiremock) · [Internals](/topics/testing/internals.md#7-wiremock-stub-matching-and-verification) · [Review](/topics/testing/code-review.md#mocking-away-the-integration) · [Solution](/topics/testing/solutions.md#mocking-away-the-integration)
+    **Common Mistake:** Stubbing a URL and calling it a contract test while the client's path, `Accept` header or JSON field names are never checked. A near miss such as `/inventory/a-1` is a different matcher result, and a mocked client never sends a request at all. [Concept](/topics/testing/concepts.md#10-contract-tests-with-wiremock) · [Internals](/topics/testing/concepts.md#7-wiremock-stub-matching-and-verification) · [Review](/topics/testing/code-review.md#mocking-away-the-integration) · [Solution](/topics/testing/solutions.md#mocking-away-the-integration)
 
     ??? example "Example"
         ```java
@@ -194,7 +194,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
 
     **Internal Mechanism:** The import reads each class file's constant pool with ASM, so every referenced type becomes a dependency edge — including a type used only in a field signature. `@AnalyzeClasses` declares the import and each `@ArchTest` field is evaluated against it. `FreezingArchRule` records today's violations as a baseline so a legacy codebase can adopt a rule and fail only on new ones.
 
-    **Common Mistake:** Writing a rule nothing can violate (it passes and teaches nothing), or freezing a rule before fixing the violations it was written to catch — the baseline then silently blesses the coupling. [Concept](/topics/testing/concepts.md#16-archunit-architecture-as-executable-rules) · [Internals](/topics/testing/internals.md#9-archunit-bytecode-import-and-rule-evaluation)
+    **Common Mistake:** Writing a rule nothing can violate (it passes and teaches nothing), or freezing a rule before fixing the violations it was written to catch — the baseline then silently blesses the coupling. [Concept](/topics/testing/concepts.md#16-archunit-architecture-as-executable-rules) · [Internals](/topics/testing/concepts.md#9-archunit-bytecode-import-and-rule-evaluation)
 
     ??? example "Example"
         ```java
@@ -290,7 +290,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
 
     **Internal Mechanism:** A hand-started singleton published as a `@ServiceConnection` bean is started once per JVM; `TestcontainersExtension` starts a static `@Container` once per class and an instance `@Container` once per test. Ryuk reaps leftovers, but it needs the Docker socket, so an agent that hides the socket must disable it and clean up per job instead.
 
-    **Example:** [Internals](/topics/testing/internals.md#6-testcontainers-lifecycle-and-ryuk).
+    **Example:** [Internals](/topics/testing/concepts.md#6-testcontainers-lifecycle-and-ryuk).
 
     **Common Mistake:** Adding shards without sharing the container, which multiplies container startups by the shard count, or disabling Ryuk without a per-job cleanup and leaking containers until the agent runs out of disk.
 
@@ -357,7 +357,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
 
     **Internal Mechanism:** `DefaultContextCache` maps `MergedContextConfiguration` to `ApplicationContext`. When `@DirtiesContext` is encountered, `DirtiesContextTestExecutionListener` closes and evicts the context from the cache immediately after the test method or class completes.
 
-    **Example:** [Spring context caching mechanics](/topics/testing/internals.md).
+    **Example:** [Spring context caching mechanics](/topics/testing/concepts.md).
 
     **Common Mistake:** Using `@DirtiesContext` as a blunt hammer to clean up dirty database rows or reset mocks between tests, instead of using transactional rollbacks, database truncation, or `Mockito.reset()`.
 
@@ -442,7 +442,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
 
     **Common Mistake:** Rerunning the job until it goes green, or pinning the suite to a single fork. Both hide the contention and leave it for a busier agent, where it will look like a new problem.
 
-    **Production Consideration:** After the fix, verify with 200 runs at 0 failures while `forks = 4` is still enabled, and record the flake rate as a metric so a regression is visible. [Concept](/topics/testing/concepts.md#14-determinism-and-flaky-tests) · [Internals](/topics/testing/internals.md#6-testcontainers-lifecycle-and-ryuk)
+    **Production Consideration:** After the fix, verify with 200 runs at 0 failures while `forks = 4` is still enabled, and record the flake rate as a metric so a regression is visible. [Concept](/topics/testing/concepts.md#14-determinism-and-flaky-tests) · [Internals](/topics/testing/concepts.md#6-testcontainers-lifecycle-and-ryuk)
 
     **Follow-up Questions:** How would you find the process that owns the port from the CI log? Which other process-global resources can a parallel suite collide on?
 
@@ -464,7 +464,7 @@ Four levels of interview questions covering the testing pyramid and test levels,
 
     **Common Mistake:** Adding `LOWER(email)` to the query or changing the collation to rescue production while the test keeps asserting the substitute, so the next divergence is just as invisible.
 
-    **Production Consideration:** Run the slice against a real container with `@ServiceConnection` and `replace = NONE`, and migrate the test schema with the same Flyway scripts production uses, so the collation, the index and the types under test are the objects that run in production. [Concept](/topics/testing/concepts.md#12-database-integration-tests) · [Internals](/topics/testing/internals.md#5-property-resolution-dynamicpropertysource-vs-serviceconnection)
+    **Production Consideration:** Run the slice against a real container with `@ServiceConnection` and `replace = NONE`, and migrate the test schema with the same Flyway scripts production uses, so the collation, the index and the types under test are the objects that run in production. [Concept](/topics/testing/concepts.md#12-database-integration-tests) · [Internals](/topics/testing/concepts.md#5-property-resolution-dynamicpropertysource-vs-serviceconnection)
 
     **Follow-up Questions:** Which other semantics does an embedded substitute get wrong? How would you catch a collation change before production?
 
@@ -529,6 +529,6 @@ Four levels of interview questions covering the testing pyramid and test levels,
 ## Related
 
 - [Testing concepts](/topics/testing/concepts.md)
-- [Testing internals](/topics/testing/internals.md)
+- [Testing internals](/topics/testing/concepts.md)
 - [Testing code review](/topics/testing/code-review.md)
 - [Testing solutions](/topics/testing/solutions.md)

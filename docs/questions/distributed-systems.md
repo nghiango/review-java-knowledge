@@ -13,6 +13,6 @@ Questions are authored in the topic page and included here so answers cannot dri
 ## Related
 
 - [Distributed systems concepts](../topics/distributed-systems/concepts.md)
-- [Distributed systems internals](../topics/distributed-systems/internals.md)
+- [Distributed systems internals](../topics/distributed-systems/concepts.md)
 - [Distributed systems code review](../topics/distributed-systems/code-review.md)
 - [Distributed systems solutions](../topics/distributed-systems/solutions.md)

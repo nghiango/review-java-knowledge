@@ -183,7 +183,7 @@ Broken examples are written independently as review artefacts, then compiled thr
 
 - `index.md`: why Core Java matters and study navigation
 - `concepts.md`: the full curriculum, compact and cross-linked
-- `internals.md`: HashMap, equality dispatch, type erasure, stream pipeline and string internals
+- `concepts.md`: HashMap, equality dispatch, type erasure, stream pipeline and string internals
 - `questions.md`: 8 basic, 8 intermediate, 5 senior, 2 symptom-first scenarios
 - `code-review.md`: four clean source snippets, prompts and collapsed issue reveals
 - `solutions.md`: source-included correct implementations, before/after tabs, fix mapping and trade-offs

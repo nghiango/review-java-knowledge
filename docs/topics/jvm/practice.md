@@ -1,7 +1,7 @@
 # JVM — Practice Q&A
 
 Senior-depth practice from interview-prep §3 and §19. Numeric memory defaults depend on JVM and platform.
-Use [Internals](internals.md) and [Solutions](solutions.md) for the lab's examples.
+Use [Internals](concepts.md#internals) and [Solutions](solutions.md) for the lab's examples.
 
 ### Q1. What belongs in a JVM container memory budget?
 
@@ -65,7 +65,6 @@ Merged from: §3 CPU diagnosis + §19.4
 ## Related
 
 - [Concepts](concepts.md)
-- [Internals](internals.md)
 - [Interview Questions](questions.md)
 - [Solutions](solutions.md)
 - [Performance practice](../performance/practice.md)

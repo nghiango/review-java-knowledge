@@ -94,5 +94,4 @@ Real-world production failure modes, diagnostic runbooks, and JVM operational tr
 ## Related
 
 - [Concepts](concepts.md)
-- [Internals](internals.md)
 - [Code review](code-review.md)

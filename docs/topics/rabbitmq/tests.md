@@ -59,5 +59,4 @@ Testing AMQP applications requires verifying both business logic state transitio
 - [Code Review](code-review.md)
 - [Solutions](solutions.md)
 - [Concepts](concepts.md)
-- [Internals](internals.md)
 - [Production](production.md)

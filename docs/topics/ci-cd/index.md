@@ -45,7 +45,6 @@ flowchart TD
 | Resource | Purpose |
 |---|---|
 | [Concepts](concepts.md) | Deployment strategies (Rolling, Blue/Green, Canary), pipeline stages, Expand-Contract schema evolution, and GitOps |
-| [Internals](internals.md) | Flyway migration locking algorithms, ALB connection draining during Blue/Green switches, and canary traffic shaping |
 | [Interview Questions](questions.md) | 23 questions across Basic, Intermediate, Senior, and Production Incident Scenarios |
 | [Code Review](code-review.md) | 3 broken review targets (destructive Flyway migration, no rollback pipeline, skipped test CI) with collapsible reveals |
 | [Solutions](solutions.md) | Safe Expand-Contract migration scripts, rollback-safe GitHub Actions workflows, and strict security pipelines |

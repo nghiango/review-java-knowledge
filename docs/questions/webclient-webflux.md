@@ -13,6 +13,6 @@ Questions are authored in the topic page and included here so answers cannot dri
 ## Related
 
 - [WebClient & WebFlux concepts](../topics/webclient-webflux/concepts.md)
-- [WebClient & WebFlux internals](../topics/webclient-webflux/internals.md)
+- [WebClient & WebFlux internals](../topics/webclient-webflux/concepts.md)
 - [WebClient & WebFlux code review](../topics/webclient-webflux/code-review.md)
 - [WebClient & WebFlux solutions](../topics/webclient-webflux/solutions.md)
