@@ -138,8 +138,11 @@ flowchart LR
 ```
 
 ### PERT Three-Point Estimation
+
 $$E = \frac{O + 4M + P}{6}$$
+
 Where:
+
 - $O$ = Optimistic estimate (everything goes right)
 - $M$ = Most likely estimate
 - $P$ = Pessimistic estimate (edge cases, flaky dependencies, blockers emerge)
@@ -151,6 +154,7 @@ Where:
 
 ### "Disagree and Commit" (Andy Grove)
 When technical decisions reach an impasse, endless debate paralyzes delivery. Senior engineers:
+
 1. Ensure all voices and evidence are heard.
 2. If consensus cannot be reached, the designated decision-maker (Tech Lead or Architecture Owner) decides.
 3. Once decided, everyone commits 100% to making the chosen solution succeed. Sabotaging or saying "I told you so" violates senior engineering ethics.

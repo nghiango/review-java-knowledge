@@ -125,3 +125,61 @@
   color: #d895d0;
 }
 
+
+/* ==========================================================================
+   Mermaid zoom overlay
+   ========================================================================== */
+.md-typeset div.mermaid {
+  text-align: center;
+}
+
+.mermaid-zoomable {
+  cursor: zoom-in;
+}
+
+.mermaid-zoom-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mermaid-zoom-stage {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+}
+
+.mermaid-zoom-stage:active {
+  cursor: grabbing;
+}
+
+.mermaid-zoom-stage svg {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-origin: center;
+  translate: -50% -50%;
+  background: var(--md-default-bg-color, #fff);
+  border-radius: 8px;
+  padding: 1rem;
+}
+
+.mermaid-zoom-hint {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 50%;
+  translate: -50%;
+  color: #fff;
+  font-size: 0.8rem;
+  opacity: 0.8;
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0.5);
+  padding: 0.3rem 0.9rem;
+  border-radius: 1rem;
+}

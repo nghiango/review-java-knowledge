@@ -44,6 +44,10 @@ theme:
     - search.share
     - search.suggest
 
+plugins:
+  - search
+  - glightbox
+
 nav:
   - Start:
       - Home: index.md
@@ -512,7 +516,7 @@ markdown_extensions:
       custom_fences:
         - name: mermaid
           class: mermaid
-          format: !!python/name:pymdownx.superfences.fence_code_format
+          format: !!python/name:pymdownx.superfences.fence_div_format
   - pymdownx.tabbed:
       alternate_style: true
       combine_header_slug: true
@@ -525,4 +529,5 @@ extra_css:
 
 extra_javascript:
   - javascripts/mathjax.js
+  - javascripts/mermaid-zoom.js
   - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
