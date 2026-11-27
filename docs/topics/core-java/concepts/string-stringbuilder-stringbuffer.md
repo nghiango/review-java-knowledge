@@ -41,6 +41,26 @@ This compact-string detail reduces many heaps but does not change the UTF-16-ind
 contract. Literal strings are interned; `new String("x")` creates a distinct object despite equal
 content. Immutability enables sharing, cached hashing and safe use as keys.
 
+### Text blocks (Java 15+)
+
+`"""` delimits a multi-line string literal — SQL, JSON, HTML — without `\n` escapes:
+
+```text
+String sql = """
+        SELECT id, name
+        FROM users
+        WHERE status = ?
+        """;
+```
+
+- **Incidental whitespace is stripped** relative to the closing delimiter's indentation — align
+  the closing `"""` with the content margin.
+- A newline ends every line implicitly; `\` at end-of-line suppresses it (joins lines).
+- `\"` inside is allowed without escaping; `"""` itself needs `\"""`.
+- `String.formatted(...)`/`formatted` + `%s` interpolates values into text blocks — the idiomatic
+  SQL/JSON template idiom (and `STR."..."` string templates in JDK 21+ preview go further).
+- Interned like any literal; produces a `String`, not a new type.
+
 ### Model interview answer
 
 ??? question "Model answer"

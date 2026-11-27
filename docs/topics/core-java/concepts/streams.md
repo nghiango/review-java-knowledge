@@ -216,7 +216,9 @@ uris.stream()
 ```
 
 Wrapping in a domain unchecked exception that carries the offending element preserves debugging
-context — the default `RuntimeException(e)` loses which element failed.
+context — the default `RuntimeException(e)` loses which element failed. When a JDK wrapper already
+exists for the failure kind, use it — `UncheckedIOException` for I/O lambdas — so callers can still
+match on the exception type.
 
 #### The throwing-functional-interface adapter
 
@@ -225,15 +227,17 @@ converts it back into a plain `Function` by rethrowing as unchecked:
 
 ```java
 @FunctionalInterface
-interface ThrowingFunction<T, R> {
-    R apply(T t) throws Exception;
+interface ThrowingFunction<T, R, E extends Exception> {
+    R apply(T t) throws E;
 
-    static <T, R> Function<T, R> unchecked(ThrowingFunction<T, R> f) {
+    static <T, R> Function<T, R> unchecked(ThrowingFunction<T, R, ?> f) {
         return t -> {
             try {
                 return f.apply(t);
+            } catch (RuntimeException e) {
+                throw e;                        // don't double-wrap
             } catch (Exception e) {
-                throw new IllegalStateException(e);
+                throw new CompletionException(e); // or a domain unchecked exception
             }
         };
     }
@@ -244,7 +248,9 @@ uris.stream()
     .toList();
 ```
 
-This keeps the lambda clean at the cost of one extra type and adapter — the exception still
+The generic `E extends Exception` parameter keeps the `throws` clause accurate, and rethrowing
+`RuntimeException` unchanged avoids double-wrapping failures that were already unchecked. This
+keeps the lambda clean at the cost of one extra type and adapter — the exception still
 surfaces as unchecked at runtime, so pair it with a domain wrapper when the element context
 matters. Libraries like Vavr (`Try`, `API.unchecked`) package the same idea; rolling your own is
 usually enough and keeps the dependency list clean.
@@ -253,9 +259,10 @@ usually enough and keeps the dependency list clean.
 
 | Approach | Best when |
 | --- | --- |
-| try/catch inside the lambda | One-off handling, context-rich wrap |
+| try/catch inside the lambda (`UncheckedIOException` when it fits) | One-off handling, context-rich wrap |
 | Extract a wrapping method (`this::toUrlQuietly`) | Same wrap, but reused across pipelines |
-| Result type + `partitioningBy` | Bad elements are expected, not fatal |
+| Result type + `partitioningBy` | Bad elements are expected, not fatal — batch jobs, imports |
+| `mapMulti` / `flatMap(Optional)` skip-and-log | Dropping bad elements is acceptable — always count what you drop |
 | Catch around the terminal | Fail-fast batch semantics are acceptable |
 | `ThrowingFunction` adapter | Many throwing lambdas, want clean pipelines |
 | Sneaky throws | Never — hides the throw from the compiler |
@@ -264,27 +271,44 @@ usually enough and keeps the dependency list clean.
 #### Failing one element without failing the pipeline
 
 When bad input should be skipped or reported rather than abort the batch, return a result type
-instead of throwing:
+instead of throwing. A sealed `Result` with a `lift` adapter keeps the pipeline one-expression
+clean:
 
 ```java
-record Parsed(URL url, String raw, String error) {}
+sealed interface Result<T> permits Result.Ok, Result.Err {
+    record Ok<T>(T value) implements Result<T> {}
+    record Err<T>(Object input, Exception error) implements Result<T> {}
 
-List<Parsed> results = raws.stream()
-    .map(raw -> {
-        try {
-            return new Parsed(new URI(raw).toURL(), raw, null);
-        } catch (URISyntaxException | MalformedURLException e) {
-            return new Parsed(null, raw, e.getMessage());
-        }
-    })
-    .toList();
+    static <T, R> Function<T, Result<R>> lift(ThrowingFunction<T, R, ?> f) {
+        return t -> {
+            try { return new Ok<>(f.apply(t)); }
+            catch (Exception e) { return new Err<>(t, e); }
+        };
+    }
+}
 
-Map<Boolean, List<Parsed>> byOutcome = results.stream()
-    .collect(Collectors.partitioningBy(p -> p.url() != null));
+Map<Boolean, List<Result<URL>>> parts = raws.stream()
+    .map(Result.lift(u -> new URI(u).toURL()))
+    .collect(Collectors.partitioningBy(r -> r instanceof Result.Ok));
+// process the Oks, log/report/DLQ the Errs — each Err carries the offending input
 ```
 
-`partitioningBy` (or a `groupingBy` on an outcome enum) then separates successes from failures —
-the standard "process what you can, report the rest" pattern.
+`partitioningBy` (or a `groupingBy` on an outcome enum) separates successes from failures —
+the standard "process what you can, report the rest" pattern for imports, event replays and
+batch jobs where one bad record shouldn't kill 9,999 good ones.
+
+#### Skipping failed elements
+
+When dropping bad input is acceptable, `mapMulti` (Java 16) or `flatMap(Optional)` filters it
+out mid-pipeline. **Always log or count what was dropped** — silent drops turn data-quality
+bugs into mysteries:
+
+```java
+List<Integer> ok = Stream.of("1", "x2", "3").<Integer>mapMulti((s, sink) -> {
+    try { sink.accept(parse(s)); }
+    catch (IOException e) { log.warn("skip {}", s, e); skipped.increment(); }
+}).toList();                                    // [1, 3]
+```
 
 #### Catching around the terminal
 
@@ -305,9 +329,18 @@ try {
 - Generic `throwAs`/`sneakyThrow` helpers erase the checked type for the compiler but still throw
   it at runtime — callers can't `catch (IOException e)` reliably, and the element context is lost.
   Don't use them.
+- **Laziness cuts both ways**: the exception surfaces at the *terminal* operation, not where you
+  wrote `.map(...)`. This surprises people when the stream is built in one method and consumed
+  in another.
+- In **parallel streams**, an exception from any worker propagates to the caller while other tasks
+  may still be running or may already have produced side effects — never rely on partial side
+  effects being absent.
+- Don't swallow `InterruptedException` inside a lambda — restore the flag:
+  `Thread.currentThread().interrupt()`.
 - Exceptions in a `peek`/`forEachOrdered` stage follow the same abort rule; they are not "safer".
 - `try-with-resources` around the stream still works normally — a runtime exception inside the
-  pipeline propagates after the `close()` of an IO-backed source.
+  pipeline propagates after the `close()` of an IO-backed source, and I/O errors during iteration
+  of a `Files.lines` stream surface as `UncheckedIOException`.
 - When exception handling is the dominant logic, a plain `for` loop is often clearer than fighting
   the pipeline — streams are not a universal replacement for iteration.
 

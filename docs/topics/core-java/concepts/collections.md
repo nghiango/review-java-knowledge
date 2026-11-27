@@ -443,3 +443,44 @@ long total = counts.get("Java").sum();
 LongAdder distributes updates across internal cells under contention, reducing competition for a single variable.
 
 However, sum() is not an atomic snapshot with respect to concurrent updates.
+
+### Sequenced collections (Java 21)
+
+Before 21, "first" and "last" meant `list.get(0)`/`get(size()-1)`, `sortedSet.first()`/`last()`,
+or `LinkedHashMap`'s iteration order — three different idioms for one concept. JEP 431 adds a
+`SequencedCollection` → `SequencedSet`/`SequencedMap` interface family at the top of the
+hierarchy: collections with a **defined encounter order** get uniform end operations.
+
+- `SequencedCollection`: `getFirst()`, `getLast()`, `addFirst()`, `addLast()`, `removeFirst()`,
+  `removeLast()`, `reversed()`.
+- `SequencedSet`: same contract with uniqueness (e.g. `LinkedHashSet`, `SortedSet` implements it).
+- `SequencedMap`: `firstEntry()`, `lastEntry()`, `putFirst()`, `putLast()`, `pollFirstEntry()`,
+  `reversed()` — `LinkedHashMap` and `SortedMap` implement it.
+- `reversed()` returns a **live view**, not a copy — writes through it land in the original.
+- Unsupported end operations throw `UnsupportedOperationException` (e.g. `addFirst` on a
+  `SortedSet` whose order is comparator-driven, not positional).
+
+```java
+--8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q25SequencedCollectionsExample.java:15:43"
+```
+
+### Fail-fast and weakly-consistent iterators
+
+Two iterator semantics matter for interviews and production:
+
+| Iterator style | Mechanism | Behavior on concurrent modification | Implementations |
+|---|---|---|---|
+| **Fail-fast** | `modCount` counter bumped on every structural change; iterator caches `expectedModCount` and compares | `ConcurrentModificationException` — best-effort detection, **not** a concurrency guarantee | `ArrayList`, `HashMap`, `HashSet`, `LinkedList` |
+| **Weakly consistent** | Iterator works on a snapshot or traversal-immune structure | Never throws; may or may not reflect concurrent updates | `ConcurrentHashMap`, `CopyOnWriteArrayList` (true snapshot), `ConcurrentLinkedQueue` |
+
+Key points:
+
+- Fail-fast is a *bug detector*, not a correctness tool — catching `ConcurrentModificationException`
+  to "handle" concurrency hides a race; the spec explicitly says don't write code that depends on
+  it.
+- Legal fixes: `iterator.remove()`, `removeIf`/`replaceAll`/`removeAll` (single structural op),
+  or collect-then-modify. `forEach` on the collection is safe for the same reason as `removeIf`.
+- `CopyOnWriteArrayList` iterators snapshot the array — cheap reads, expensive writes; wrong
+  choice for write-heavy lists.
+- Single-threaded CMEs happen too: removing via `list.remove()` inside a `for-each` bumps
+  `modCount` behind the iterator's back — the canonical broken example.

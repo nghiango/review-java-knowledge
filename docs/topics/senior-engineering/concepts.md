@@ -19,6 +19,7 @@ stateDiagram-v2
 
 ### The Michael Nygard Structure
 A standard ADR contains:
+
 1. **Title**: Numbered and descriptive (e.g., `ADR 004: Adopt Modular Monolith over Microservices`).
 2. **Status**: `Draft`, `Proposed`, `Accepted`, `Rejected`, or `Superseded`.
 3. **Context**: The business, organizational, and technical forces driving the decision. Must include concrete metrics (QPS, latency SLOs, team size, budget).
@@ -117,6 +118,7 @@ sequenceDiagram
 ```
 
 ### Blameless Culture (John Allspaw & Dr. Sidney Dekker)
+
 - **The "First Story"**: Superficial, blame-oriented explanation attributing failure to human error ("Engineer forgot to add an index").
 - **The "Second Story"**: Systemic investigation of the tools, processes, cognitive loads, and organizational pressures that made the engineer's action make sense at the time.
 - **The Swiss Cheese Model (James Reason)**: Accidents occur when holes in multiple layers of defense (lack of staging volume, lack of automated query timeouts, missing CI schema validation, direct production access) align simultaneously.
@@ -161,6 +163,7 @@ When technical decisions reach an impasse, endless debate paralyzes delivery. Se
 
 ### The SBI Mentoring Feedback Model
 When coaching junior engineers:
+
 - **Situation**: Specific anchor in time and space (*"In yesterday's PR #104..."*).
 - **Behavior**: Observable action, not character judgment (*"...the database query concatenated raw strings rather than using parameterized inputs..."*).
 - **Impact**: Real-world consequence (*"...which creates an SQL injection vulnerability and blocks our security compliance audit."*).
@@ -191,23 +194,30 @@ flowchart TD
 ```
 
 #### Mandatory Sections of an Enterprise ADR
+
 1. **Metadata Header**:
+
    - `ID`: Unique monotonic integer (e.g., `ADR-004`).
    - `Title`: Short active statement.
    - `Status`: `Proposed` | `Accepted` | `Rejected` | `Superseded by ADR-XXX`.
    - `Deciders`: List of accountable owners.
    - `Date`: ISO-8601 date.
 2. **Context & Problem Statement**:
+
    - Business objective and current operational metrics.
    - Constraints: budget, timeline, team headcount, compliance (SOC2, PCI-DSS).
 3. **Decision Drivers**:
+
    - Prioritized forces (e.g. 1. Low operational complexity, 2. Developer iteration speed, 3. Throughput).
 4. **Options Evaluated**:
+
    - Minimum of 3 viable approaches.
    - Trade-off matrix comparing against decision drivers.
 5. **Decision & Rationale**:
+
    - Why the winning option was chosen over alternatives.
 6. **Consequences & Failure Scenarios**:
+
    - Explicit negative consequences.
    - Rollback strategy if the decision fails to deliver expected outcomes.
 

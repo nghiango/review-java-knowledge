@@ -34,6 +34,56 @@ A **happens-before** relationship ($A \to_{hb} B$) guarantees that memory writes
 5. **Thread Join Rule**: All actions in a thread happen-before any other thread successfully returns from `join()` on that thread.
 6. **Transitivity**: If $A \to_{hb} B$ and $B \to_{hb} C$, then $A \to_{hb} C$.
 
+Each rule, demonstrated in `HappensBeforeDemo` — the shared instance fields (plain, except
+`flag` which is `volatile`) are shown first since every edge below depends on them:
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/examples/HappensBeforeDemo.java:7:11"
+```
+
+**Rule 1 — Program order**
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/examples/HappensBeforeDemo.java:13:18"
+```
+
+**Rule 2 — Monitor lock**
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/examples/HappensBeforeDemo.java:20:34"
+```
+
+**Rule 3 — Volatile**
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/examples/HappensBeforeDemo.java:36:49"
+```
+
+The key subtlety in Rule 3: the *plain* write `x = 42` is visible too — it happens-before the
+volatile write (program order), which happens-before the volatile read (volatile rule), which
+happens-before the `x` read (program order). One volatile edge publishes everything written before it.
+
+**Rule 4 — Thread start**
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/examples/HappensBeforeDemo.java:51:59"
+```
+
+**Rule 5 — Thread join**
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/examples/HappensBeforeDemo.java:61:71"
+```
+
+**Rule 6 — Transitivity**
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/examples/HappensBeforeDemo.java:73:94"
+```
+
+Here three edges compose across three threads: `x = 1` $\to_{hb}$ unlock $\to_{hb}$ t2's lock
+$\to_{hb}$ t2's `y` write $\to_{hb}$ `t2.join()` — so `main` is guaranteed to see **both** writes.
+
 ## 4. Synchronization & Lock-Free Primitives
 
 | Primitive | Mechanism | Guarantees | Best Use Case |
@@ -43,9 +93,60 @@ A **happens-before** relationship ($A \to_{hb} B$) guarantees that memory writes
 | `AtomicInteger` / CAS | Hardware atomic instructions (`CMPXCHG`) | Lock-free atomicity, visibility | Low/medium contention counters, single-variable state machines |
 | `LongAdder` | Striped cell array across contending threads | High-throughput accumulation | High-contention metrics counters |
 | `ReentrantLock` | AQS (AbstractQueuedSynchronizer) | Fair/unfair ordering, timed `tryLock`, multiple `Condition`s | Complex lock acquisition, timeouts, interruptible locking |
+| `ReadWriteLock` | AQS shared/exclusive mode pair | Writers block all; readers share | Read-mostly structures where `synchronized` would serialize reads |
 | `StampedLock` | Optimistic read validation + pessimistic read/write | High read throughput without mutual exclusion | Read-heavy spatial coordinates, caches |
 
-## 5. Thread Pools & Executors
+**The ABA problem** — CAS alone cannot detect "changed away and back": between reading head `A`
+and executing `compareAndSet(A, C)`, another thread may have popped `A`, pushed `B`, and re-pushed
+`A`. The CAS succeeds on a corrupted structure. Fix: `AtomicStampedReference` (or
+`AtomicMarkableReference`) pairs the reference with a version stamp compared atomically:
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/questions/Q26LockFreeStackAbaExample.java:18:31"
+```
+
+## 5. Deadlock, Livelock & Starvation
+
+Three liveness failures with different signatures — do not conflate them in an interview:
+
+| Condition | Symptom | Root cause | Fix |
+|---|---|---|---|
+| **Deadlock** | Threads frozen forever; CPU ~0% | Circular wait: T1 holds `A` wants `B`; T2 holds `B` wants `A` (needs all 4 Coffman conditions: mutual exclusion, hold-and-wait, no preemption, circular wait) | **Global lock ordering** (always acquire locks in a canonical order), `tryLock` with timeout + back-off, `jcmd Thread.print` detects cycles automatically |
+| **Livelock** | Threads burn CPU, no progress | Threads keep reacting to each other (both back off and retry in lockstep) | Randomized jitter/back-off, deterministic retry ordering |
+| **Starvation** | Some threads never run | Priority inversion, unfair lock queues, long-held locks, `synchronized` bias toward recent waiters | `new ReentrantLock(true)` fair mode, avoid `setPriority` reliance, keep critical sections short |
+
+```mermaid
+flowchart LR
+    T1["Thread 1\nholds Lock A"] -->|"wants Lock B"| LB["Lock B\nheld by T2"]
+    T2["Thread 2\nholds Lock B"] -->|"wants Lock A"| LA["Lock A\nheld by T1"]
+    LB --> T2
+    LA --> T1
+```
+
+Break **any one** Coffman condition and deadlock is impossible — global lock ordering eliminates
+the circular wait, which is why it's the standard answer (see broken example
+`lock-ordering-deadlock`).
+
+## 6. Coordination Utilities
+
+| Utility | Semantics | Reusable? | Typical use |
+|---|---|---|---|
+| `CountDownLatch(n)` | One-shot gate: `await()` unblocks when count reaches 0 | No — single use | Wait for N workers to finish startup; "go" signal to N racers |
+| `CyclicBarrier(n)` | All N parties wait until everyone arrives, then all proceed and the barrier resets | Yes — cycles | Parallel phases: N threads sync at each iteration boundary |
+| `Phaser` | Generalized barrier with dynamic party registration/deregistration and phase numbers | Yes | Fork/join trees where participants vary per phase |
+| `Semaphore(n)` | N permits; `acquire()` blocks when exhausted | Yes | Bounding concurrent access (see §10), producer throttling |
+| `Exchanger` | Two threads swap objects at a rendezvous point | Yes | Double-buffered pipelines, genetic algorithms |
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/questions/Q13CoordinationUtilitiesExample.java:10:26"
+```
+
+Choosing between them: **`CountDownLatch` = wait for completion** (one-shot, asymmetric),
+**`CyclicBarrier` = wait for each other** (symmetric, resets), **`Semaphore` = wait for a permit**
+(resource gate). The classic mistake is reaching for `synchronized`/`wait`/`notify` to rebuild
+these — never do that in interviews or production.
+
+## 7. Thread Pools & Executors
 
 `ThreadPoolExecutor` orchestrates worker threads and incoming tasks:
 
@@ -66,20 +167,140 @@ flowchart LR
 3. `DiscardPolicy`: Silently drops the task.
 4. `DiscardOldestPolicy`: Drops the oldest unhandled task at the head of the queue.
 
-## 6. Asynchronous Pipelines with CompletableFuture
+### BlockingQueue flavors — the queue choice changes pool semantics:
+
+| Queue | Semantics | Gotcha |
+|---|---|---|
+| `LinkedBlockingQueue` (unbounded default) | Tasks never rejected after core fills — `maxPoolSize` becomes dead code | Hidden unboundedness (see §10) |
+| `ArrayBlockingQueue(n)` | Fixed capacity, single lock | Bounded → rejection policy actually engages |
+| `SynchronousQueue` | Zero capacity: direct handoff producer→consumer | Pool rejects immediately once all workers busy (`newCachedThreadPool` uses this on purpose) |
+| `PriorityBlockingQueue` | Tasks ordered by `Comparator`/priority | Unbounded; a flood of low-priority work can starve... nothing — it reorders, doesn't bound |
+| `DelayedWorkQueue` | For `ScheduledThreadPoolExecutor`; head = next due task | Internal to scheduled executors |
+
+## 8. Asynchronous Pipelines with CompletableFuture
 
 `CompletableFuture<T>` provides non-blocking promise-based composition:
+
 - `thenApply`: Transforms value synchronously when previous stage finishes ($T \to U$).
 - `thenCompose`: Asynchronously chains a dependent future ($T \to CompletableFuture<U>$).
 - `thenCombine`: Joins two independent futures concurrently ($T, U \to V$).
 - `allOf`: Non-blocking completion stage when an array of futures finish.
 - `orTimeout` / `completeOnTimeout`: Explicit deadlines on asynchronous tasks.
 
-## 7. Java 21 Virtual Threads & Structured Concurrency
+### Error handling (required by curriculum, frequently forgotten):
+
+- `exceptionally(fn)`: recovery stage — runs only on failure, produces a fallback value.
+- `handle((result, ex) -> ...)`: runs on success *and* failure; the unified hook.
+- `whenComplete((result, ex) -> ...)`: like `handle` but for side effects — cannot alter the outcome.
+- **Pitfalls:** exceptions inside `thenApply` are silently captured into the future — a `join()`/`get()` far away surfaces `CompletionException`/`ExecutionException` with a wrapped cause; `join()` inside a `thenCombine` chain or a loop serializes the pipeline (see broken example `completable-future-unhandled-join`); **blocking in the common `ForkJoinPool`** starves `parallelStream` and other library code sharing it — always pass an explicit executor for blocking stages (`thenApplyAsync(fn, executor)`).
+
+## 9. Virtual Threads & Structured Concurrency (Java 21+)
 
 - **Platform Thread**: 1:1 mapped to an OS thread. Heavy memory footprint (~1MB stack), high context switch cost.
-- **Virtual Thread**: $M:N$ lightweight user-mode thread managed by the JVM runtime. Negligible memory footprint (hundreds of bytes), scheduled onto a small pool of carrier platform threads (`ForkJoinPool`).
-- **Carrier Pinning**: Occurs when a virtual thread enters a `synchronized` block or native JNI call while performing blocking I/O. In Java 21, `synchronized` pins the carrier thread; replace with `ReentrantLock` for blocking virtual thread paths.
+- **Virtual Thread**: $M:N$ lightweight user-mode thread managed by the JVM runtime. Negligible memory footprint (hundreds of bytes), scheduled onto a small pool of carrier platform threads (`ForkJoinPool`, default size = available processors, tunable via `-Djdk.virtualThreadScheduler.parallelism`).
+- **Creation**: `Thread.ofVirtual().start(task)` / `Thread.startVirtualThread(task)`, or `Executors.newVirtualThreadPerTaskExecutor()` — spawn one VT per task; **never pool virtual threads** (they are disposable, unlike carriers).
+- **Bounding concurrency**: since VTs aren't pooled, cap parallelism against a downstream resource (DB pool, external API) with a `Semaphore` held around the call — not with a fixed-size executor, which would defeat the point.
+- **Semantics**: a virtual thread *is* a `Thread` — same `ThreadLocal`, interruption, and `Thread.currentThread()` semantics. It is always a daemon (cannot be non-daemon) and always has `NORM_PRIORITY` (setPriority is ignored).
+- **Carrier Pinning**: Occurs when a virtual thread performs blocking I/O while inside a `synchronized` block or native/JNI call — HotSpot cannot unmount the continuation, so the platform carrier is held. In Java 21, `synchronized` pins; replace with `ReentrantLock` for blocking VT paths. **JDK 24 (JEP 491) removes synchronized pinning** — see the `java25-boot4` track for the delta.
+
+Setup (`CarrierPinningDemo`):
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/examples/CarrierPinningDemo.java:11:17"
+```
+
+**Problem** — blocking inside `synchronized`:
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/examples/CarrierPinningDemo.java:19:27"
+```
+
+**Fix 1** — narrow the critical section (preferred):
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/examples/CarrierPinningDemo.java:29:36"
+```
+
+**Fix 2** — `ReentrantLock` when the lock must span blocking work:
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/examples/CarrierPinningDemo.java:38:48"
+```
+
+The harness runs every call inside a virtual thread (one VT per task — this is where pinning
+actually bites; a platform thread blocking in `synchronized` is just a normal blocking call):
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/examples/CarrierPinningDemo.java:50:69"
+```
+
+Measured on 80 virtual threads: pinned ≈ 4230 ms vs unpinned ≈ 57 ms. Detect real pinning with
+`-Djdk.tracePinnedThreads=full` or the JFR `jdk.VirtualThreadPinned` event.
+
+- **ScopedValue vs ThreadLocal**: `ThreadLocal` is mutable, inheritable (`InheritableThreadLocal` copies into every child — expensive at VT scale), and must be `remove()`d. **`ScopedValue`** (JEP 446/487; finalized in JDK 25, preview in 21) is bound for a scope's dynamic extent: `ScopedValue.where(CTX, value).run(task)` — immutable inside the scope, automatically unbound on exit, safely shareable to child threads spawned in the same structured scope. Prefer it for request context (correlation IDs, principals) in VT code:
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/questions/Q20ScopedValueStructuredConcurrencyExample.java:9:22"
+```
+
+- **StructuredTaskScope**: treats a set of forked subtasks as one unit of work — `try (var scope = StructuredTaskScope.open())` (`ShutdownOnFailure` in the 21-era API): `scope.fork(callable)` for each subtask, `scope.join()` waits; on failure, siblings are cancelled automatically. Replaces ad-hoc `CompletableFuture.allOf` + manual cancellation bookkeeping: lifetimes are lexically bounded, thread dumps show the parent/child structure.
+- **Spring Boot integration**: `spring.threads.virtual.enabled=true` makes embedded Tomcat use a VT per request and switches `@Async`/`@Scheduled` infrastructure — the zero-code-change path to VT scalability; pinning analysis still applies (see the questions page for pinning scenarios).
+- **When VTs help / don't**: ideal for blocking I/O-bound concurrency (one request per thread at 10k+ connections). They give **no benefit for CPU-bound work** — CPU throughput is still bounded by core count; VTs there only add scheduling overhead.
+- **Diagnosis**: `jcmd <pid> Thread.dump_to_file -format=json vt.txt` captures VT stacks; JFR events `jdk.VirtualThreadPinned` / `jdk.VirtualThreadSubmitFailed` surface pinning and scheduling failures.
+
+## 10. Bounded vs Unbounded Concurrency — Senior View
+
+"How many threads can this create?" is a capacity-planning question, and the answer differs
+fundamentally between the executors:
+
+| Executor / primitive | Concurrency bound | Failure mode under overload |
+|---|---|---|
+| `newFixedThreadPool(n)` | `n` workers, **unbounded** `LinkedBlockingQueue` | Tasks pile in heap → OOM / unbounded latency, no backpressure signal |
+| `newCachedThreadPool()` | **Unbounded** threads, direct handoff (`SynchronousQueue`) | Platform threads per task → `OutOfMemoryError: unable to create native thread` / OS scheduler thrash |
+| `ThreadPoolExecutor(core, max, boundedQueue, handler)` | `max` workers + bounded queue | Controlled: queue fills → `RejectedExecutionException`/`CallerRuns` → caller slows down (backpressure) |
+| `newVirtualThreadPerTaskExecutor()` | **Unbounded VTs**, unbounded task stream | Each VT is cheap, but 10k concurrent tasks hit the *real* bottleneck — DB pool, API quota, file descriptors — all at once |
+| VT + `Semaphore(permits)` | Explicit `permits` | Permit queue is natural backpressure; callers wait, nothing is dropped silently |
+
+Each row, from `BoundedConcurrencyDemo`:
+
+**Row 1 — unbounded queue (bad)**
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/examples/BoundedConcurrencyDemo.java:14:19"
+```
+
+**Row 2 — unbounded platform threads (bad)**
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/examples/BoundedConcurrencyDemo.java:21:27"
+```
+
+**Row 3 — bounded pool with backpressure (good)**
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/examples/BoundedConcurrencyDemo.java:29:38"
+```
+
+**Row 4 — unbounded virtual threads (bad)**
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/examples/BoundedConcurrencyDemo.java:40:46"
+```
+
+**Row 5 — semaphore-bounded VTs (good)**
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/examples/BoundedConcurrencyDemo.java:48:65"
+```
+
+Senior decision rules:
+
+- **Platform threads are physically bounded** — each costs ~1 MB of stack (`-Xss`) plus an OS thread; a few thousand is the practical ceiling before `unable to create native thread`. So every platform-thread design *must* pick a number: CPU-bound work → `Runtime.getRuntime().availableProcessors()`; I/O-bound → sized from expected blocking ratio, not guessed.
+- **Bound what is scarce, not what is cheap.** Threads used to be the scarce resource → pools bounded them. With VTs the thread is free; the scarce thing moved to *downstream capacity* (HikariCP pool size, external rate limits) → bound that with semaphores/permits instead.
+- **Unbounded queues are hidden unboundedness.** `newFixedThreadPool`'s default `LinkedBlockingQueue` converts a thread bound into a memory bound — a classic senior-interview trap (see broken example `unbounded-thread-creation`).
+- **Little's Law as a sanity check**: needed concurrency $= \text{arrival rate} \times \text{latency}$. At 500 req/s × 200 ms, you need ~100 in-flight requests — trivial for VTs, but if the DB pool is 20 connections, 100 VTs just contend; set permits = pool size.
+- **Prefer `CallerRunsPolicy`** (or semaphore blocking) over rejection: it converts overload into upstream backpressure instead of data loss.
+- **VTs don't make CPU-bound work faster** — bound CPU parallelism to core count regardless of thread flavor.
 
 
 ## Internals

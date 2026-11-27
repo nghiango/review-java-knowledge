@@ -68,7 +68,7 @@ Object creation in Java follows an optimized allocation hierarchy:
 2. **TLAB (Thread-Local Allocation Buffer):** If heap allocation is required, the thread allocates inside
    its dedicated TLAB within Eden using a single pointer-bump instruction without global locks.
 3. **Shared Eden:** If an object exceeds available TLAB space, allocation falls back to synchronized Eden allocation.
-4. **Direct Old Generation:** Large objects or arrays exceeding humongous thresholds bypass Eden and are allocated directly in Old Gen.
+4. **Direct Old Generation:** Large objects or arrays exceeding humongous thresholds bypass Eden and are allocated directly in Old Gen. In G1 a **humongous object** is any allocation ≥ 50% of a region (`-XX:G1HeapRegionSize`, 1–32 MB); each occupies whole regions, is collected only in Full GC or concurrent cleanup, and is a classic source of fragmentation.
 
 ```java
 --8<-- "modules/02-jvm/src/examples/java/lab/jvm/examples/AllocationDemo.java"
@@ -87,9 +87,82 @@ HotSpot uses **Tiered Compilation** to balance immediate application startup wit
 --8<-- "modules/02-jvm/src/examples/java/lab/jvm/examples/BytecodeDemo.java"
 ```
 
+### JIT vs AOT compilation flows
+
+JIT and AOT answer the same question — *when does bytecode become machine code?* — at opposite ends
+of the trade-off spectrum:
+
+JIT flow — everything happens **at runtime**, inside the JVM:
+
+```mermaid
+flowchart TD
+    J1["javac\n.java -> .class bytecode"] --> J2["Class loading\n(Loading -> Linking -> Init)"]
+    J2 --> J3["Interpreter (Tier 0)\n+ profiling counters"]
+    J3 --> J4["C1 compile (Tier 1-3)\nfast, instrumented"]
+    J4 --> J5["C2 / Graal compile (Tier 4)\nprofile-guided optimizations"]
+    J5 --> J6["Code Cache\npeak performance"]
+    J5 -.->|"assumption invalidated\n(new class loaded)"| J3
+```
+
+AOT flow — everything happens **at build time**, before the process ever starts:
+
+```mermaid
+flowchart TD
+    A1["javac\n.java -> .class bytecode"] --> A2["Closed-world analysis\npoints-to reachability from entry points"]
+    A2 --> A3["AOT compile to native code\n+ heap snapshot (pre-initialized objects)"]
+    A3 --> A4["Native executable\nno JVM, no bytecode, no JIT"]
+```
+
+#### What the closed-world assumption costs
+
+GraalVM `native-image` requires every class, method, and field reachable at build time:
+
+- **Reflection, JNI, dynamic proxies, resource loading, serialization** must be declared via
+  reachability metadata (`reflect-config.json`, or automatically via the GraalVM tracing agent /
+  Spring AOT processing). Undeclared reflective access fails at **runtime** with
+  `ClassNotFoundException` — the class was never compiled in.
+- **No dynamic class loading:** a native image cannot load new bytecode at runtime. No hot-deploy,
+  no `ClassLoader.defineClass` plugins, no agents instrumenting at attach time.
+- **A limited JIT still exists:** Substrate VM performs some runtime compilation, but profile-guided
+  speculative optimizations (devirtualization, aggressive inlining from real traffic) are weaker
+  than HotSpot C2 — peak throughput is typically 5–15% lower than a warmed-up JVM.
+
+#### Trade-offs
+
+|| Aspect | JIT (HotSpot JVM) | AOT (GraalVM native image) |
+|---|---|---|---|
+|| **Startup** | Slow: class loading + interpretation + warmup (seconds to minutes) | Fast: tens of ms; classes pre-initialized into the image heap |
+|| **Peak throughput** | Highest: speculative optimizations from live profiling | Lower: no runtime profile feedback (mitigated by PGO builds) |
+|| **Memory footprint** | JVM overhead + Metaspace + Code Cache | ~2–5x smaller RSS; no JIT compiler threads |
+|| **Dynamic features** | Full: reflection, agents, `invokedynamic`, JFR attach | Restricted: must be declared at build time |
+|| **Build** | `javac` + `jar`, seconds | Minutes of points-to analysis; large build memory |
+|| **Best fit** | Long-lived services, batch jobs, high-throughput APIs | Serverless/CLI, autoscaled-to-zero microservices, sidecars |
+
+#### Middle grounds
+
+AOT is not all-or-nothing; the JVM offers partial startup shortcuts:
+
+- **CDS / AppCDS (`-XX:SharedArchiveFile`):** archives loaded and linked class metadata into a
+  mapped file, cutting startup ~30% by skipping class loading work. Dynamic AOT CDS (JEP 514/515,
+  JDK 25) extends this to cached method profiles and compiled code.
+- **Project Leyden:** the umbrella effort standardizing "condensers" that shift computation from
+  runtime to build/deploy time — e.g., AOT-resolved `invokedynamic` call sites.
+- **CRaC (Coordinated Restore at Checkpoint):** snapshots a warmed-up JVM (Linux CRIU) and restores
+  it later — JIT-compiled code included, native-image-level startup without closed-world limits.
+- **Spring AOT processing:** separate from GraalVM — generates bean-definition and reflection
+  metadata code at build time, speeding up startup even on a regular JVM.
+
+#### Interview angle
+
+The classic question — *"Why would a native image be slower than the JVM?"* — tests whether you
+understand that HotSpot's C2 compiler uses **actual** runtime profiles (real branch frequencies,
+real receiver types) to make speculative bets that a closed-world AOT compiler cannot. A warmed
+JVM is not interpreted bytecode; it is machine code specialized to your exact workload.
+
 ## Garbage collection and the generational hypothesis
 
 The **Weak Generational Hypothesis** observes that:
+
 1. Most objects die shortly after allocation.
 2. Objects that survive multiple collections tend to persist for a long time.
 
@@ -106,14 +179,167 @@ The **Weak Generational Hypothesis** observes that:
 ### GC Roots and Reachability
 
 An object is garbage-collected only when it is no longer reachable from any **GC Root**:
+
 - Local variables and parameters on active thread stacks.
 - Active Java threads (`java.lang.Thread`).
 - Static variables on classes loaded by system/live class loaders.
 - JNI (Java Native Interface) global and local references.
 
+The collector performs a **graph traversal** from these roots — every object reached survives;
+everything else is reclaimable, including cycles that only reference each other:
+
+```mermaid
+flowchart TD
+    subgraph Roots["GC Roots"]
+        LV["Local variable\n(thread stack)"]
+        TH["Active Thread\n(Thread.currentThread)"]
+        ST["Static field\n(ClassLoader-held Class<?>)"]
+        JN["JNI global ref\n(native code)"]
+    end
+
+    subgraph Live["Reachable — survives GC"]
+        A["OrderService"]
+        B["Repository"]
+        C["Cache map"]
+        D["Entry"]
+    end
+
+    subgraph Dead["Unreachable — collected"]
+        X["Obj X"]
+        Y["Obj Y"]
+        Z["Obj Z"]
+    end
+
+    LV --> A
+    TH --> A
+    ST --> C
+    JN --> D
+    A --> B
+    C --> D
+
+    X --> Y
+    Y --> X
+    Y --> Z
+```
+
+Key point: objects X, Y, Z form a **cycle**, but with no path from any GC root they are still
+garbage — mark-and-sweep collectors traverse reachability, they do not count references (unlike
+reference counting, which would leak the cycle).
+
 ```java
 --8<-- "modules/02-jvm/src/examples/java/lab/jvm/examples/GcRootsDemo.java"
 ```
+
+### Reference strength: strong, soft, weak, phantom
+
+`java.lang.ref` defines a **reachability ladder** — how strongly a reference protects its referent
+from collection:
+
+| Type | Collected when | Typical use |
+|---|---|---|
+| **Strong** | Never (normal `=` assignment) | Default; OOM rather than collect |
+| **Soft** (`SoftReference`) | GC clears them **only under memory pressure**, before throwing OOM — order is LRU-ish, heuristics per collector | Memory-sensitive caches that should survive until RAM runs out |
+| **Weak** (`WeakReference`) | At the **next GC** once the referent has no strong/soft references | `WeakHashMap` keys, listener maps, canonicalized metadata (interned data) where lifetime follows the key object |
+| **Phantom** (`PhantomReference`) | Enqueued **after** the referent is finalized but before memory is reclaimed; `get()` always returns `null` | Post-mortem cleanup of **external** resources (native memory, file handles) where `finalize()`/`Cleaner` timing matters |
+
+Mechanics:
+
+- **`ReferenceQueue`:** soft/weak/phantom references can be registered with a queue. The GC enqueues
+  the *reference object* when the referent's reachability changes — your code polls the queue to run
+  cleanup logic (e.g., remove dead `WeakHashMap` entries, free the native buffer).
+- **Phantom + `Cleaner`:** `java.lang.ref.Cleaner` (JDK 9+) is a phantom-reference mechanism that
+  runs cleanup on a dedicated thread — safer than `finalize()`, which is deprecated for removal.
+- **`WeakHashMap` pitfall:** keys are weak, **values are strong**. If a value strongly references
+  its key (e.g., a value object holding the key as a field), the entry leaks forever — same pinning
+  problem as the class-loader leak above.
+- **`ThreadLocal`** uses weak keys in `ThreadLocalMap` for the same reason — but the value stays
+  strongly reachable via the `Thread`, which is why `remove()` is still mandatory in pooled-thread
+  environments.
+
+### Memory leaks in a garbage-collected language
+
+A GC collects **unreachable** objects — a leak is an object that is still reachable but no longer
+**useful**. The collector is blind to intent; reachability alone pins memory.
+
+Canonical leak patterns:
+
+| Pattern | Pinning mechanism | Fix |
+|---|---|---|
+| **Unbounded cache / static collection** | `static Map` or `ConcurrentHashMap` grows forever; every entry is a strong ref | Bounded cache with eviction (Caffeine), or `WeakHashMap` with the value-doesn't-reference-key caveat |
+| **Lapsed listeners / callbacks** | Object registers on a long-lived publisher but never unregisters (Spring `ApplicationListener`, observer lists) | `unregister()` in a `@PreDestroy`/close, or weak listener references |
+| **Unclosed resources** | `ResultSet`/`Statement`/`Stream`/connection reachable via pool internals | try-with-resources; pool leak detection (`HikariCP leakDetectionThreshold`) |
+| **`ThreadLocal` in pooled threads** | Value strongly held by the thread that outlives the request | `remove()` in a `finally`; see reference-strength table above |
+| **ClassLoader retention on redeploy** | A single strong ref from a parent loader pins the entire child loader + all its classes | See [ClassLoader leaks](#classloader-leaks-in-modular-applications) |
+| **Inner-class capture** | Non-`static` inner class / anonymous class implicitly holds the enclosing instance | Make nested types `static`; pass explicit dependencies |
+| **`equals`/`hashCode` mutation in hashed collections** | Mutating a key's hash-relevant field makes the entry unreachable to `remove()` but still retained in the bucket | Immutable keys (records) in `HashMap`/`HashSet` |
+| **Heap-pinned natives** | Direct `ByteBuffer`s and Netty buffers are freed only when their tiny heap wrapper is GC'd | `ByteBuffer` pooling, `Reference.reachabilityFence`, explicit `cleaner` |
+
+Each pattern, as a snippet from the compilable `MemoryLeaksDemo`:
+
+**1. Unbounded cache**
+
+```java
+--8<-- "modules/02-jvm/src/examples/java/lab/jvm/examples/MemoryLeaksDemo.java:13:19"
+```
+
+**2. Lapsed listener**
+
+```java
+--8<-- "modules/02-jvm/src/examples/java/lab/jvm/examples/MemoryLeaksDemo.java:21:38"
+```
+
+**3. Unclosed resource**
+
+```java
+--8<-- "modules/02-jvm/src/examples/java/lab/jvm/examples/MemoryLeaksDemo.java:40:47"
+```
+
+**4. `ThreadLocal` in pooled threads**
+
+```java
+--8<-- "modules/02-jvm/src/examples/java/lab/jvm/examples/MemoryLeaksDemo.java:49:59"
+```
+
+**5. ClassLoader retention**
+
+```java
+--8<-- "modules/02-jvm/src/examples/java/lab/jvm/examples/MemoryLeaksDemo.java:61:66"
+```
+
+**6. Inner-class capture**
+
+```java
+--8<-- "modules/02-jvm/src/examples/java/lab/jvm/examples/MemoryLeaksDemo.java:68:78"
+```
+
+**7. Mutable key in a hashed collection**
+
+```java
+--8<-- "modules/02-jvm/src/examples/java/lab/jvm/examples/MemoryLeaksDemo.java:80:97"
+```
+
+**8. Heap-pinned native memory**
+
+```java
+--8<-- "modules/02-jvm/src/examples/java/lab/jvm/examples/MemoryLeaksDemo.java:99:104"
+```
+
+Diagnosis flow:
+
+```mermaid
+flowchart TD
+    S["Heap grows across GC cycles\n(baseline never returns)"] --> H["Heap dump\njcmd <pid> GC.heap_dump"]
+    H --> D["Dominator tree\n(Eclipse MAT / JMC)"]
+    D --> Q{Single object type\ndominates retained heap?}
+    Q -->|yes| P["Path to GC Roots\nshows the pinning collection/listener"]
+    Q -->|no / many small| R["Check ClassLoaders,\nThreadLocals, direct buffers"]
+    P --> F["Fix reachability:\neviction, unregister, remove(), static nested class"]
+    R --> F
+```
+
+Key mental model for interviews: **a memory leak in Java is a lifetime bug, not an allocation bug.**
+The question is never "was it collected?" but "why is it still reachable?" — dominator-tree analysis
+answers that by showing the shortest strong path from a GC root.
 
 ## Error taxonomy: OOM and StackOverflow
 
@@ -160,6 +386,18 @@ jcmd <pid> JFR.start name=profile duration=60s filename=incident.jfr settings=pr
 
 # Trigger immediate on-demand heap dump
 jcmd <pid> GC.heap_dump /tmp/heap.hprof
+
+# Thread dump — detects deadlocks automatically and shows BLOCKED/RUNNABLE stacks
+jcmd <pid> Thread.print            # same output as kill -3 <pid> / SIGQUIT
+
+# Unified GC logging at startup (replaces legacy -XX:+PrintGC* / -verbose:gc)
+java -Xlog:gc*=info:file=gc.log:time,uptime,level,tags -Xlog:safepoint=info ...
+
+# Native Memory Tracking — the only way to see off-heap consumption (start with it on)
+java -XX:NativeMemoryTracking=summary ...
+jcmd <pid> VM.native_memory summary          # totals per category
+jcmd <pid> VM.native_memory baseline         # then later:
+jcmd <pid> VM.native_memory summary.diff     # leak growth between baselines
 ```
 
 
@@ -193,6 +431,7 @@ flowchart TD
 #### Class initialization triggers
 
 A class is **initialized** only upon its first active use:
+
 - Creating a new instance (`new`).
 - Accessing or modifying a static field (except `static final` compile-time constants).
 - Invoking a static method.
@@ -301,13 +540,38 @@ Concurrent garbage collectors (G1, ZGC, Shenandoah) track object reachability vi
 #### Remembered Sets (RSet) and Card Tables
 
 To collect the Young Generation without scanning the entire multi-gigabyte Old Generation:
+
 - The heap is divided into 512-byte memory **Cards**.
 - When an Old Generation object writes a reference to a Young Generation object, a JIT-compiled **Write Barrier** marks the card as **dirty** in the **Card Table**.
 - During Minor GC, the collector scans only dirty cards in the Card Table / Remembered Set (RSet) as supplemental GC roots.
 
+#### Premature promotion and tenuring
+
+Objects promote from Survivor to Old Gen after surviving `MaxTenuringThreshold` minor GCs
+(default 15) — but they can also promote **early** when Survivor space overflows or allocation
+rates spike:
+
+- **Premature promotion:** short-lived objects land in Old Gen and die there — invisible to cheap
+  minor GCs, they accumulate until an expensive old-generation (or full) collection. Symptoms:
+  high old-gen growth rate with a low live-set, elevated promotion rate in GC logs.
+- **Causes:** undersized Survivor/Eden (`-XX:SurvivorRatio`), allocation bursts exceeding minor-GC
+  cadence, humongous allocations going straight to Old Gen.
+- **Fix:** enlarge young gen (`-Xmn` or `NewRatio`), reduce allocation rate in hot paths
+  (object pooling is a last resort — prefer allocation-light code), avoid explicit `System.gc()`
+  calls (`-XX:+DisableExplicitGC` in libraries you control... carefully — it also suppresses
+  `ByteBuffer` cleaner-driven GCs).
+
+#### Compressed oops and the 32 GB threshold
+
+References are 8-byte pointers by default, but below 32 GB heap HotSpot uses **compressed oops**
+(4-byte, with shift-based decoding) and compressed class pointers — roughly halving per-reference
+memory. The practical consequence: **a 40 GB heap stores less live data than a 31 GB heap** for
+reference-heavy graphs. Crossing 32 GB should be a deliberate decision, not a casual `-Xmx` bump.
+
 #### Safepoints and thread coordination
 
 During operations requiring global consistency (STW pause phases, heap dumps, thread dumps, revoking biased locks):
+
 - The JVM issues a **Safepoint Request**.
 - Every compiled method contains periodic **Safepoint Poll** instructions (e.g., at method return and loop back-edges).
 - Threads poll the safepoint page; upon detecting a safepoint, each thread saves its register state and halts in a safe execution state.

@@ -8,7 +8,13 @@
 
 --8<-- "docs/topics/core-java/concepts/immutability-java21-data-types.md"
 
+--8<-- "docs/topics/core-java/concepts/records-sealed-pattern-matching.md"
+
 --8<-- "docs/topics/core-java/concepts/string-stringbuilder-stringbuffer.md"
+
+--8<-- "docs/topics/core-java/concepts/static-and-pass-by-value.md"
+
+--8<-- "docs/topics/core-java/concepts/var-java-time.md"
 
 --8<-- "docs/topics/core-java/concepts/final-finally-finalize.md"
 
