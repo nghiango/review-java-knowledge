@@ -127,24 +127,111 @@ Break **any one** Coffman condition and deadlock is impossible — global lock o
 the circular wait, which is why it's the standard answer (see broken example
 `lock-ordering-deadlock`).
 
-## 6. Coordination Utilities
+### Deadlock — problem and fix
 
-| Utility | Semantics | Reusable? | Typical use |
-|---|---|---|---|
-| `CountDownLatch(n)` | One-shot gate: `await()` unblocks when count reaches 0 | No — single use | Wait for N workers to finish startup; "go" signal to N racers |
-| `CyclicBarrier(n)` | All N parties wait until everyone arrives, then all proceed and the barrier resets | Yes — cycles | Parallel phases: N threads sync at each iteration boundary |
-| `Phaser` | Generalized barrier with dynamic party registration/deregistration and phase numbers | Yes | Fork/join trees where participants vary per phase |
-| `Semaphore(n)` | N permits; `acquire()` blocks when exhausted | Yes | Bounding concurrent access (see §10), producer throttling |
-| `Exchanger` | Two threads swap objects at a rendezvous point | Yes | Double-buffered pipelines, genetic algorithms |
+**Problem** — `transfer(A→B)` and `transfer(B→A)` acquire the same two monitors in opposite order,
+and an external call is made while holding both (which lengthens the race window):
 
 ```java
---8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/questions/Q13CoordinationUtilitiesExample.java:10:26"
+--8<-- "modules/03-concurrency/broken-examples/lock-ordering-deadlock/AccountTransferService.java:15:25"
 ```
 
-Choosing between them: **`CountDownLatch` = wait for completion** (one-shot, asymmetric),
-**`CyclicBarrier` = wait for each other** (symmetric, resets), **`Semaphore` = wait for a permit**
-(resource gate). The classic mistake is reaching for `synchronized`/`wait`/`notify` to rebuild
-these — never do that in interviews or production.
+**Fix** — three combined techniques from `DeadlockFreeTransferService`: canonical lock ordering
+(lower `accountId` first, so every thread takes locks in the same sequence), bounded `tryLock`
+(a timeout converts a hang into a retryable failure), and the notification moved *outside* the
+critical section:
+
+```java
+--8<-- "modules/03-concurrency/src/main/java/lab/concurrency/lockordering/DeadlockFreeTransferService.java:30:54"
+```
+
+```java
+--8<-- "modules/03-concurrency/src/main/java/lab/concurrency/lockordering/DeadlockFreeTransferService.java:70:85"
+```
+
+### Livelock — problem and fix
+
+**Problem** — workers that back off and retry at a *fixed* cadence stay synchronized: each
+releases, sleeps the same duration, re-collides. Threads show `RUNNABLE` (unlike deadlock) and the
+CPU burns without progress:
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/examples/LivenessFailuresDemo.java:18:33"
+```
+
+**Fix** — randomized jitter desynchronizes the retries:
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/examples/LivenessFailuresDemo.java:35:51"
+```
+
+### Starvation — problem and fix
+
+**Problem** — a `synchronized` monitor has no FIFO guarantee: HotSpot "barging" favors recently
+arrived contenders, so a long-waiting thread can lose to fresh arrivals indefinitely:
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/examples/LivenessFailuresDemo.java:54:59"
+```
+
+**Fix** — `new ReentrantLock(true)` queues waiters in arrival order; every waiter is guaranteed
+acquisition (at the cost of some throughput):
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/examples/LivenessFailuresDemo.java:62:71"
+```
+
+## 6. Coordination Utilities
+
+The mental model that makes these click: **who waits, and for what?**
+
+| Utility | Who waits? | For what? | Reusable? | Typical use |
+|---|---|---|---|---|
+| `CountDownLatch(n)` | One (or few) waiter threads | N *events* happening anywhere | No — one-shot | Wait for all services to report "ready"; starting gun |
+| `CyclicBarrier(n)` | All N parties — for each other | Everyone reaching the same point | Yes — resets each round | Sync N workers at each iteration boundary |
+| `Phaser` | Registered parties | Current phase completing | Yes — phases advance | Parties join/leave between rounds (tournaments, varying fan-out) |
+| `Semaphore(n)` | Any thread wanting a permit | A free *slot* on a bounded resource | Yes | Cap concurrency vs a DB pool/API quota (see §10) |
+| `Exchanger` | Exactly 2 threads | The partner arriving to swap | Yes | Double-buffered producer/consumer pipelines |
+
+**`CountDownLatch` — asymmetric, one-shot.** The waiter doesn't care *which* threads count down:
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/examples/CoordinationDemo.java:15:28"
+```
+
+**`CyclicBarrier` — symmetric, resetting.** Each of N workers calls `await()`; the last arrival
+releases everyone *and* resets the barrier for the next round. `BrokenBarrierException` is the
+fail-fast: one party dying releases all waiters instead of deadlocking them:
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/examples/CoordinationDemo.java:30:49"
+```
+
+**`Phaser` — the general form.** A barrier whose party count can grow/shrink and that tracks
+numbered phases; `CountDownLatch` ≈ phaser with N arriving once, `CyclicBarrier` ≈ phaser with
+fixed parties. Reach for it only when participants vary across phases:
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/examples/CoordinationDemo.java:51:63"
+```
+
+**`Semaphore` — not a barrier at all.** Threads don't rendezvous; they wait for a *resource slot*.
+This is the standard answer to "how do I bound concurrency without a fixed thread pool":
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/examples/CoordinationDemo.java:65:77"
+```
+
+**`Exchanger` — the niche two-party swap.** Rare, but it's the clean answer for double-buffered
+pipelines: producer and consumer exchange full/empty buffers at a rendezvous:
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/examples/CoordinationDemo.java:79:89"
+```
+
+The classic mistake is reaching for `synchronized`/`wait`/`notify` to rebuild these — never do
+that in interviews or production; `wait`/`notify` exists for conditions tied to a monitor's state,
+not for counting, rendezvous, or permits.
 
 ## 7. Thread Pools & Executors
 
@@ -176,6 +263,38 @@ flowchart LR
 | `SynchronousQueue` | Zero capacity: direct handoff producer→consumer | Pool rejects immediately once all workers busy (`newCachedThreadPool` uses this on purpose) |
 | `PriorityBlockingQueue` | Tasks ordered by `Comparator`/priority | Unbounded; a flood of low-priority work can starve... nothing — it reorders, doesn't bound |
 | `DelayedWorkQueue` | For `ScheduledThreadPoolExecutor`; head = next due task | Internal to scheduled executors |
+
+Each flavor, from `BlockingQueueDemo`:
+
+**Unbounded `LinkedBlockingQueue`** — `maxPoolSize` never engages:
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/examples/BlockingQueueDemo.java:18:24"
+```
+
+**Bounded `ArrayBlockingQueue`** — queue fills, workers max out, rejection policy fires:
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/examples/BlockingQueueDemo.java:26:33"
+```
+
+**`SynchronousQueue`** — zero-capacity direct handoff; `offer()` fails without a waiting consumer:
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/examples/BlockingQueueDemo.java:35:53"
+```
+
+**`PriorityBlockingQueue`** — drains by priority, not FIFO:
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/examples/BlockingQueueDemo.java:55:74"
+```
+
+**`DelayedWorkQueue`** — time-ordered heap behind `ScheduledThreadPoolExecutor`:
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/examples/BlockingQueueDemo.java:76:82"
+```
 
 ## 8. Asynchronous Pipelines with CompletableFuture
 
