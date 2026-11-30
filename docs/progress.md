@@ -2,6 +2,21 @@
 
 `⬜` Not started · `🟨` In progress · `✅` Complete · `—` Not applicable
 
+## Documentation follow-up
+
+Spring Boot concepts expanded with entry-point/scanning behavior, profiles and config imports,
+startup diagnostics, probe semantics, local infrastructure integration, and Boot 3.5 corrections.
+Spring Core concepts expanded with bean registration/selection, lifecycle extension points, AOP
+advice, event delivery boundaries, conditions/Environment, and circular-dependency corrections.
+Spring Transactions concepts expanded with proxy/default boundaries, propagation outcomes,
+isolation scenarios, read-only/timeouts, async/template boundaries, event durability, and corrected
+propagation/completion diagrams. Strict documentation verification remains pending in this environment
+until MkDocs is available.
+Spring Security concepts expanded with chain selection/defaults, sessions and OAuth2/OIDC,
+JWT lifecycle/authority mapping, method security, async identity propagation, production defenses,
+and negative-test guidance. Corrected password-hashing and CSRF/context explanations; strict docs
+verification remains pending.
+
 ## Baseline
 
 | # | Topic | Type | Theory | Q&A | Broken | Correct | Tests | Scenario | Docs |
