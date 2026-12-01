@@ -201,9 +201,9 @@ sequenceDiagram
     Note over DB: DDL acquires ACCESS EXCLUSIVE lock on customers table
     Pod1->>Table: INSERT INTO flyway_schema_history (version, checksum, success)
     Pod1->>DB: COMMIT Transaction
-    Note over Table: Lock released; Pod 2 unblocks
+    Note over Table: Lock released, Pod 2 unblocks
 
-    Pod2->>Table: Re-reads history table; sees V2 already applied
+    Pod2->>Table: Re-reads history table, sees V2 already applied
     Pod2->>DB: COMMIT Transaction (No-op)
 ```
 
@@ -246,7 +246,7 @@ sequenceDiagram
     Green-->>Client: 200 OK
 
     Note over Blue: Blue Target Group begins Deregistration Delay (30s)
-    Note over Blue: Existing in-flight requests finish; idle connections closed
+    Note over Blue: Existing in-flight requests finish, idle connections closed
 ```
 
 #### Layer 7 Request Multiplexing vs Layer 4 Connection Pinning

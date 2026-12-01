@@ -123,7 +123,7 @@ in their linked cases; this case composes them into an accountable order workflo
         Customer->>API: Retry same operation
         API->>DB: Retrieve committed result
         Relay->>DB: Recover unpublished intent
-        Relay->>Kafka: Publish; duplicate send possible
+        Relay->>Kafka: Publish, duplicate send possible
         Kafka->>Workflow: Deduplicated local transition and next intent
     ```
 

@@ -265,9 +265,9 @@ extreme admission → regional ownership → disaster recovery → operational v
         API-->>Buyer: Reservation or durable pending contract
         Relay->>DB: Recover committed event intent
         Relay->>Kafka: Publish with stable event identity
-        Kafka->>Order: Reservation created; duplicates possible
+        Kafka->>Order: Reservation created, duplicates possible
         Order->>Order: Commit inbox and order transition
-        Order->>PSP: Stable payment operation; no open DB transaction
+        Order->>PSP: Stable payment operation, no open DB transaction
         PSP-->>Order: Verified result or unknown outcome
         Order->>DB: Durable confirmation, reconciliation, or release workflow
     ```
@@ -423,9 +423,9 @@ extreme admission → regional ownership → disaster recovery → operational v
 
     ```mermaid
     stateDiagram-v2
-        PENDING_PAYMENT --> PAID: Verified eligible payment; conditional transition wins
+        PENDING_PAYMENT --> PAID: Verified eligible payment, conditional transition wins
         PENDING_PAYMENT --> PAYMENT_REVIEW: Outcome uncertain near deadline
-        PENDING_PAYMENT --> CANCELLED: Eligible expiry; conditional transition wins
+        PENDING_PAYMENT --> CANCELLED: Eligible expiry, conditional transition wins
         PAYMENT_REVIEW --> PAID: Reconciliation confirms eligible success
         PAYMENT_REVIEW --> CANCELLED: Policy permits release after resolution
         CANCELLED --> REFUND_PENDING: Verified late success

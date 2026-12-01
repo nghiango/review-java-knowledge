@@ -196,6 +196,8 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
     
     By overriding `determineCurrentLookupKey()`, it checks `TransactionSynchronizationManager.isCurrentTransactionReadOnly()`: routing read-only transactions to read replicas and write transactions to the primary database.
 
+    **Common Mistake:** using the routing `DataSource` without a `LazyConnectionDataSourceProxy`. The transaction manager borrows the connection before it publishes the read-only flag, so every transaction goes to the primary. [Concepts](/topics/spring-transactions/concepts.md#9-multiple-data-sources)
+
     ??? example "Example"
         ```java
         --8<-- "modules/07-spring-transactions/src/examples/java/lab/springtransactions/questions/Q16ReadOnlyRoutingDataSourceExample.java"
@@ -244,6 +246,8 @@ Four levels of interview questions covering `@Transactional` proxy mechanics, pr
     `ChainedTransactionManager` commits transactions sequentially in a best-effort 1PC pattern.
     
     It does **not** provide genuine 2PC/XA atomicity. If the first resource commits and the second resource fails during commit, the first commit cannot be rolled back, resulting in permanent data inconsistency across databases.
+
+    A PostgreSQL test of exactly this window (billing commits, then the orders commit fails on a deferred constraint) is in [Concepts: multiple data sources](/topics/spring-transactions/concepts.md#9-multiple-data-sources).
 
     ??? example "Example"
         ```java

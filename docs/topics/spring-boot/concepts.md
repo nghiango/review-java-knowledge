@@ -58,6 +58,199 @@ In Spring Boot 3.x, auto-configuration classes are registered in:
 
 Each auto-configuration class is annotated with `@AutoConfiguration` and guarded by conditional annotations.
 
+### Chart 1: library author — how to define a starter
+
+Imagine publishing a payment-client library so applications do not each have to wire it manually.
+These are **development and packaging steps**, not bean creation at startup:
+
+```mermaid
+flowchart TD
+    Client["A1. Provide ExternalPaymentClient"] --> Settings["A2. Define PaymentClientProperties"]
+    Settings --> Config["A3. Write PaymentClientAutoConfiguration: factory, registration, conditions"]
+    Config --> Package["A4. Add imports resource and package the starter"]
+    Package --> Published["Output: reusable artifacts for the application developer"]
+```
+
+Follow the matching example steps immediately below:
+[A1 Client](#a1-provide-the-client) → [A2 Settings](#a2-define-the-settings) →
+[A3 Factory](#a3-write-the-default-factory) → [A4 Packaging](#a4-package-the-starter).
+
+### Example A: create a payment starter — library author's work
+
+**Goal:** publish a reusable default wiring recipe. These steps match Chart 1's A1–A4;
+no consuming application is started yet.
+
+Typical packaging separates responsibilities:
+
+| Artifact | Contains | Memory cue |
+|---|---|---|
+| Payment client library | The client implementation/API | **Capability** |
+| Autoconfigure JAR | `@AutoConfiguration`, `@Bean` factories, conditions, and imports resource | **Wiring recipe** |
+| Starter | Dependencies bringing the library and autoconfiguration together | **Convenient bundle** |
+
+The imports resource lives at
+`META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` inside the
+published autoconfigure JAR. Each entry is a fully qualified configuration class name.
+The autoconfigure and starter artifacts can be combined for a small library; the separation above
+makes it easier to use the configuration without adopting the entire dependency bundle.
+
+**Not enough:** adding `@AutoConfiguration` to a class does not by itself make a library discoverable.
+Publish the imports resource too. Do not require applications to component-scan your library packages.
+
+#### A1 Provide the client
+
+```java
+--8<-- "modules/05-spring-boot/src/main/java/lab/springboot/autoconfigoverride/ExternalPaymentClient.java:3:17"
+```
+
+This class stores an endpoint and observability flags; it does not perform a real payment call in
+this lab. It has no Spring stereotype. Without registration, it is just a class — Spring does not
+instantiate every class found in dependency JARs.
+
+#### A2 Define the settings
+
+```java
+--8<-- "modules/05-spring-boot/src/main/java/lab/springboot/autoconfigoverride/PaymentClientProperties.java:5:14"
+```
+
+`@ConfigurationProperties` describes binding from `payment.client.*`. The compact constructor
+supplies an endpoint fallback; primitive booleans default to false when not provided. Registration
+happens in the next step, through `@EnableConfigurationProperties`.
+
+#### A3 Write the default factory
+
+```java
+--8<-- "modules/05-spring-boot/src/main/java/lab/springboot/autoconfigoverride/PaymentClientAutoConfiguration.java:8:18"
+```
+
+Read it as a sentence: **register payment settings; if the application has no client bean, create
+one from those settings**. The factory-method parameter is itself injected by Spring. The method
+name supplies the default bean name `externalPaymentClient`; the return type supplies the missing-bean
+check's inferred type.
+
+#### A4 Package the starter
+
+In a published autoconfigure artifact, create the resource at:
+
+```text
+src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports
+```
+
+Its contents for these classes would be this single line:
+
+```text
+lab.springboot.autoconfigoverride.PaymentClientAutoConfiguration
+```
+
+The starter's dependency metadata then brings in both this artifact and the client library. The
+application adds that starter dependency; it does not need to scan the library package.
+
+**Repository boundary:** this module currently demonstrates the configuration through explicit
+`ApplicationContextRunner` imports in its tests; it does not contain this imports resource or publish
+a separate payment starter. The resource above is the concrete packaging step needed to turn these
+classes into discoverable library auto-configuration, not a claim that the artifact already exists.
+
+**End of library-author work:** publish the client/autoconfigure artifacts and starter dependency
+bundle. The application developer uses those artifacts; they do not repeat Steps 1–4.
+
+### Chart 2: application developer — use the starter and follow injection
+
+**Starting point:** Example A's starter has been packaged and published. B1–B3 show consuming it;
+B4 is the optional customization branch.
+
+```mermaid
+flowchart TD
+    Dependency["B1. Add published starter dependency"] --> YAML["B2. Supply payment.client settings"]
+    YAML --> Service["B3. Declare PaymentProcessingService constructor dependency and start application"]
+    Service --> Discover["Boot discovers the imported auto-configuration"]
+    Discover --> Conditions{"Configuration conditions match?"}
+    Conditions -->|No| Skip["Skip default; dependency fails if no other client exists"]
+    Conditions -->|Yes| Custom{"B4. Optional custom client registered?"}
+    Custom -->|Yes| User["Default backs off; select custom definition"]
+    Custom -->|No| Default["Register default client definition"]
+    User --> Resolve["B3 runtime: BeanFactory obtains or creates the selected client"]
+    Default --> Resolve
+    Resolve --> Inject["B3 runtime: inject client into service constructor"]
+    Inject --> Ready["Service ready to use the client"]
+```
+
+Follow the matching example steps immediately below:
+[B1 Dependency](#b1-add-the-dependency) → [B2 Settings](#b2-configure-the-client) →
+[B3 Constructor and runtime flow](#b3-declare-the-dependency-and-follow-injection) →
+[B4 Optional override](#b4-optionally-override-the-client).
+
+### Example B: use the payment starter — application developer's work
+
+The library author supplies the recipe; the application supplies settings and dependencies.
+The numbered runtime trace in B3 expands the discovery/creation/injection nodes in Chart 2.
+These charts omit filtering/sorting internals, covered later. A lazy/prototype scope can change
+creation timing; this walkthrough assumes ordinary non-lazy singleton beans.
+
+#### B1 Add the dependency
+
+Add the library author's starter artifact to the application's Gradle/Maven dependencies. Its
+transitive dependencies bring in the client class, configuration class, and imports resource.
+This lab does not publish coordinates for a payment starter, so no installable dependency is implied.
+
+#### B2 Configure the client
+
+Put non-secret settings in the consuming application's `application.yml`:
+
+```yaml
+payment:
+  client:
+    base-url: https://payments.example.invalid
+    enable-metrics: true
+    enable-tracing: true
+```
+
+The URL is an illustrative placeholder, not a live payment endpoint.
+
+#### B3 Declare the dependency and follow injection
+
+The managed application service only declares what it needs:
+
+```java
+--8<-- "modules/05-spring-boot/src/main/java/lab/springboot/autoconfigoverride/PaymentProcessingService.java:5:16"
+```
+
+Ensure this service is in the application's component-scan scope or explicitly imported. At startup:
+
+1. Boot discovers `PaymentClientAutoConfiguration` from the imports resource.
+2. It registers/binds `PaymentClientProperties`; the settings above produce the placeholder URL
+   and two `true` flags.
+3. No custom client exists, so the default client definition is registered.
+4. The bean factory calls the client factory with the bound properties when the client is needed.
+5. To construct `PaymentProcessingService`, it supplies that managed client to the constructor.
+6. `isObservabilityEnabled()` returns **true** because both flags are true.
+
+There is no call to `new ExternalPaymentClient(...)` in the consuming service and no need for
+`@Autowired` on its sole constructor. The **factory creates** the client; **constructor injection
+connects** it to the service.
+
+#### B4 Optionally override the client
+
+The existing test includes this user configuration:
+
+```java
+--8<-- "modules/05-spring-boot/src/test/java/lab/springboot/autoconfigoverride/PaymentClientAutoConfigurationTest.java:46:52"
+```
+
+If the consuming application registers an equivalent configuration, its `customPaymentClient` bean
+makes the auto-configured factory back off. The same service constructor now receives the custom
+client, even though its bean name differs: the condition checks the **type**, not only the name.
+The custom factory supplies its own endpoint/flags, so it does not automatically use the YAML settings.
+
+| Application supplies | Client injected into the service | Observability result |
+|---|---|---|
+| Settings above; no custom client | Default factory's client using those settings | `true` |
+| Neither settings nor custom client | Default endpoint from the properties constructor; flags false | `false` |
+| Registered custom configuration above | User-created client; default factory backs off | `true` |
+| No discovered/imported auto-configuration and no custom client | No candidate; required constructor injection fails | Service cannot be created |
+
+The existing tests exercise default creation and user override with explicit auto-configuration
+registration. They do not verify starter packaging/discovery or the complete YAML-to-service flow.
+
 ### Remember the roles: configuration, factory, gate
 
 Think of a payment-client auto-configuration as a recipe:
@@ -172,6 +365,42 @@ someone edited. Do not print secrets while inspecting the environment.
 - Example: activating `prod` can select a real notification adapter while `local` selects a
   development adapter. Ensure overlapping profiles do not accidentally register both candidates.
 
+### Example: one production profile activates a group
+
+Put the group definition in the base `application.yml`, **not** in `application-production.yml`:
+
+```yaml
+spring:
+  profiles:
+    group:
+      production:
+        - proddb
+        - prodmetrics
+```
+
+Activate the group name at deployment:
+
+```bash
+java -jar app.jar --spring.profiles.active=production
+```
+
+The effective active profiles include **`production`, `proddb`, and `prodmetrics`**:
+
+| Profile | Example configuration / bean selected |
+|---|---|
+| `production` | `application-production.yml`: shared production settings |
+| `proddb` | `application-proddb.yml`: production datasource settings; `@Profile("proddb")` beans become eligible |
+| `prodmetrics` | `application-prodmetrics.yml`: production metrics/export settings; `@Profile("prodmetrics")` beans become eligible |
+
+**Memory cue:** a group is a shortcut for activating related profiles, not a new scope or an
+inheritance mechanism. All three profiles are active; the group name does not disappear after
+expansion. Group membership does not instantiate a database or metrics exporter by itself — their
+normal dependencies, configuration, and conditions must still be satisfied.
+
+Avoid assigning the same property in several group members unless you deliberately understand the
+config-data override order. Prefer each profile to own a distinct concern, and obtain database
+credentials from external secret configuration rather than committing them in a profile file.
+
 ### Config imports and secrets
 
 `spring.config.import=optional:file:./local.properties` imports an additional local file; missing
@@ -182,6 +411,84 @@ A required import should fail startup if missing.
 (for example, a file named `spring.datasource.password`). Mount secrets through the deployment
 platform; do not commit them into `application-prod.yml`. Imports participate in config-data
 precedence, and imported values take precedence over the document that imports them.
+
+#### Example 1: optional settings on your laptop
+
+Imagine the application is launched from a directory containing the JAR and an optional local file.
+In packaged `application.yml`, declare:
+
+```yaml
+spring:
+  config:
+    import: optional:file:./local.properties
+
+app:
+  billing:
+    tax-percent: 5.0
+```
+
+Your **untracked** `local.properties` can contain a non-secret developer override:
+
+```properties
+app.billing.tax-percent=8.5
+```
+
+| Situation | Result |
+|---|---|
+| Local file exists with this value | `app.billing.tax-percent` becomes `8.5` unless a higher-priority source overrides it |
+| Local file is absent | Startup continues; the value stays `5.0` unless overridden elsewhere |
+| Remove `optional:` and the file is absent | Startup fails because a required import is missing |
+
+`file:./local.properties` is relative to the process's **working directory**, not necessarily the
+JAR's directory. Running the same JAR from another directory can therefore find a different file.
+`optional:` tolerates absence; it does not mean all malformed content or binding errors are ignored.
+
+#### Example 2: production database password mounted as a file
+
+The repository contains the import declaration and non-secret datasource settings, but **no real
+password**. In `application-production.yml`, declare:
+
+```yaml
+spring:
+  config:
+    import: configtree:/run/secrets/
+```
+
+At deployment, the platform mounts this directory **inside the application container**:
+
+```text
+/run/secrets/
+├── spring.datasource.username
+└── spring.datasource.password
+```
+
+Each file contains only its property value — not a `key=value` line. For example,
+`spring.datasource.username` contains the application's database username; the password file
+contains the secret supplied by the deployment platform. No password is shown or stored in this example.
+
+The flow is:
+
+1. Start the application with the `production` profile active.
+2. Boot reads `application-production.yml` and follows the config-tree import.
+3. The filenames become property keys; file contents become their values.
+4. Datasource auto-configuration consumes those properties along with the configured JDBC URL.
+5. The application opens connections without needing the password embedded in its JAR or Git history.
+
+**Important boundaries:**
+
+- `configtree:` reads mounted files; it does not contact a secret manager or create the mount.
+  Kubernetes/Docker/the deployment platform must supply it with suitable permissions.
+- Without `optional:`, a missing import directory fails startup. An existing but empty directory
+  does **not** prove every required key exists; validate required settings and test startup failures.
+- Imported values override their importing document, but higher-priority sources such as environment
+  variables or command-line properties can still override them.
+- Changing the file does not automatically rebind an existing datasource or refresh its connections.
+  Define a supported rotation/restart process instead of assuming live secret reload.
+- Keep local override files out of version control and never log bound credentials. Base64-encoded
+  secret storage alone is not encryption or access control.
+
+**Memory cue:** `file:` loads a configuration document; `configtree:` turns **filenames into keys**
+and **file contents into values**. `optional:` controls whether a missing location is acceptable.
 
 **Trade-off:** profiles are useful for environment roles, but many profile combinations become hard
 to reason about. Prefer typed properties for adjustable values and avoid putting secrets on the
@@ -320,6 +627,12 @@ Excluding an auto-configuration (through `@SpringBootApplication(exclude=...)` o
 `spring.autoconfigure.exclude`) disables that entire recipe. Prefer a custom bean for one
 replacement; use exclusion when you deliberately own the whole subsystem. Exclusion can remove
 supporting beans as well as the one you wanted to replace.
+
+**Example: a second database.** Declaring your own `DataSource` beans makes Boot's datasource
+auto-configuration back off, so you then own the pools, the transaction managers, and (with JPA) the
+entity manager factories. Mark one of each `@Primary`. See
+[Spring Transactions: multiple data sources](../spring-transactions/concepts.md#9-multiple-data-sources)
+for the tested setup and its transaction pitfalls.
 
 ### Startup time vs readiness
 

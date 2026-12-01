@@ -22,7 +22,7 @@ sequenceDiagram
     Shoppers->>Service: POST /orders (High Volume Traffic)
     Note over Service: Code tags 'orders.placed' with user_id and email!
     Note over Service: 500,000 unique meters allocated in MeterRegistry
-    Note over Service: Heap utilization hits 98%; Full GC pauses reach 8 seconds!
+    Note over Service: Heap utilization hits 98%, Full GC pauses reach 8 seconds!
     Prometheus->>Service: GET /actuator/prometheus (Periodic 15s Scrape)
     Note over Service: Actuator attempts to serialize 500,000 lines of OpenMetrics text (80 MB!)
     Service--xPrometheus: HTTP Scrape Times Out (> 10s deadline)

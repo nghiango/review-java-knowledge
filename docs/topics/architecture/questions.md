@@ -350,7 +350,11 @@ Comprehensive, battle-tested interview questions exploring software architecture
        - *Cons*: Highest risk of accidental data leakage if an engineer forgets `WHERE tenant_id = :id`. Mitigated in production using PostgreSQL Row-Level Security (RLS) or Hibernate `@TenantId` paired with a verified `TenantContextHolder`.
 
     ??? example "Example"
+        ```java
         --8<-- "modules/28-architecture/src/examples/java/lab/architecture/questions/Q25MultiTenantIsolationStrategiesExample.java"
+        ```
+
+        This example simulates the shared-table model in memory. A tested database-per-tenant implementation (runtime registration, fail-closed context, PostgreSQL isolation checks) is in [Spring Transactions: dynamic data sources](/topics/spring-transactions/concepts.md#10-dynamic-data-sources-database-per-tenant).
 <!-- --8<-- [end:senior] -->
 
 ---

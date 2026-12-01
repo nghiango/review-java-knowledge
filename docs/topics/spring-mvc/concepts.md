@@ -6,17 +6,52 @@ Understanding Spring MVC core concepts and architectural components is essential
 
 Spring MVC is centered around a front-controller named `DispatcherServlet`. The front controller acts as the single entry point for all HTTP requests, coordinating request routing, handler mapping, parameter binding, interceptors, view resolution, and error translation.
 
+The chart shows a **successful synchronous REST request**. Solid arrows show processing order;
+dashed arrows show a helper used during argument resolution.
+
 ```mermaid
-flowchart LR
-    Client([HTTP Client]) -->|1. Request| DS[DispatcherServlet]
-    DS -->|2. Get Handler| HM[HandlerMapping]
-    HM -->|3. HandlerExecutionChain| DS
-    DS -->|4. Invoke Handler| HA[HandlerAdapter]
-    HA -->|5. Execute Controller| C[Controller]
-    C -->|6. Return Response / DTO| HA
-    HA -->|7. HttpMessageConverter| DS
-    DS -->|8. HTTP Response| Client
+flowchart TD
+    Request["HTTP request reaches DispatcherServlet"] --> Mapping["1. HandlerMapping finds controller method and returns HandlerExecutionChain"]
+    Mapping --> Pre["2. DispatcherServlet calls HandlerInterceptor.preHandle"]
+    Pre --> Adapter["3. Select HandlerAdapter and invoke handle"]
+    Adapter --> Args["4. HandlerMethodArgumentResolver implementations resolve method arguments"]
+    Args -.->|"For @RequestBody"| Read["HttpMessageConverter reads JSON into request DTO"]
+    Read -.->|"Supplies converted argument"| Args
+    Args --> Controller["5. Invoke controller with resolved arguments"]
+    Controller --> Return["6. HandlerMethodReturnValueHandler processes returned value"]
+    Return --> Write["For response bodies: HttpMessageConverter writes DTO as JSON"]
+    Write --> AdapterDone["HandlerAdapter returns to DispatcherServlet"]
+    AdapterDone --> Post["7. HandlerInterceptor.postHandle"]
+    Post --> Complete["8. HandlerInterceptor.afterCompletion"]
+    Complete --> Response["Servlet processing returns toward the client"]
 ```
+
+### Connect the chart to a concrete request
+
+Imagine `POST /users` with a JSON body and an `X-Request-ID` header. The selected controller accepts
+`@RequestBody CreateUserRequest` and `@RequestHeader("X-Request-ID") String requestId`, then returns
+a response DTO from a `@RestController` method:
+
+| Chart step | What actually happens |
+|---|---|
+| **1 — Mapping** | `RequestMappingHandlerMapping` selects the method matching `/users` and POST, plus applicable interceptors |
+| **2 — Interception** | `preHandle` can inspect the selected handler; the controller has not run and MVC has not resolved its arguments yet |
+| **3 — Adapter** | `RequestMappingHandlerAdapter` coordinates argument resolution, method invocation, and return-value handling |
+| **4 — Arguments** | One resolver obtains the header; the request-body resolver delegates JSON reading to a message converter, commonly Jackson-backed |
+| **5 — Controller** | Spring calls the method with the constructed request DTO and header value |
+| **6 — Return value** | A return-value handler recognizes response-body semantics and delegates DTO serialization to a message converter |
+| **7–8 — Completion** | Control returns to the servlet, which invokes successful-path interceptor callbacks |
+
+**Important:** argument resolvers and return-value handlers work *inside the adapter's invocation*;
+they are not separate servlet filters. A header/path parameter generally does not need a message
+converter. The same converter infrastructure can serve two directions: **JSON → DTO** before the
+controller, and **DTO → JSON** after it.
+
+For a REST response, body writing normally happens **before `postHandle`**; that hook is not a safe
+place to rewrite an already-serialized response. For an HTML-view controller, return-value handling
+instead produces a model/view; view resolution and rendering normally occur after `postHandle` and
+before `afterCompletion`. Exceptions, `preHandle=false`, and asynchronous requests follow different
+paths, explained in the interceptor, exception-handling, and async sections below.
 
 ### Key Components
 
@@ -26,6 +61,7 @@ flowchart LR
 - **`HandlerInterceptor`**: Intercepts requests before handling (`preHandle`), after handling (`postHandle`), and after completion (`afterCompletion`).
 - **`HandlerMethodArgumentResolver`**: Resolves controller method parameters from HTTP request data (`@PathVariable`, `@RequestParam`, `@RequestBody`, `@RequestHeader`, `@AuthenticationPrincipal`).
 - **`HttpMessageConverter`**: Serializes and deserializes Java objects to/from HTTP message payloads (e.g. `MappingJackson2HttpMessageConverter` for JSON).
+- **`HandlerMethodReturnValueHandler`**: Interprets the controller's return type/annotations; response-body handlers delegate serialization to message converters, while other handlers support views, async results, and other return forms.
 
 ---
 

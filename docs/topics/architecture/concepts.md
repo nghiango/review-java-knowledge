@@ -480,7 +480,9 @@ flowchart LR
 | **Schema-per-Tenant** | **Medium**: Logical schema separation within same database server. | Medium: schema-aware connection switching and migration tooling. | Medium: shared CPU and RAM across schemas. | Low: cross-schema query errors rare. |
 | **Shared Table (Discriminator / RLS)** | **Lowest**: Logical row-level segregation via `tenant_id` column. | **Lowest**: Single migration script updates all tenant data instantly. | **Highest**: Maximum density; shared connection pools and caching. | High: Developer forgetting `WHERE tenant_id = :id` leaks data unless guarded by DB RLS. |
 
-
+**Spring implementation:** database-per-tenant with data sources registered at runtime, a
+fail-closed tenant context, and PostgreSQL isolation tests are in
+[Spring Transactions: dynamic data sources](../spring-transactions/concepts.md#10-dynamic-data-sources-database-per-tenant).
 
 ## Internals
 

@@ -123,7 +123,7 @@ Later outage and refund examples are separate challenges, not measurements from 
         Worker->>PSP: Charge using stable provider key
         PSP-->>Worker: Result or ambiguous timeout
         Worker->>DB: Commit verified outcome or UNKNOWN plus recovery intent
-        PSP->>API: Verified callback; duplicates possible
+        PSP->>API: Verified callback, duplicates possible
         API->>DB: Inbox, guarded outcome, ledger and next event
     ```
 

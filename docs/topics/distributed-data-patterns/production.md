@@ -28,7 +28,7 @@ sequenceDiagram
     Kafka--xCheckoutService: TimeoutException (Broker Unreachable)
     Note over CheckoutService: Exception logged, order status remains CREATED
     Note over Customer: Credit card was charged, but order has no events
-    Note over Warehouse: Warehouse receives ZERO events; orders sit idle for days!
+    Note over Warehouse: Warehouse receives ZERO events, orders sit idle for days!
 ```
 
 ### Root Cause Analysis

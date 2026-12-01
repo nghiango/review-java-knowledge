@@ -201,7 +201,7 @@ sequenceDiagram
     Note over Handlers: Deactivates Span from ThreadLocal
     App->>Obs: observation.stop()
     Obs->>Handlers: onStop(context)
-    Note over Handlers: Timer records duration in MeterRegistry;<br/>TracingHandler ends and exports Span
+    Note over Handlers: Timer records duration in MeterRegistry,<br/>TracingHandler ends and exports Span
 ```
 
 #### Contextual Key-Value Partitioning

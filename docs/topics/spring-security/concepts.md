@@ -377,7 +377,7 @@ sequenceDiagram
     DFP->>AppContext: getBean("springSecurityFilterChain")
     AppContext-->>DFP: FilterChainProxy instance
     DFP->>FCP: doFilter(req, res, chain)
-    FCP->>SFC: Test matcher in chain order; take first match
+    FCP->>SFC: Test matcher in chain order, take first match
     SFC-->>FCP: Selected chain's filters
     FCP->>AuthFilter: Invoke selected filter sequence
     Note over AuthFilter: Authorization succeeds: continue downstream to servlet / MVC

@@ -1,28 +1,24 @@
 package lab.springtransactions.questions;
 
+import lab.springtransactions.readwriterouting.ReadWriteRoutingDataSource;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+
+/**
+ * Uses the real routing decision from {@link ReadWriteRoutingDataSource}. Inside a transaction the
+ * transaction manager sets the read-only flag; here it is set by hand to show both outcomes. The
+ * PostgreSQL behavior (including why a LazyConnectionDataSourceProxy is required) is verified in
+ * MultipleDataSourcesIntegrationTest.
+ */
 public class Q16ReadOnlyRoutingDataSourceExample {
 
-    record DataSourceTarget(String name, boolean isReplica) {}
-
     public static void main(String[] args) {
-        // AbstractRoutingDataSource inspects
-        // TransactionSynchronizationManager.isCurrentTransactionReadOnly()
-        // to dynamically route reads to read-replicas and writes to master.
-        boolean isReadOnly = false;
-        DataSourceTarget target =
-                isReadOnly
-                        ? new DataSourceTarget("replica-ds", true)
-                        : new DataSourceTarget("master-ds", false);
+        System.out.println(ReadWriteRoutingDataSource.currentTarget()); // PRIMARY
 
-        boolean routesToMaster = "master-ds".equals(target.name()); // true
-        boolean isMasterWrite = !target.isReplica(); // true
-
-        System.out.println(
-                "Target DataSource: "
-                        + target.name()
-                        + ", is replica: "
-                        + !isMasterWrite
-                        + ", routing logic: "
-                        + routesToMaster);
+        TransactionSynchronizationManager.setCurrentTransactionReadOnly(true); // readOnly = true
+        try {
+            System.out.println(ReadWriteRoutingDataSource.currentTarget()); // REPLICA
+        } finally {
+            TransactionSynchronizationManager.setCurrentTransactionReadOnly(false);
+        }
     }
 }

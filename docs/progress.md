@@ -4,10 +4,82 @@
 
 ## Documentation follow-up
 
+Spring MVC front-controller chart now includes interceptor callbacks, argument resolvers,
+request/response message conversion, and return-value handling, with a matching REST request trace.
+Rendering remains unverified.
+
 Spring Boot concepts expanded with entry-point/scanning behavior, profiles and config imports,
 startup diagnostics, probe semantics, local infrastructure integration, and Boot 3.5 corrections.
 Spring Core concepts expanded with bean registration/selection, lifecycle extension points, AOP
 advice, event delivery boundaries, conditions/Environment, and circular-dependency corrections.
+Spring Transactions isolation now includes separate two-transaction timelines for all four levels,
+PostgreSQL-specific outcomes, and write-skew/retry explanations. All seven propagation behaviors
+include caller-present/absent examples, selection guidance, and suspension/savepoint trade-offs.
+Added source-backed JDBC propagation methods for all seven modes and a two-connection isolation
+harness for all four levels. Targeted example compilation and module unit-test task succeeded;
+PostgreSQL scenario execution remains unverified and strict docs verification is blocked by missing
+MkDocs.
+Transaction annotation/proxy boundaries now have source-backed examples for self-invocation,
+manual construction, private/final methods, and startup callbacks. Six focused Spring-context tests
+passed using a probe transaction manager; they verify interception, not database commit/rollback.
+Each propagation mode now places its source snippet, demonstrated call, Mermaid sequence flow, and
+expected row outcomes together, plus a seven-mode result comparison. Mermaid rendering unverified.
+Isolation section rewritten PostgreSQL-first: actual per-level behavior, MVCC/snapshot/`40001`
+rules, and five two-connection scenarios (dirty read, reread, phantom, lost update with atomic fix,
+write skew with retry). `PostgresIsolationIntegrationTest` (15 cases, `postgres:17-alpine`) passes
+and backs every documented outcome; module `check`, `integrationTest`, and `compileBrokenExamples`
+pass. Strict docs build still blocked by missing MkDocs.
+`@TransactionalEventListener` section now shows what triggers it (published events, not SQL) with
+a source-backed `transactionalevents` service/listener covering no-event, commit, rollback,
+multiple events, and no-transaction fallback; `TransactionalEventListenerIntegrationTest` (5 cases,
+PostgreSQL) passes.
+Mermaid parse fix: removed unquoted `;` (Mermaid's statement separator) from sequence messages,
+notes, and state-transition labels across 10 pages; a scan finds no remaining unquoted `;` inside
+Mermaid blocks. Rendering itself still unverified locally.
+JPA fetch plans, N+1, and pagination now have source-backed examples (lazy traversal, fetch join,
+`@EntityGraph`, batch fetching, DTO projection, row-limit trap, fail-on-in-memory-pagination,
+two-step ID pagination) with SQL statement counts measured by `FetchPlanIntegrationTest`
+(8 cases, PostgreSQL, Hibernate statistics). Module 08 `check`, `integrationTest`, and
+`compileBrokenExamples` pass.
+Open EntityManager in View expanded with a request-lifecycle diagram, true/false decision table,
+migration guidance, and `OpenInViewIntegrationTest` (7 cases, real
+`OpenEntityManagerInViewInterceptor`, PostgreSQL, Hikari): lazy loading after the service,
+connection held until request end, controller changes flushed by a later transaction (including
+entities loaded read-only), and the DTO fix.
+Relationship ownership and DTO boundaries now have source-backed examples verified by
+`RelationshipAndDtoIntegrationTest` (8 cases, PostgreSQL): inverse-only/owning-only/helper writes,
+inverse-only removal, JSON recursion on entities vs DTO, leaked `passwordHash`, and mass-assignment
+binding; added `Author.removeBook`. Module 08 `check`, `integrationTest` (23 cases), and
+`compileBrokenExamples` pass.
+Optimistic/pessimistic locking now has a `locking` package (`InventoryItem` with `@Version`,
+`InventoryService`, `OptimisticRetryingReserver`) and `LockingIntegrationTest` (8 cases,
+PostgreSQL, real concurrent threads): stale-version failure, contention with and without retry,
+lock waiting observed via `pg_stat_activity`, `NOWAIT`, no overselling, atomic update, and the stale
+persistence-context trap. Stable across 6 consecutive runs; module 08 `integrationTest` now 31 cases.
+Auditing, bulk operations, and large batches now have source-backed examples (`auditing` and
+`batching` packages) verified by `AuditingBulkBatchIntegrationTest` (8 cases, PostgreSQL): insert and
+update audit values with a controllable clock/auditor, bulk updates bypassing auditing, stale vs
+flushed-and-cleared persistence context, chunked flush/clear import (0 managed, 8–9 statements for
+200 rows), and IDENTITY disabling batching (200 statements). Added `spring-aspects` (Spring
+Framework version, required by `@EnableJpaAuditing`) to the catalog and module 08, as approved.
+Module 08 `check`, `integrationTest` (39 cases), and `compileBrokenExamples` pass.
+Multiple data sources added as Spring Transactions section 9 (canonical), with pointers from Spring
+Boot, JPA (new section 12), and the routing/`ChainedTransactionManager` questions. New
+`multidatasource` and `readwriterouting` packages; `MultipleDataSourcesIntegrationTest` (7 cases,
+three real PostgreSQL databases): unqualified vs qualified `@Transactional`, nested independent
+commits, a failed second commit via a deferred constraint, compensation, routing ignored without
+`LazyConnectionDataSourceProxy`, routing with it, and replica staleness. Q16 example now uses the
+real routing decision. Module 07 `check`, `integrationTest` (27 cases), and `compileBrokenExamples`
+pass.
+Dynamic data sources (database-per-tenant) added as Spring Transactions section 10, with pointers
+from architecture §11, JPA §12, and the architecture Q25 question (whose snippet was also missing
+its code fence). New `multitenancy` package (`TenantContext`, `TenantDataSourceRegistry`,
+`TenantRoutingDataSource`, `MultiTenancyConfiguration`, `TenantNoteService`);
+`MultiTenantDataSourceIntegrationTest` (9 cases, tenant databases created and registered at
+runtime): physical isolation, runtime onboarding, offboarding closes connections, failed migration
+not registered, missing/unknown tenant fail closed, context restored after exceptions, no tenant
+switch inside a transaction, executor propagation. Stable across 4 runs; module 07 `check`,
+`integrationTest` (36 cases), and `compileBrokenExamples` pass.
 Spring Transactions concepts expanded with proxy/default boundaries, propagation outcomes,
 isolation scenarios, read-only/timeouts, async/template boundaries, event durability, and corrected
 propagation/completion diagrams. Strict documentation verification remains pending in this environment

@@ -38,6 +38,10 @@ public class Order {
         return customerName;
     }
 
+    public void rename(String customerName) {
+        this.customerName = customerName;
+    }
+
     public List<OrderItem> getItems() {
         return items;
     }

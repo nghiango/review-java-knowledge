@@ -42,8 +42,14 @@ public class Author {
         return books;
     }
 
+    // Book.author owns the foreign key, so the helpers always update that side too.
     public void addBook(Book book) {
         books.add(book);
         book.setAuthor(this);
+    }
+
+    public void removeBook(Book book) {
+        books.remove(book);
+        book.setAuthor(null);
     }
 }
