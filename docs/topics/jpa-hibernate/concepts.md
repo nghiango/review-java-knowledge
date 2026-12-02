@@ -250,31 +250,119 @@ row-multiplication and pagination limits as a fetch join.
 
 ### Fix 3: batch fetching, keep the lazy code but load collections in groups
 
-The `LazyItemReport` code above stays exactly the same. Only Hibernate's configuration changes:
+The service code stays an ordinary lazy loop. Instead of one query per parent, Hibernate
+initializes **several** uninitialized associations at once, the first time one of them is touched:
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant S as Service
+    participant H as Hibernate
+    participant DB as PostgreSQL
+    S->>H: repository.findAll()
+    H->>DB: select parents (10 rows)
+    S->>H: first parent.getChildren()
+    H->>DB: one select for the children of 5 parents
+    Note over S,H: the next 4 parents are already initialized, no SQL
+    S->>H: sixth parent.getChildren()
+    H->>DB: one select for the children of the other 5 parents
+    Note over S,DB: 1 + ceil(10 / 5) = 3 statements instead of 11
+```
+
+There are four ways to switch it on. All four are measured on PostgreSQL. Way 1 uses
+`FetchPlanIntegrationTest`'s `Order` model. Ways 2–4 use a small catalog model with ordinary Spring
+Data repositories and one `@Transactional(readOnly = true)` service, measured by
+`BatchFetchingIntegrationTest` with 10 parents and 30 products:
+
+```bash
+./gradlew :modules:08-jpa-hibernate:integrationTest --tests lab.jpahibernate.BatchFetchingIntegrationTest
+```
+
+#### Way 1: one global setting for every lazy association
+
+In Spring Boot, add it to `application.yml`. Boot passes `spring.jpa.properties.*` straight to
+Hibernate:
+
+```yaml
+spring:
+  jpa:
+    properties:
+      hibernate:
+        default_batch_fetch_size: 16
+```
+
+Without Boot, set the same Hibernate property on Spring's `LocalContainerEntityManagerFactoryBean`.
+The test builds one context without the setting and one with it, over the same data:
 
 ```java
 --8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/FetchPlanIntegrationTest.java:54:63"
 ```
 
-```mermaid
-sequenceDiagram
-    autonumber
-    participant S as LazyItemReport
-    participant H as Hibernate
-    participant DB as PostgreSQL
-    S->>H: orders.findAll()
-    H->>DB: select * from orders
-    S->>H: first order.getItems()
-    H->>DB: one select for the items of 5 orders
-    Note over S,H: the next 4 orders already have items, no SQL
-    S->>H: sixth order.getItems()
-    H->>DB: one select for the items of the other 5 orders
-    Note over S,DB: 1 + ceil(10 / 5) = 3 statements
+Each map ends up in the factory bean's JPA properties, which is what Boot does with
+`spring.jpa.properties.*`:
+
+```java
+--8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/FetchPlanIntegrationTest.java:236:248"
 ```
 
-**Measured: `1 + 2 = 3` statements**, compared with 11 without batching. Use
-`@BatchSize(size = …)` on one association instead of the global
-`hibernate.default_batch_fetch_size`.
+**Measured:** the unchanged `LazyItemReport` loop over 10 orders takes **11 statements** without
+the setting and **3** with `default_batch_fetch_size = 5`.
+
+#### Way 2: `@BatchSize` on one collection
+
+```java
+--8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/batchfetch/Category.java:20:24"
+```
+
+```java
+--8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/batchfetch/CatalogReportService.java:28:35"
+```
+
+**Measured: 3 statements** for 10 categories: 1 for the categories, plus 2 product batches of 5.
+
+#### Way 3: `@BatchSize` on an entity class, for lazy `@ManyToOne` proxies
+
+Batch fetching is not only for collections. Products → supplier is a lazy to-one association, and
+touching each product's supplier would otherwise load suppliers one by one:
+
+```java
+--8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/batchfetch/Supplier.java:9:14"
+```
+
+```java
+--8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/batchfetch/CatalogReportService.java:46:53"
+```
+
+**Measured: 3 statements** for 30 products pointing at 10 suppliers: 1 for the products, plus 2
+supplier batches of 5. The annotation goes on the **target class** (`Supplier`), not on the
+`@ManyToOne` field.
+
+#### Way 4: `@Fetch(FetchMode.SUBSELECT)`: all collections in one extra query
+
+```java
+--8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/batchfetch/Store.java:21:25"
+```
+
+```java
+--8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/batchfetch/CatalogReportService.java:37:44"
+```
+
+**Measured: 2 statements** for 10 stores, independent of the number of stores. Hibernate reruns the
+query that loaded the stores as a subquery:
+`select ... from catalog_products where store_id in (select id from catalog_stores ...)`.
+
+#### Choosing among the four
+
+| Way | Scope | Statements for N parents | Choose it when | Watch out for |
+|---|---|---|---|---|
+| 1. `default_batch_fetch_size` | every lazy association | 1 + ⌈N / size⌉ per association | a safe default for the whole application | one value for everything; a large size builds large `IN` lists |
+| 2. `@BatchSize` on a collection | one collection | 1 + ⌈N / size⌉ | one hot collection needs a different size | — |
+| 3. `@BatchSize` on an entity class | lazy to-one proxies of that entity | 1 + ⌈distinct targets / size⌉ | many rows point to the same few parents (supplier, customer) | goes on the target class, which is easy to miss |
+| 4. `FetchMode.SUBSELECT` | one collection | **2**, whatever N is | you always walk **all** loaded parents | loads children for every parent even if you touch one. Reruns the original query, so complex or paged queries repeat their cost |
+
+Compared with a fetch join, batch fetching keeps parent rows **unduplicated**, so it is safe with
+pagination and with several collections per parent. It costs a few round trips instead of one.
+Both are configuration: the service code never changes.
 
 **Choose it** when code traverses lazy associations in many places, or several collections per
 parent, where one join would explode. **Trade-off:** fewer round trips, but still more than one
@@ -728,28 +816,43 @@ flowchart TD
     Q -->|"The change is one simple condition"| Atomic["Atomic UPDATE ... WHERE stock >= :qty<br/>the database checks and writes in one statement"]
 ```
 
-All examples reserve stock on this entity. They are verified by `LockingIntegrationTest`
-against PostgreSQL, with real concurrent threads and connections:
+All examples reserve stock on this entity. Each strategy is shown twice: with a **Spring Data JPA**
+repository and service (what you'd normally write), and with the plain JPA `EntityManager` (to see
+the mechanism). Both are verified against PostgreSQL with real concurrent threads and connections:
+`SpringDataLockingIntegrationTest` and `LockingIntegrationTest`.
 
 ```java
 --8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/locking/InventoryItem.java:22:37"
 ```
 
 ```bash
-./gradlew :modules:08-jpa-hibernate:integrationTest --tests lab.jpahibernate.LockingIntegrationTest
+./gradlew :modules:08-jpa-hibernate:integrationTest --tests 'lab.jpahibernate.*LockingIntegrationTest'
 ```
 
 ### Optimistic locking with `@Version`: detect, then retry
 
-```java
---8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/locking/InventoryService.java:18:22"
-```
+=== "Spring Data JPA"
 
-No lock is taken. When the transaction flushes, Hibernate writes
+    ```java
+    --8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/locking/InventoryItemRepository.java:12:14"
+    ```
+
+    ```java
+    --8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/locking/SpringDataInventoryService.java:17:22"
+    ```
+
+=== "EntityManager"
+
+    ```java
+    --8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/locking/InventoryService.java:18:22"
+    ```
+
+No `save()` call and no special repository method: loading through `findById` and changing the
+managed entity is enough. No lock is taken. When the transaction flushes, Hibernate writes
 `update inventory_items set stock = ?, version = version + 1 ... where id = ? and version = ?`.
 If another transaction already changed the row, the version no longer matches, **0 rows are
 updated**, and Hibernate throws an exception. Spring translates it to an
-`OptimisticLockingFailureException` subtype.
+`OptimisticLockingFailureException` subtype, `ObjectOptimisticLockingFailureException`.
 
 ```mermaid
 sequenceDiagram
@@ -766,9 +869,17 @@ sequenceDiagram
     Note over T1: OptimisticLockingFailureException, T1 rolls back
 ```
 
-```java
---8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/LockingIntegrationTest.java:74:90"
-```
+=== "Spring Data JPA"
+
+    ```java
+    --8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/SpringDataLockingIntegrationTest.java:75:90"
+    ```
+
+=== "EntityManager"
+
+    ```java
+    --8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/LockingIntegrationTest.java:74:90"
+    ```
 
 **Result:** T1 fails. The row holds `stock = 7, version = 1`, and T2's reservation is not lost.
 
@@ -780,18 +891,37 @@ so no update is lost:
 --8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/LockingIntegrationTest.java:93:110"
 ```
 
-**Fix: retry the whole transaction.** The retry loop must be **outside** the transactional proxy, so
-each attempt starts a new transaction and rereads the current stock and version:
+**Fix: retry the whole transaction.** The retry must wrap the call **to** the transactional proxy, so
+each attempt starts a new transaction and rereads the current stock and version. In a Spring
+application, use a retry library such as Resilience4j (part of this lab's stack) rather than a
+hand-written loop:
 
-```java
---8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/locking/OptimisticRetryingReserver.java:13:34"
-```
+=== "Resilience4j Retry"
 
-```java
---8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/LockingIntegrationTest.java:113:121"
-```
+    ```java
+    --8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/locking/ResilientInventoryReserver.java:10:37"
+    ```
 
-**Result:** all 10 callers succeed, within at most 10 attempts each, and the final stock is **0**.
+    ```java
+    --8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/SpringDataLockingIntegrationTest.java:108:119"
+    ```
+
+=== "Plain loop"
+
+    ```java
+    --8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/locking/OptimisticRetryingReserver.java:13:34"
+    ```
+
+    ```java
+    --8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/LockingIntegrationTest.java:113:121"
+    ```
+
+**Result:** all 10 callers succeed and the final row is `stock = 0, version = 10`. The Resilience4j
+policy retries only `OptimisticLockingFailureException`, at most 10 attempts, with jittered
+exponential backoff from 5 ms up to 200 ms. With Spring Boot, the same policy can live in
+configuration (`resilience4j.retry.instances.inventory.*`) and be applied with
+`@Retry(name = "inventory")` from `resilience4j-spring-boot3`. That annotation variant is not
+exercised in this lab.
 
 Retry rules:
 
@@ -802,15 +932,67 @@ Retry rules:
   retry storm.
 - For edits by people (a form open for minutes), return `409 Conflict` with the current state
   instead of retrying automatically. Send the version to the client and back, for example with
-  `ETag`/`If-Match`.
+  `ETag`/`If-Match` (next subsection).
+
+### Optimistic locking across requests: check the version the client saw
+
+`@Version` only protects **one transaction**: Hibernate compares against the version *it loaded*.
+If a user opened an edit form at version 0 and someone else saved version 1 meanwhile, a new
+transaction loads version 1 and would happily overwrite the other change. The client's version must
+travel with the request and be compared explicitly:
+
+```java
+--8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/locking/SpringDataInventoryService.java:24:35"
+```
+
+```java
+--8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/SpringDataLockingIntegrationTest.java:93:105"
+```
+
+| Request | Result | Row afterward |
+|---|---|---|
+| `restock(id, expectedVersion = 0, 50)` after another change made version 1 | `ObjectOptimisticLockingFailureException` | `stock 9, version 1` (unchanged) |
+| `restock(id, expectedVersion = 1, 50)` | returns new version `2` | `stock 50, version 2` |
+
+In a REST API, return the version as an `ETag` header and require `If-Match` on updates. Copying
+the client's version into the entity's `@Version` field is **not** a substitute. The JPA
+specification says the application must not modify that field, so compare it explicitly as above.
+
+### Mapping lock failures to HTTP responses
+
+Lock failures are expected outcomes, not `500` errors:
+
+```java
+--8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/locking/InventoryConflictAdvice.java:10:35"
+```
+
+```java
+--8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/SpringDataLockingIntegrationTest.java:177:191"
+```
+
+**Result:** both map to `409 Conflict` with a `ProblemDetail` body (`Stale version`, `Item busy`).
+The test calls the handler methods directly; it doesn't start an MVC application.
 
 ### Pessimistic locking: lock the row while you work on it
 
-```java
---8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/locking/InventoryService.java:24:30"
-```
+=== "Spring Data JPA"
 
-`PESSIMISTIC_WRITE` makes Hibernate add a PostgreSQL row-lock clause (`FOR UPDATE` style) to the
+    ```java
+    --8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/locking/InventoryItemRepository.java:16:19"
+    ```
+
+    ```java
+    --8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/locking/SpringDataInventoryService.java:37:40"
+    ```
+
+=== "EntityManager"
+
+    ```java
+    --8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/locking/InventoryService.java:24:30"
+    ```
+
+In Spring Data, `@Lock` goes on a repository query method. It also works on derived queries such as
+`findBySku`. `PESSIMISTIC_WRITE` makes Hibernate add a PostgreSQL row-lock clause (`FOR UPDATE` style) to the
 select. Any other transaction that tries to lock the same row **waits until the first one commits or
 rolls back**. It then reads the newest committed version.
 
@@ -837,26 +1019,53 @@ sequenceDiagram
 `Lock`, and T2 is not done. After T1 commits, T2 continues with stock 7, and the final stock is
 **5**.
 
-**Don't want to wait?** Use lock timeout `0`, which Hibernate sends as `NOWAIT`:
+**Don't want to wait?** Use lock timeout `0`, which Hibernate sends as `NOWAIT`. In Spring Data, pass
+it as a query hint:
 
-```java
---8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/locking/InventoryService.java:32:42"
-```
+=== "Spring Data JPA"
 
-```java
---8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/LockingIntegrationTest.java:148:166"
-```
+    ```java
+    --8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/locking/InventoryItemRepository.java:21:25"
+    ```
 
-**Result:** fails immediately with PostgreSQL's
-`ERROR: could not obtain lock on row in relation "inventory_items"`, and stock is unchanged.
+    ```java
+    --8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/locking/SpringDataInventoryService.java:42:45"
+    ```
+
+    ```java
+    --8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/SpringDataLockingIntegrationTest.java:143:160"
+    ```
+
+=== "EntityManager"
+
+    ```java
+    --8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/locking/InventoryService.java:32:42"
+    ```
+
+    ```java
+    --8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/LockingIntegrationTest.java:148:166"
+    ```
+
+**Result:** fails immediately, and stock is unchanged. The database error is PostgreSQL's
+`ERROR: could not obtain lock on row in relation "inventory_items"`. Through the Spring Data
+repository, Spring translates it to a `PessimisticLockingFailureException`, which the advice above
+maps to `409`. A positive hint value (milliseconds) waits up to that long instead.
 
 **Under contention:** 10 simultaneous `reservePessimistic(id, 1)` calls on stock 5 give exactly
 **5 successes** and 5 `InsufficientStockException`s, with final stock **0**. No caller fails with a
 version conflict, because callers queue up instead.
 
-```java
---8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/LockingIntegrationTest.java:169:185"
-```
+=== "Spring Data JPA"
+
+    ```java
+    --8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/SpringDataLockingIntegrationTest.java:124:140"
+    ```
+
+=== "EntityManager"
+
+    ```java
+    --8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/LockingIntegrationTest.java:169:185"
+    ```
 
 Costs and rules:
 
@@ -870,19 +1079,36 @@ Costs and rules:
 
 ### Atomic conditional update: let the database do the check
 
-```java
---8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/locking/InventoryService.java:44:58"
-```
+=== "Spring Data JPA"
 
-```java
---8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/LockingIntegrationTest.java:190:197"
-```
+    ```java
+    --8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/locking/InventoryItemRepository.java:27:32"
+    ```
+
+    ```java
+    --8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/locking/SpringDataInventoryService.java:47:50"
+    ```
+
+    ```java
+    --8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/SpringDataLockingIntegrationTest.java:165:172"
+    ```
+
+=== "EntityManager"
+
+    ```java
+    --8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/locking/InventoryService.java:44:58"
+    ```
+
+    ```java
+    --8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/LockingIntegrationTest.java:190:197"
+    ```
 
 **Result:** 10 simultaneous calls on stock 5 give exactly **5 successes**, with final `stock = 0`
 and `version = 5`. There is no retry, no explicit lock held across statements, and one round trip.
 The method returns `false` when stock is insufficient.
 
-**Trap:** a bulk update bypasses the persistence context:
+**Trap:** a bulk update bypasses the persistence context. The `EntityManager` version shows it
+(the Spring Data method above avoids it with `flushAutomatically` and `clearAutomatically`):
 
 ```java
 --8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/LockingIntegrationTest.java:200:213"
@@ -902,6 +1128,7 @@ writers still detect the change.
 | Measured, 10 callers | some fail without retry. All succeed with retry | exactly 5 of 10 on stock 5, no errors | exactly 5 of 10 on stock 5, one statement each |
 | Best for | low contention, user edits, long think time | high contention on few rows, expensive retries | one simple invariant such as stock or balance |
 | Main risk | retry storms, repeated side effects | waiting, pool exhaustion, deadlocks | stale persistence context, logic must fit SQL |
+| In Spring Data | `findById` + `@Version` | `@Lock(PESSIMISTIC_WRITE)` on a query method, plus a lock-timeout `@QueryHints` | `@Modifying(flushAutomatically = true, clearAutomatically = true) @Query("update ...")` |
 
 Database constraints (`check (stock >= 0)`, unique keys) are still needed as the last line of
 defense, whichever strategy you choose.
@@ -936,7 +1163,7 @@ controllable `Clock` and a switchable current user, so timestamps and authors ar
 ```
 
 ```java
---8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/AuditingBulkBatchIntegrationTest.java:280:284"
+--8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/AuditingBulkBatchIntegrationTest.java:350:354"
 ```
 
 `AuditorAware` must return a **trusted** identity, such as the authenticated principal. Never use a
@@ -945,7 +1172,7 @@ value from the request body. Injecting a `Clock` gives one time source, and lets
 #### On insert: both pairs are filled
 
 ```java
---8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/AuditingBulkBatchIntegrationTest.java:90:97"
+--8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/AuditingBulkBatchIntegrationTest.java:96:103"
 ```
 
 **Result:** `createdAt = updatedAt = 2026-01-01T09:00:00Z`, `createdBy = updatedBy = alice`.
@@ -953,7 +1180,7 @@ value from the request body. Injecting a `Clock` gives one time source, and lets
 #### On update: only the "last modified" pair changes, and nothing is remembered
 
 ```java
---8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/AuditingBulkBatchIntegrationTest.java:100:117"
+--8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/AuditingBulkBatchIntegrationTest.java:106:123"
 ```
 
 | Column | After alice creates (09:00) | After bob edits (10:00) |
@@ -966,6 +1193,110 @@ value from the request body. Injecting a `Clock` gives one time source, and lets
 direct SQL update can overwrite them, and no prior values are kept. For a change log or compliance
 trail, use Hibernate Envers, an append-only audit table written in the same transaction, or change
 data capture.
+
+#### What `AuditingEntityListener` does
+
+`AuditingEntityListener` (Spring Data JPA, `org.springframework.data.jpa.domain.support`) is a
+standard **JPA entity listener**: a class whose callback methods JPA calls on lifecycle events of
+the entities it is attached to. In Spring Data JPA 3.4 it has two callbacks:
+
+| Method | JPA callback | Fills |
+|---|---|---|
+| `touchForCreate(entity)` | `@PrePersist`, before the `INSERT` | `@CreatedBy`, `@CreatedDate`, and the two "last modified" fields |
+| `touchForUpdate(entity)` | `@PreUpdate`, before the `UPDATE` of a dirty entity | `@LastModifiedBy`, `@LastModifiedDate` only |
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant App as Service
+    participant H as Hibernate
+    participant L as AuditingEntityListener
+    participant AH as AuditingHandler
+    participant Src as AuditorAware and DateTimeProvider
+    App->>H: repository.save(new Invoice(...))
+    H->>L: @PrePersist touchForCreate(invoice)
+    L->>AH: markCreated(invoice)
+    AH->>Src: current auditor? current time?
+    Src-->>AH: alice, 09:00
+    AH->>AH: write the annotated fields on the entity
+    H->>H: INSERT, audit values included
+```
+
+The listener itself does very little. The work happens in `AuditingHandler`, which
+`@EnableJpaAuditing` creates. It finds the annotated fields and asks your `AuditorAware` and time
+source for values.
+
+**Why `spring-aspects` is required:** JPA, not Spring, creates the listener instance, so Spring
+can't use constructor injection. The class is `@Configurable`, and Spring's AspectJ support in
+`spring-aspects` (`AnnotationBeanConfigurerAspect`) injects the `AuditingHandler` into the instance
+JPA created. Without it, startup fails with "spring-aspects.jar is not on the classpath".
+
+What follows from it being a JPA listener:
+
+| Fact | Consequence |
+|---|---|
+| It reacts only to `@PrePersist` and `@PreUpdate` | Bulk JPQL `update`/`delete` and native SQL skip it, so no audit values ([shown below](#bulk-updates-bypass-auditing)) |
+| `@PreUpdate` runs only when Hibernate flushes a **dirty** entity | Loading, or saving without changes, doesn't touch `updatedAt` |
+| It sets fields before the SQL runs | The values go into the same `INSERT`/`UPDATE`, with no extra query |
+| It overwrites the annotated fields | Client-supplied `createdBy` values are replaced. A trusted `AuditorAware` is still required |
+| It runs only for entities it is attached to | Each entity must opt in, as described next |
+
+#### Set up once, opt in per entity
+
+Some parts exist **once per application**, others **per audited entity**:
+
+| Part | How often |
+|---|---|
+| `@EnableJpaAuditing`, `AuditorAware` bean, time source | **once**, shared by all entities |
+| `@EntityListeners(AuditingEntityListener.class)` | per entity, unless inherited |
+| The four annotated audit fields | per entity, unless inherited |
+
+An entity that has the annotations but no listener is **silently not audited**:
+
+```java
+--8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/auditing/NoteWithoutListener.java:12:16"
+```
+
+```java
+--8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/AuditingBulkBatchIntegrationTest.java:162:169"
+```
+
+**Result:** after saving, `createdAt` and `createdBy` are both **`null`**, and nothing reports an
+error.
+
+**Fix: declare the listener and fields once in a `@MappedSuperclass`.** Each subclass gets the
+listener, and each subclass's own table gets the four columns:
+
+```java
+--8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/auditing/Auditable.java:13:31"
+```
+
+=== "Invoice"
+
+    ```java
+    --8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/auditing/Invoice.java:9:12"
+    ```
+
+=== "Comment"
+
+    ```java
+    --8<-- "modules/08-jpa-hibernate/src/main/java/lab/jpahibernate/auditing/Comment.java:9:12"
+    ```
+
+```java
+--8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/AuditingBulkBatchIntegrationTest.java:140:159"
+```
+
+**Result:** `Comment` and `Invoice` are both created by `alice` at 09:00. After bob adjusts the
+invoice at 10:00, it shows `createdBy = alice` and `updatedBy = bob` at 10:00, with no auditing
+code in either entity.
+
+| Way to opt in | Per-entity work | Trade-off |
+|---|---|---|
+| `@EntityListeners` + fields on each entity (like `Document` above) | everything, repeated | explicit, but easy to forget on a new entity |
+| **`@MappedSuperclass Auditable`** (recommended) | `extends Auditable` | uses the one Java superclass slot |
+| Default listener in `META-INF/orm.xml` (`<persistence-unit-defaults><entity-listeners>`) | the annotated fields | no annotation per entity, but the XML is easy to overlook, and the fields are still needed. Not tested in this lab |
+| Spring Data's `AbstractAuditable<U, PK>` | `extends AbstractAuditable<User, Long>` | ready-made, but fixes the ID mapping and expects the auditor to be an entity (`@ManyToOne`) |
 
 ### Bulk operations: one statement, outside the persistence context
 
@@ -981,7 +1312,7 @@ and the in-memory state of already loaded entities.
 #### Bulk updates bypass auditing
 
 ```java
---8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/AuditingBulkBatchIntegrationTest.java:120:131"
+--8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/AuditingBulkBatchIntegrationTest.java:126:137"
 ```
 
 **Result:** the status is `ARCHIVED`, but `updated_at` is still `09:00` and `updated_by` is still
@@ -992,7 +1323,7 @@ must be correct, set them in the statement itself
 #### Without clearing, loaded entities are stale
 
 ```java
---8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/AuditingBulkBatchIntegrationTest.java:136:153"
+--8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/AuditingBulkBatchIntegrationTest.java:174:191"
 ```
 
 | What | Value |
@@ -1002,15 +1333,46 @@ must be correct, set them in the statement itself
 | `em.find(...)` again in the same transaction | **`DRAFT`**: `find` returns the cached instance and doesn't query |
 | Database | `ARCHIVED` |
 
+#### Worse: changing the stale entity silently undoes the bulk update
+
+```java
+--8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/AuditingBulkBatchIntegrationTest.java:215:227"
+```
+
+```text
+1. find(7)                 → object #7 in memory: status = DRAFT
+2. archiveDrafts()         → database: ARCHIVED, object #7: still DRAFT
+3. loaded.retitle(...)     → object #7 is dirty
+4. commit → flush          → UPDATE documents SET title = ?, status = 'DRAFT', ... WHERE id = 7
+                              (Hibernate writes every mapped column by default)
+```
+
+**Result:** the database ends with **`status = DRAFT`**. The archive is undone and no error is raised.
+`Document` has no `@Version`, so nothing detects the conflict. With a `@Version` field, and a bulk
+statement that increments it (as `InventoryItem`'s does), the stale flush would instead fail with
+an optimistic-lock exception. `@DynamicUpdate`, which writes only changed columns, would avoid this
+particular overwrite. But the object would still hold wrong data, so it's not a substitute for
+clearing.
+
 #### With `flushAutomatically` and `clearAutomatically`, reads are fresh and pending changes kept
 
 ```java
---8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/AuditingBulkBatchIntegrationTest.java:156:174"
+--8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/AuditingBulkBatchIntegrationTest.java:194:212"
 ```
 
 **Result:** after the bulk update, the old reference is detached (`em.contains(loaded) == false`).
 A new `find` returns `ARCHIVED`, and the pending title change `Draft v2` was **saved**, because the
 flush ran before the clear.
+
+After the clear, old references are **detached**. Changing them does nothing, so the bulk change
+survives, but the change you intended is lost too. Reload first, then modify:
+
+```java
+--8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/AuditingBulkBatchIntegrationTest.java:230:244"
+```
+
+**Result:** status stays `ARCHIVED`, and the title stays `Draft`, because the rename on the
+detached reference was never written.
 
 **Order matters:** flush first, then bulk update, then clear. Clearing without flushing discards
 pending changes that Hibernate hasn't written yet. Hibernate's automatic flush before queries
@@ -1023,7 +1385,7 @@ Every persisted entity stays in the persistence context, together with a snapsho
 checking, until the transaction ends or you clear it.
 
 ```java
---8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/AuditingBulkBatchIntegrationTest.java:179:190"
+--8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/AuditingBulkBatchIntegrationTest.java:249:260"
 ```
 
 **Result:** **200** managed entities after persisting 200 rows. With 1,000,000 rows the job slows
@@ -1036,7 +1398,7 @@ down (each flush dirty-checks everything) and eventually runs out of memory.
 ```
 
 ```java
---8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/AuditingBulkBatchIntegrationTest.java:193:210"
+--8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/AuditingBulkBatchIntegrationTest.java:263:280"
 ```
 
 **Result:** **0** managed entities afterward, and never more than 50 during the import. The
@@ -1060,7 +1422,7 @@ sequence calls that each reserve 50 IDs. That needs two settings working togethe
 ```
 
 ```java
---8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/AuditingBulkBatchIntegrationTest.java:213:224"
+--8<-- "modules/08-jpa-hibernate/src/integrationTest/java/lab/jpahibernate/AuditingBulkBatchIntegrationTest.java:283:294"
 ```
 
 **Result:** **200 prepared statements for 200 rows**, with the same `batch_size=50`. Hibernate has to

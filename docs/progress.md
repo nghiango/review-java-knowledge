@@ -80,6 +80,28 @@ runtime): physical isolation, runtime onboarding, offboarding closes connections
 not registered, missing/unknown tenant fail closed, context restored after exceptions, no tenant
 switch inside a transaction, executor propagation. Stable across 4 runs; module 07 `check`,
 `integrationTest` (36 cases), and `compileBrokenExamples` pass.
+JPA "Fix 3: batch fetching" now shows four Spring/Hibernate ways with measured statement counts:
+global `default_batch_fetch_size` (Boot property + Spring factory bean, 11 → 3), `@BatchSize` on a
+collection (3), `@BatchSize` on an entity class for lazy to-one proxies (3), and
+`@Fetch(FetchMode.SUBSELECT)` (2). New `batchfetch` package (catalog entities, Spring Data
+repositories, `CatalogReportService`) and `BatchFetchingIntegrationTest` (3 cases, PostgreSQL).
+Module 08 `check`, `integrationTest` (42 cases), and `compileBrokenExamples` pass.
+Locking section now shows every strategy as Spring Data JPA (primary tab) and `EntityManager`
+tabs: `InventoryItemRepository` (`@Lock`, lock-timeout `@QueryHints`, `@Modifying` update),
+`SpringDataInventoryService`, Resilience4j retry (`ResilientInventoryReserver`, added
+`resilience4j-retry` from the catalog), client-version (`ETag`/`If-Match`) check, and
+`InventoryConflictAdvice` mapping lock failures to 409 `ProblemDetail`.
+`SpringDataLockingIntegrationTest` (7 cases, PostgreSQL) is stable across 5 runs; module 08 `check`,
+`integrationTest` (49 cases), and `compileBrokenExamples` pass.
+Auditing now explains `AuditingEntityListener` (callbacks, `AuditingHandler`, why `spring-aspects`
+is required, consequences) and "set up once, opt in per entity": `Auditable` `@MappedSuperclass`
+with `Invoice`/`Comment` subclasses, plus `NoteWithoutListener` showing silent nulls. Two new cases
+in `AuditingBulkBatchIntegrationTest` (now 10); module 08 `integrationTest` (51 cases) passes.
+Bulk operations: two more measured cases. Changing a stale entity after a bulk update silently
+writes the old `status` back (archive undone, no error); after `clearAutomatically` the stale
+reference is detached, so the bulk change survives and the unreloaded rename is lost.
+`AuditingBulkBatchIntegrationTest` now 12 cases; module 08 `check`, `integrationTest` (53 cases),
+and `compileBrokenExamples` pass.
 Spring Transactions concepts expanded with proxy/default boundaries, propagation outcomes,
 isolation scenarios, read-only/timeouts, async/template boundaries, event durability, and corrected
 propagation/completion diagrams. Strict documentation verification remains pending in this environment
@@ -101,9 +123,9 @@ verification remains pending.
 | 06 | Spring MVC | code | ✅ | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 07 | Spring Transactions | code | ✅ | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 08 | JPA / Hibernate | code | ✅ | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
-| 09 | Database / SQL | code | ✅ | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 09 | Database / SQL | code | ✅ ([normalization examples](topics/database-sql/concepts.md#1-relational-modeling-and-normalization), [pagination examples](topics/database-sql/concepts.md#6-pagination-patterns-offset-vs-keyset)) | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 10 | REST API | code | ✅ | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
-| 11 | Spring Security | code | ✅ | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 11 | Spring Security | code | ✅ ([code and OAuth examples](topics/spring-security/concepts.md)) | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 12 | Testing | code | ✅ | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 13 | Caching / Redis | code | ✅ | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 14 | Kafka | code | ✅ | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |

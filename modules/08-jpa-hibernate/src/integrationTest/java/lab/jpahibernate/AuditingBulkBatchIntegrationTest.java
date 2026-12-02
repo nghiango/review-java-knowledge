@@ -16,8 +16,14 @@ import java.util.function.Supplier;
 import java.util.stream.IntStream;
 import javax.sql.DataSource;
 import lab.jpahibernate.auditing.AuditingConfiguration;
+import lab.jpahibernate.auditing.Comment;
+import lab.jpahibernate.auditing.CommentRepository;
 import lab.jpahibernate.auditing.Document;
 import lab.jpahibernate.auditing.DocumentRepository;
+import lab.jpahibernate.auditing.Invoice;
+import lab.jpahibernate.auditing.InvoiceRepository;
+import lab.jpahibernate.auditing.NoteWithoutListener;
+import lab.jpahibernate.auditing.NoteWithoutListenerRepository;
 import lab.jpahibernate.batching.BatchImporter;
 import lab.jpahibernate.batching.IdentityImportedRow;
 import lab.jpahibernate.batching.ImportedRow;
@@ -130,6 +136,38 @@ class AuditingBulkBatchIntegrationTest {
         assertThat(after.getUpdatedBy()).isEqualTo("alice");
     }
 
+    @Test
+    void mappedSuperclass_auditsEveryEntityThatExtendsIt() {
+        Invoice invoice = context.getBean(InvoiceRepository.class).save(new Invoice(1200));
+        Comment comment = context.getBean(CommentRepository.class).save(new Comment("Looks good"));
+
+        CLOCK.set(T0.plus(Duration.ofHours(1)));
+        CURRENT_USER.set("bob");
+        inTx(
+                () -> {
+                    em.find(Invoice.class, invoice.getId()).adjust(1500);
+                    return null;
+                });
+
+        Invoice adjusted =
+                context.getBean(InvoiceRepository.class).findById(invoice.getId()).orElseThrow();
+        assertThat(comment.getCreatedBy()).isEqualTo("alice");
+        assertThat(comment.getCreatedAt()).isEqualTo(T0);
+        assertThat(adjusted.getCreatedBy()).isEqualTo("alice");
+        assertThat(adjusted.getUpdatedBy()).isEqualTo("bob");
+        assertThat(adjusted.getUpdatedAt()).isEqualTo(T0.plus(Duration.ofHours(1)));
+    }
+
+    @Test
+    void auditAnnotationsWithoutListener_stayNull() {
+        var notes = context.getBean(NoteWithoutListenerRepository.class);
+        Long id = notes.save(new NoteWithoutListener("not audited")).getId();
+
+        NoteWithoutListener stored = notes.findById(id).orElseThrow(); // fresh read from the table
+        assertThat(stored.getCreatedAt()).isNull();
+        assertThat(stored.getCreatedBy()).isNull(); // no error, just missing data
+    }
+
     // ---- Bulk operations and the persistence context ----
 
     @Test
@@ -171,6 +209,38 @@ class AuditingBulkBatchIntegrationTest {
                         });
 
         assertThat(seen).containsExactly("false", "ARCHIVED", "Draft v2");
+    }
+
+    @Test
+    void staleEntityChangedAfterBulkUpdate_silentlyUndoesIt() {
+        Long id = documents.save(new Document("Draft")).getId();
+
+        inTx(
+                () -> {
+                    Document loaded = em.find(Document.class, id); // status DRAFT in memory
+                    documents.archiveDrafts(); // database: ARCHIVED, loaded: still DRAFT
+                    loaded.retitle("Draft renamed"); // dirty: the flush writes every column
+                    return null;
+                });
+
+        assertThat(statusInDatabase(id)).isEqualTo("DRAFT"); // the archive was overwritten
+    }
+
+    @Test
+    void afterClearingBulkUpdate_staleReferenceIsDetached_soBulkChangeSurvives() {
+        Long id = documents.save(new Document("Draft")).getId();
+
+        inTx(
+                () -> {
+                    Document loaded = em.find(Document.class, id);
+                    documents.archiveDraftsAndClear();
+                    loaded.retitle("Draft renamed"); // detached: not tracked, not written
+                    return null;
+                });
+
+        Document after = documents.findById(id).orElseThrow();
+        assertThat(after.getStatus()).isEqualTo("ARCHIVED");
+        assertThat(after.getTitle()).isEqualTo("Draft"); // reload first, then change
     }
 
     // ---- Large batches ----

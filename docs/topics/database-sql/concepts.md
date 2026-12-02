@@ -2,25 +2,106 @@
 
 ## 1. Relational Modeling and Normalization
 
-Database normalization organizes relational schema to reduce data redundancy and eliminate update/delete anomalies while maintaining data integrity.
+Normalization reduces redundant facts and the risk of inconsistent updates. Start with the business rules. A functional dependency such as `course_id → course_title` means that any two rows with the same course ID must have the same title. Sample rows can show why a dependency matters, but the business rules determine whether it holds.
 
-```mermaid
-flowchart LR
-    Unnorm["Unnormalized Data"] -->|Atomic Columns| NF1["1NF: First Normal Form"]
-    NF1 -->|Remove Partial PK Deps| NF2["2NF: Second Normal Form"]
-    NF2 -->|Remove Transitive Deps| NF3["3NF: Third Normal Form"]
-    NF3 -->|Strict Determinants| BCNF["Boyce-Codd Normal Form"]
-```
+A **candidate key** is a minimal set of columns that uniquely identifies a row. A **superkey** is any set that uniquely identifies a row, including a candidate key plus extra columns. A **prime attribute** belongs to at least one candidate key.
 
-| Normal Form | Rule | Anomaly Eliminated |
-|---|---|---|
-| **1NF** | Every column must hold atomic (scalar) values; no repeating groups or arrays. | Redundant multi-value parsing. |
-| **2NF** | In 1NF, and every non-key attribute is fully functionally dependent on the entire primary key (relevant for composite PKs). | Partial key update anomalies. |
-| **3NF** | In 2NF, and no non-key attribute depends transitively on the primary key ($X \to Y \to Z$). | Transitive redundancy and update discrepancies. |
-| **BCNF** | For every non-trivial functional dependency $X \to Y$, $X$ must be a superkey. | Overlapping candidate key anomalies. |
+| Normal form | What to check |
+|---|---|
+| **1NF** | Each cell holds one value for its attribute, with no repeating groups. |
+| **2NF** | The table is in 1NF and no non-prime attribute depends on a proper subset of any candidate key. |
+| **3NF** | For every nontrivial dependency `X → A`, either `X` is a superkey or `A` is prime. |
+| **BCNF** | For every nontrivial dependency `X → A`, `X` must be a superkey. |
 
-> [!TIP]
-> **Intentional Denormalization:** While OLTP transactional schemas favor 3NF/BCNF, read-heavy reporting systems and high-throughput microservices selectively denormalize (e.g. duplicating `customer_name` onto `orders`) to eliminate multi-table joins.
+A dependency `X → A` is nontrivial when `A` is outside `X`.
+
+### 1NF — One course per enrollment row
+
+=== "Violates 1NF"
+
+    | student_id | course_ids |
+    |---|---|
+    | S1 | SQL, Java |
+
+    The cell packs two separate enrollments into one value. Removing Java requires editing the list, and a foreign key on the cell cannot validate each course ID individually.
+
+=== "Satisfies 1NF"
+
+    | student_id | course_id |
+    |---|---|
+    | S1 | SQL |
+    | S1 | Java |
+
+    Store one enrollment per row. Use `(student_id, course_id)` as the key when a student can enroll in a course once.
+
+### 2NF — Course title depends on only part of the key
+
+=== "Violates 2NF"
+
+    | student_id | course_id | course_title | grade |
+    |---|---|---|---|
+    | S1 | SQL | SQL Basics | A |
+    | S2 | SQL | SQL Basics | B |
+
+    The candidate key is `(student_id, course_id)`. The grade depends on the pair, while `course_id → course_title` uses only part of the key. Renaming the course requires updating every enrollment row for SQL.
+
+=== "Satisfies 2NF"
+
+    | Table | Columns | Example rows |
+    |---|---|---|
+    | Enrollment | **student_id**, **course_id**, grade | (S1, SQL, A), (S2, SQL, B) |
+    | Course | **course_id**, course_title | (SQL, SQL Basics) |
+
+    Bold columns form each table's key. `Enrollment.course_id` references `Course`. The course title is stored once, and each grade still depends on the full enrollment key.
+
+### 3NF — Department name depends on another non-key column
+
+=== "Violates 3NF"
+
+    | course_id | department_id | department_name |
+    |---|---|---|
+    | SQL | CS | Computer Science |
+    | Java | CS | Computer Science |
+
+    The only candidate key is `course_id`, so there is no partial key dependency. The chain `course_id → department_id → department_name` violates 3NF because `department_id` is not a superkey and `department_name` is not prime. Renaming the department requires updating several courses.
+
+=== "Satisfies 3NF"
+
+    | Table | Columns | Example rows |
+    |---|---|---|
+    | Course | **course_id**, department_id | (SQL, CS), (Java, CS) |
+    | Department | **department_id**, department_name | (CS, Computer Science) |
+
+    `Course.department_id` references `Department`. Each fact depends on the key of the table where it is stored.
+
+### BCNF — A prime attribute can still depend on a non-superkey
+
+=== "Satisfies 3NF, violates BCNF"
+
+    Each instructor teaches one course, and each student has one instructor per course.
+
+    | student_id | course_id | instructor_id |
+    |---|---|---|
+    | S1 | SQL | I1 |
+    | S2 | SQL | I1 |
+    | S1 | Java | I2 |
+
+    The candidate keys are `(student_id, course_id)` and `(student_id, instructor_id)`. The dependency `instructor_id → course_id` passes 3NF because `course_id` is prime. It fails BCNF because an instructor can teach many students, so `instructor_id` alone cannot identify an enrollment.
+
+=== "Satisfies BCNF"
+
+    | Table | Columns | Example rows |
+    |---|---|---|
+    | InstructorCourse | **instructor_id**, course_id | (I1, SQL), (I2, Java) |
+    | StudentInstructor | **student_id**, **instructor_id** | (S1, I1), (S2, I1), (S1, I2) |
+
+    Each instructor's course is stored once. Joining on `instructor_id` reconstructs the enrollment rows. Enforcing one instructor per student and course now requires checking across both tables, since neither table contains that pair.
+
+!!! tip "Intentional denormalization"
+
+    Storing a copy of a customer's current name on each order can save a join on a frequent read path. It also means a rename must update every copy, or readers may see stale names.
+
+[Practice the normalization interview question](questions.md#what-are-database-normal-forms-1nf-2nf-3nf-bcnf-and-when-should-you-intentionally-denormalize).
 
 ---
 
@@ -117,21 +198,60 @@ When resolving joins (`INNER JOIN`, `LEFT OUTER JOIN`, `FULL JOIN`), the query p
 
 ## 6. Pagination Patterns: OFFSET vs Keyset
 
-```mermaid
-flowchart TD
-    subgraph Offset["OFFSET Pagination: O(N) Complexity"]
-        O_Scan["Scans and sorts 500,020 rows off disk"] --> O_Discard["Discards 500,000 rows"] --> O_Return["Returns 20 rows"]
-    end
+Suppose a transaction feed shows two rows per page, newest first. Both methods use
+`ORDER BY created_at DESC, id DESC`. The unique `id` breaks ties when two transactions
+share a timestamp. All timestamps below are on the same day.
 
-    subgraph Keyset["Keyset / Seek Pagination: O(1) Complexity"]
-        K_Seek["Seeks directly to B-Tree leaf where (created_at, id) < cursor"] --> K_Return["Returns 20 rows immediately"]
-    end
-```
+| Position | id | created_at |
+|---|---|---|
+| 1 | 105 | 10:03 |
+| 2 | 104 | 10:02 |
+| 3 | 103 | 10:02 |
+| 4 | 102 | 10:01 |
+| 5 | 101 | 10:00 |
 
-### Why Keyset Pagination Wins:
-1. **Constant Execution Time:** Execution time is independent of page depth (page 1 and page 10,000 execute in $< 1\text{ms}$).
-2. **Zero Drift:** Inserting new records while a user browses does not shift item positions or cause duplicate/missed entries.
+### Fetch the first two pages
 
+=== "OFFSET"
+
+    - **Page 1** uses `LIMIT 2 OFFSET 0` and returns **105, 104**.
+    - **Page 2** uses `LIMIT 2 OFFSET 2`, skips the first two rows in the current result, and returns **103, 102**.
+
+    The offset is `(page_number − 1) × page_size`, so a client can jump directly to a page number.
+
+=== "Keyset"
+
+    - **Page 1** uses `LIMIT 2` and returns **105, 104**. Save the last row's sort values, **(10:02, 104)**, as the cursor.
+    - **Page 2** uses `WHERE (created_at, id) < (:cursorCreatedAt, :cursorId)` with the same ordering and `LIMIT 2`. It returns **103, 102**.
+
+    Row **103** qualifies because it has the same timestamp as the cursor and a smaller ID.
+    Filtering on `created_at < :cursorCreatedAt` alone would skip it. Use **(10:01, 102)** as
+    the cursor for the following page.
+
+### Insert a row between requests
+
+After page 1 returns **105, 104**, transaction **106** arrives at **10:04**. The order is now
+**106, 105, 104, 103, 102, 101**.
+
+| Page 2 request | Returned IDs | Why |
+|---|---|---|
+| `LIMIT 2 OFFSET 2` | **104, 103** | Skips 106 and 105. The client sees 104 twice. |
+| Keyset after **(10:02, 104)** | **103, 102** | Resumes strictly after the saved sort values. Refreshing from page 1 picks up 106. |
+
+The cursor anchors the next request to a sort position. Rows inserted beyond that position
+can appear on later pages, and changes to a row's sort values can cause skips or duplicates
+across requests.
+
+### Cost and trade-offs
+
+With a matching B-tree index, `LIMIT 20 OFFSET 500000` still walks past 500,000 qualifying
+rows before returning 20. A keyset query with an index on `(created_at DESC, id DESC)` can
+seek to the cursor and read the next rows. The work depends on the index and filters, while
+the number of rows on earlier pages does not determine how far the query must scan.
+
+OFFSET suits small result sets and page-number navigation. Keyset suits sequential browsing
+through large feeds and requires a cursor for each continuation. See the
+[transaction pagination implementation](solutions.md#3-deep-offset-pagination-solution) for an account-scoped keyset query.
 
 ## Internals
 

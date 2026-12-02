@@ -14,6 +14,8 @@ dependencies {
     implementation(libs.spring.web)
     implementation(libs.jackson.databind)
     implementation(libs.jakarta.annotation.api)
+    // Bounded, jittered retries of optimistic-lock conflicts (locking package).
+    implementation(libs.resilience4j.retry)
     testImplementation(libs.spring.test)
     testImplementation(libs.mockito.core)
     testImplementation(libs.mockito.junit.jupiter)

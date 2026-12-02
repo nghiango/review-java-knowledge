@@ -1,0 +1,15 @@
+# Illustrative OAuth 1.0a exchange. A client library supplies each request signature.
+# 1. Sign with the consumer secret and obtain temporary credentials.
+POST https://legacy.example.com/request_token
+Authorization: OAuth oauth_consumer_key="invoice-app", oauth_callback="https%3A%2F%2Fapp.example.com%2Fcallback", oauth_signature_method="HMAC-SHA1", oauth_nonce="example-1", oauth_timestamp="1700000000", oauth_signature="<signed-request>"
+
+# 2. Redirect the browser to the legacy provider for user approval.
+GET https://legacy.example.com/authorize?oauth_token=TEMP_TOKEN
+
+# 3. After the callback returns oauth_verifier, sign with the consumer and temporary token secrets.
+POST https://legacy.example.com/access_token
+Authorization: OAuth oauth_consumer_key="invoice-app", oauth_token="TEMP_TOKEN", oauth_verifier="VERIFIER", oauth_signature_method="HMAC-SHA1", oauth_nonce="example-2", oauth_timestamp="1700000001", oauth_signature="<signed-request>"
+
+# 4. Sign the API call with the consumer and returned token secrets.
+GET https://legacy.example.com/invoices
+Authorization: OAuth oauth_consumer_key="invoice-app", oauth_token="ACCESS_TOKEN", oauth_signature_method="HMAC-SHA1", oauth_nonce="example-3", oauth_timestamp="1700000002", oauth_signature="<signed-request>"

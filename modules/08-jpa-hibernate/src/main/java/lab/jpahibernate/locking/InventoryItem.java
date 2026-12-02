@@ -36,6 +36,13 @@ public class InventoryItem {
         stock -= quantity;
     }
 
+    public void restockTo(int newStock) {
+        if (newStock < 0) {
+            throw new IllegalArgumentException("Stock cannot be negative");
+        }
+        stock = newStock;
+    }
+
     public Long getId() {
         return id;
     }

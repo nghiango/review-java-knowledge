@@ -17,6 +17,24 @@ flowchart TD
 - **Authentication (AuthN)**: Validates identity using credentials (passwords, JWT bearer tokens, client certificates, API keys) and constructs an `Authentication` object inside `SecurityContextHolder`.
 - **Authorization (AuthZ)**: Evaluates whether the authenticated principal possesses the required roles (`hasRole('ADMIN')`), scopes (`hasAuthority('SCOPE_read')`), or resource ownership attributes.
 
+### Example — Authenticate the caller and authorize the route
+
+The lab's HTTP Basic configuration authenticates credentials. After authentication, the route
+rules decide what the principal can access.
+
+```java
+--8<-- "modules/11-spring-security/src/main/java/lab/springsecurity/filterchain/SafeSecurityFilterChainConfig.java:17:29"
+```
+
+| Request | Expected result |
+|---|---|
+| No credentials on `/api/public/status` | The public rule allows access. |
+| No credentials on `/api/admin/metrics` | HTTP Basic challenges the caller with 401. |
+| Valid credentials with only `ROLE_USER` on `/api/admin/metrics` | The admin rule denies access with 403. |
+| Valid credentials with `ROLE_ADMIN` on `/api/admin/metrics` | The request reaches the controller. |
+
+For browser security controls, see the [session-backed chain](#6-csrf-cors-security-rules).
+
 ---
 
 ## 2. The `SecurityFilterChain` Pipeline
@@ -81,6 +99,8 @@ Example: `/api/admin/report` selects the API chain and its admin rule. `/account
 fallback and can use session/form login. A broad first chain matching everything would shadow the
 API chain; a lone API-only chain would leave `/account` outside security.
 
+See the [OAuth 2.0 example with two chains](#oauth-20-and-oidc-in-spring-boot) for the Java configuration.
+
 Custom filters need an intentional position (`addFilterBefore`/`addFilterAfter`) relative to the
 identity and authorization they require. Avoid accidental duplicate servlet and security-chain
 registration of the same filter.
@@ -126,6 +146,16 @@ Benchmark a suitable verification cost under realistic login concurrency. Excess
 hashing without throttling can exhaust authentication capacity. Password hashes are still sensitive:
 restrict access, never log raw passwords, and do not expose hashes in API responses.
 
+### Example — Store a hash and verify a login
+
+The registration service calls `encode` before storing the account. Its login check passes the
+submitted password and the existing hash to `matches`, which can use the salt and work factor
+recorded in that hash.
+
+```java
+--8<-- "modules/11-spring-security/src/main/java/lab/springsecurity/passwords/UserRegistrationService.java:31:46"
+```
+
 ---
 
 ## 4. Insecure Direct Object Reference (IDOR / BOLA)
@@ -151,9 +181,41 @@ sequenceDiagram
     API-->>Attacker: 403 Forbidden (Access Denied)
 ```
 
+### Example — Authorize using the stored invoice owner
+
+The controller supplies the authenticated principal's name and admin authority to the service.
+The service looks up the requested invoice and checks its stored owner before returning it.
+
+```java
+--8<-- "modules/11-spring-security/src/main/java/lab/springsecurity/idor/InvoiceService.java:25:38"
+```
+
+For a production database, use a stable identity or tenant ID in an owner-scoped query.
+This lab uses usernames and an in-memory store.
+
 ---
 
 ## 5. JWT Authentication & Cryptographic Verification
+
+### JWT, access token, refresh token, and ID token
+
+| Term | Definition | When and why |
+|---|---|---|
+| **JWT** | JSON Web Token, a format for carrying claims between parties. It can be signed or encrypted. | Use signed JWT access tokens when resource servers need local validation and can tolerate revocation taking effect at expiry or through an additional check. |
+| **Access token** | A credential issued by an authorization server for calling a protected API with limited permissions. It can be a JWT or an opaque value. | Send a bearer access token to the intended resource server in `Authorization: Bearer …`. Keep its lifetime short. An opaque token can be validated through introspection when the API needs a central active-token decision. |
+| **Refresh token** | An optional credential the client exchanges at the authorization server's token endpoint for a new access token. Its format is the issuer's choice. | Use it when a client needs access beyond the access token's lifetime without another interactive sign-in. Store it securely, keep it out of resource API calls, and follow the issuer's rotation and revocation policy. |
+| **ID token** | An OpenID Connect JWT that conveys the authentication result to the client that initiated login. | Use it to establish the user's identity at the relying party. Send the API an access token whose audience names that API. |
+
+For example, an invoice app receives an access token valid for five minutes. It sends that token
+to the invoice API. When the token expires, the app can use its refresh token at the issuer's
+token endpoint, if the issuer granted one. If rotation returns a replacement refresh token, the
+client retains the replacement and discards the previous token. If renewal fails because the
+grant expired or was revoked, the user signs in again.
+
+[JWT specification](https://www.rfc-editor.org/rfc/rfc7519) ·
+[OAuth 2.0 token model](https://www.rfc-editor.org/rfc/rfc6749) ·
+[OAuth 2.0 security best practices](https://www.rfc-editor.org/rfc/rfc9700) ·
+[OpenID Connect Core](https://openid.net/specs/openid-connect-core-1_0.html)
 
 A **signed JWT using JWS compact serialization** commonly contains three Base64Url-encoded
 segments separated by periods. JWTs may also be encrypted (JWE); encoding/signing alone does not
@@ -181,6 +243,16 @@ $$\text{JWT} = \text{Base64Url}(\text{Header}) \,.\, \text{Base64Url}(\text{Payl
 3. **Expiration Check (`exp`)**: Reject tokens where current epoch exceeds expiration time.
 4. **Issuer (`iss`) & Audience (`aud`)**: Trust the expected issuer and require the intended API audience; signature validity alone is insufficient.
 5. **Not-before (`nbf`) and clock skew**: Reject not-yet-valid tokens when that claim is present; allow only deliberate bounded clock tolerance. Require appropriate expiry under the token contract.
+
+### Example — Verify expiration with a negative test
+
+The test creates an already expired lab token, then checks that validation rejects it before
+the caller receives claims. A production resource server also needs the issuer and audience
+checks described above.
+
+```java
+--8<-- "modules/11-spring-security/src/test/java/lab/springsecurity/jwt/JwtTokenValidatorTest.java:38:47"
+```
 
 ### Token lifecycle and key rotation
 
@@ -237,6 +309,31 @@ and conversion have established that authority.
 session is authenticated. Adding a permissive CORS rule is not a fix for that rejection. Conversely,
 a valid preflight does not authorize the subsequent operation.
 
+### Example — Configure a browser security chain
+
+The session example wires form login, a cookie-backed CSRF token repository, and a CORS source
+into the same chain. The CORS source allows specific origins and permits the
+`X-XSRF-TOKEN` header on API requests. Browser JavaScript needs access to the CSRF cookie
+for this pattern, which explains the `withHttpOnlyFalse()` setting on that cookie. On each
+unsafe request the SPA sends the cookie value as `X-XSRF-TOKEN`. The session cookie keeps
+its own independent settings. This cookie-to-header flow assumes the SPA can read the
+cookie on its own origin. A SPA on a different origin can obtain a token from a dedicated
+endpoint exposed to its explicitly allowed origin.
+
+```java
+--8<-- "modules/11-spring-security/src/main/java/lab/springsecurity/csrf/SafeSessionSecurityConfig.java:25:54"
+```
+
+The handler reads the raw header value for SPA requests and keeps masked tokens for submitted
+forms. It also materializes the deferred token so the browser can obtain a new cookie. After
+successful login or logout, make a fresh GET before the next mutation. A SPA that renders a
+public screen can use its public entry route for that GET.
+[Spring Security 6.4 SPA CSRF configuration](https://docs.spring.io/spring-security/reference/6.4/servlet/exploits/csrf.html#csrf-integration-javascript-spa).
+
+```java
+--8<-- "modules/11-spring-security/src/main/java/lab/springsecurity/csrf/SafeSessionSecurityConfig.java:56:76"
+```
+
 ## 7. Sessions, stateless APIs, and OAuth2/OIDC
 
 ### Where authentication survives between requests
@@ -256,6 +353,15 @@ For session applications, retain session-fixation defenses, use TLS and appropri
 `HttpOnly`, and SameSite cookie attributes. Logout invalidates server-side session state according
 to configuration; it cannot undo data already disclosed or necessarily revoke external access tokens.
 
+### Example — Set a stateless session policy
+
+This excerpt isolates the session setting. A bearer API also needs an authentication mechanism,
+such as `oauth2ResourceServer` with JWT validation.
+
+```java
+--8<-- "modules/11-spring-security/src/main/java/lab/springsecurity/csrf/SafeStatelessSecurityConfig.java:19:20"
+```
+
 ### OAuth2 roles and OpenID Connect
 
 | Role / feature | Responsibility | Spring use |
@@ -270,6 +376,64 @@ JWTs is not automatically an authorization server. A web application can be both
 for login and a client of downstream APIs; those responsibilities are distinct from its API security.
 For interactive clients, use supported authorization-code flows with appropriate PKCE/state/nonce
 handling rather than inventing token exchanges. Store client secrets outside source control.
+
+### OAuth 1.0a legacy integration
+
+Use OAuth 1.0a when an existing provider requires it. The client obtains temporary credentials,
+redirects the user for approval, then exchanges the temporary credentials and returned verifier
+for token credentials. A maintained OAuth 1.0a client library should generate the signature for
+each signed request. For HMAC-SHA1, the credentials' secrets form the signing key, and the
+normalized request parameters, HTTP method, and base URI form the signature input. The wire
+example uses placeholder signatures, tokens, and timestamps.
+
+```http
+--8<-- "modules/11-spring-security/src/examples/resources/oauth/oauth1-flow.http"
+```
+
+In Java, an OAuth 1.0a client such as ScribeJava exposes this sequence as
+`getRequestToken` → `getAuthorizationUrl` → `getAccessToken` → `signRequest`.
+Bind the temporary credentials to the initiating session and compare the callback's
+`oauth_token` to the stored temporary token before exchanging it.
+[ScribeJava OAuth 1.0a Java implementation example](https://github.com/scribejava/scribejava/blob/master/scribejava-apis/src/test/java/com/github/scribejava/apis/examples/TwitterExample.java) ·
+[RFC 5849 worked signature example](https://www.rfc-editor.org/rfc/rfc5849#section-3.4.1.1).
+
+### OAuth 2.0 and OIDC in Spring Boot
+
+Use authorization code with PKCE for user-delegated access. Add the `openid` scope when the
+browser app needs OIDC login. Use client credentials for a trusted service acting as itself
+without a user. That service obtains its own access token and generally requests another with
+its client credentials when the token expires.
+
+This example combines an OIDC browser app with an invoice resource API. In a Spring Boot
+servlet application with `spring-boot-starter-oauth2-client` and
+`spring-boot-starter-oauth2-resource-server`, register the following chains and put the YAML
+in the application's `application.yml`. The chains are an alternative configuration to the
+lab's standalone security configurations.
+
+```java
+--8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/oauth/OAuth2SecurityChains.java"
+```
+
+```yaml
+--8<-- "modules/11-spring-security/src/examples/resources/oauth/application.yml"
+```
+
+1. **Browser login.** Register `{baseUrl}/login/oauth2/code/employee-login` as the exact callback
+   with your provider, substituting your application's origin for `{baseUrl}`. Start at
+   `/oauth2/authorization/employee-login`. Spring redirects to the provider, exchanges the returned
+   code server-side, validates the ID token, and establishes the browser session. The provider
+   registration and client configuration must support PKCE when required.
+2. **API call.** Send `GET /api/invoices/42` with a bearer access token from that issuer,
+   audience `invoices-api`, and scope `invoices.read`. The API chain validates the JWT and
+   checks for `SCOPE_invoices.read`. An invalid or absent bearer token gets 401. A valid
+   token without the required scope gets 403. An allowed request still needs the endpoint's
+   object-level authorization checks.
+3. **Chain selection.** `/api/**` always selects the first chain. A browser session alone
+   cannot authenticate those requests. Other routes go to the browser chain, which redirects
+   an unauthenticated browser into the configured login flow.
+
+[Spring Security OAuth 2.0 Login configuration](https://docs.spring.io/spring-security/reference/6.4/servlet/oauth2/login/core.html) ·
+[Spring Security JWT resource server](https://docs.spring.io/spring-security/reference/6.4/servlet/oauth2/resource-server/jwt.html).
 
 ## 8. Method security and object-level authorization
 
@@ -320,6 +484,15 @@ collaborators for complex rules. Test wrong-owner and cross-tenant access, not j
 - Keep passwords, tokens, signing keys, and client secrets out of repositories, URLs, traces, and
   exception messages. Use managed secret storage/mounts, restricted access, audited rotation, and
   credential redaction. Never log the `Authorization` header or entire authentication object.
+
+### Example — Reject credentials from audit output
+
+This branch of the lab's redaction helper replaces the entire Basic credentials value with a
+fixed marker. Basic credentials are encoded and can be decoded, so the marker is safe to log.
+
+```java
+--8<-- "modules/11-spring-security/src/main/java/lab/springsecurity/sanitization/SecurityAuditFilter.java:45:48"
+```
 
 ### Rate limiting and brute-force resistance
 
@@ -464,6 +637,13 @@ context is cleared/restored before a pooled worker handles Bob. Without propagat
 be anonymous; without cleanup, identity can leak. These wrappers propagate security context, not
 an HTTP request scope or a database transaction. Long-lived background jobs need their own explicit
 identity/authorization policy rather than indefinitely retaining a request principal.
+
+The virtual-thread example shows the context setup and cleanup performed around one task.
+Use a delegating wrapper for executor tasks so the worker's prior context is restored.
+
+```java
+--8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q14SecurityContextVirtualThreads.java:16:37"
+```
 
 In reactive applications, security uses Reactor context (`ReactiveSecurityContextHolder`), not the
 imperative ThreadLocal strategy described here.

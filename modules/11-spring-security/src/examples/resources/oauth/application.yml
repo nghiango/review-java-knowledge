@@ -1,0 +1,18 @@
+spring:
+  security:
+    oauth2:
+      client:
+        provider:
+          company:
+            issuer-uri: ${OIDC_ISSUER}
+        registration:
+          employee-login:
+            provider: company
+            client-id: ${OIDC_CLIENT_ID}
+            client-secret: ${OIDC_CLIENT_SECRET}
+            authorization-grant-type: authorization_code
+            scope: [openid, profile]
+      resourceserver:
+        jwt:
+          issuer-uri: ${OIDC_ISSUER}
+          audiences: [invoices-api]

@@ -1,4 +1,4 @@
-// Renders ```mermaid fences and adds click-to-zoom (wheel zoom + drag pan) overlay.
+// Renders ```mermaid fences and adds click-to-zoom (button zoom + drag pan) overlay.
 
 const MERMAID_URL =
   "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
@@ -20,92 +20,117 @@ function currentTheme() {
 let overlay = null;
 function openZoom(svg) {
   closeZoom();
-  overlay = document.createElement("div");
-  overlay.className = "mermaid-zoom-overlay";
+  const dialog = document.createElement("dialog");
+  dialog.className = "mermaid-zoom-overlay";
+  dialog.setAttribute("aria-label", "Diagram viewer");
+
   const clone = svg.cloneNode(true);
-  clone.removeAttribute("width");
-  clone.removeAttribute("height");
+  const bounds = svg.getBoundingClientRect();
+  const width = svg.viewBox.baseVal.width || bounds.width;
+  const height = svg.viewBox.baseVal.height || bounds.height;
+  if (!width || !height) return;
+  clone.style.width = `${width}px`;
+  clone.style.height = `${height}px`;
   clone.style.maxWidth = "none";
-  clone.style.maxHeight = "none";
+
   const stage = document.createElement("div");
   stage.className = "mermaid-zoom-stage";
   stage.appendChild(clone);
-  const hint = document.createElement("div");
-  hint.className = "mermaid-zoom-hint";
-  hint.textContent = "Scroll to zoom · drag to pan · Esc or click outside to close";
-  overlay.appendChild(stage);
-  overlay.appendChild(hint);
-  document.body.appendChild(overlay);
-  document.body.style.overflow = "hidden";
+  const toolbar = document.createElement("div");
+  toolbar.className = "mermaid-zoom-toolbar";
 
-  let scale = 1, tx = 0, ty = 0;
+  let scale = 1;
+  let tx = 0;
+  let ty = 0;
+  let minScale = 0.01;
+  const maxScale = 20;
+  const step = 1.25;
   const apply = () => {
     clone.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+    zoomOut.disabled = scale <= minScale;
+    zoomIn.disabled = scale >= maxScale;
   };
-  // fit initially
   const fit = () => {
-    const r = clone.getBoundingClientRect();
-    const w = clone.viewBox?.baseVal?.width || r.width || 800;
-    const h = clone.viewBox?.baseVal?.height || r.height || 600;
-    scale = Math.min(
-      (window.innerWidth * 0.9) / w,
-      (window.innerHeight * 0.85) / h,
-      2
-    );
-    scale = Math.max(scale, 0.1);
+    scale = Math.min((stage.clientWidth * 0.9) / width, (stage.clientHeight * 0.9) / height, 2);
+    minScale = Math.min(scale, 0.01);
+    tx = 0;
+    ty = 0;
     apply();
   };
-  requestAnimationFrame(fit);
+  const zoom = (factor) => {
+    const next = Math.min(Math.max(scale * factor, minScale), maxScale);
+    tx *= next / scale;
+    ty *= next / scale;
+    scale = next;
+    apply();
+  };
 
-  stage.addEventListener(
-    "wheel",
-    (e) => {
-      e.preventDefault();
-      const delta = e.deltaY < 0 ? 1.15 : 1 / 1.15;
-      const ns = Math.min(Math.max(scale * delta, 0.1), 20);
-      // zoom toward cursor
-      const rect = clone.getBoundingClientRect();
-      const cx = e.clientX - rect.left - rect.width / 2;
-      const cy = e.clientY - rect.top - rect.height / 2;
-      tx -= (cx / rect.width) * clone.getBBox().width * (ns - scale);
-      ty -= (cy / rect.height) * clone.getBBox().height * (ns - scale);
-      scale = ns;
-      apply();
-    },
-    { passive: false }
-  );
+  const addButton = (text, label, action) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = text;
+    button.setAttribute("aria-label", label);
+    button.addEventListener("click", action);
+    toolbar.appendChild(button);
+    return button;
+  };
+  const zoomOut = addButton("−", "Zoom out", () => zoom(1 / step));
+  const zoomIn = addButton("+", "Zoom in", () => zoom(step));
+  addButton("Fit", "Fit diagram", fit);
+  addButton("Close", "Close diagram", closeZoom);
 
-  let drag = null, moved = false;
-  stage.addEventListener("pointerdown", (e) => {
-    drag = { x: e.clientX - tx, y: e.clientY - ty };
-    moved = false;
-    stage.setPointerCapture(e.pointerId);
+  dialog.addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === "+" || event.key === "=") zoom(step);
+    else if (event.key === "-") zoom(1 / step);
+    else if (event.key === "0") fit();
+    else return;
+    event.preventDefault();
   });
-  stage.addEventListener("pointermove", (e) => {
-    if (!drag) return;
-    tx = e.clientX - drag.x;
-    ty = e.clientY - drag.y;
-    moved = true;
+
+  let drag = null;
+  stage.addEventListener("pointerdown", (event) => {
+    if (drag || event.button !== 0) return;
+    drag = {
+      id: event.pointerId,
+      x: event.clientX - tx,
+      y: event.clientY - ty,
+      outside: event.target === stage,
+      moved: false,
+    };
+    stage.setPointerCapture(event.pointerId);
+  });
+  stage.addEventListener("pointermove", (event) => {
+    if (drag?.id !== event.pointerId) return;
+    tx = event.clientX - drag.x;
+    ty = event.clientY - drag.y;
+    drag.moved = true;
     apply();
   });
-  stage.addEventListener("pointerup", (e) => {
+  stage.addEventListener("pointerup", (event) => {
+    if (drag?.id !== event.pointerId) return;
+    const clickedOutside = drag.outside && !drag.moved;
     drag = null;
-    // click (no drag) on empty stage area closes; clicks on the diagram don't
-    if (!moved && e.target === stage) closeZoom();
+    if (clickedOutside) closeZoom();
   });
+  stage.addEventListener("lostpointercapture", () => {
+    drag = null;
+  });
+
+  dialog.append(toolbar, stage);
+  document.body.appendChild(dialog);
+  overlay = dialog;
+  dialog.addEventListener("close", () => {
+    dialog.remove();
+    if (overlay === dialog) overlay = null;
+  });
+  dialog.showModal();
+  fit();
 }
 
 function closeZoom() {
-  if (overlay) {
-    overlay.remove();
-    overlay = null;
-    document.body.style.overflow = "";
-  }
+  overlay?.close();
 }
-
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") closeZoom();
-});
 
 async function renderMermaid() {
   const nodes = document.querySelectorAll("div.mermaid, pre.mermaid");
@@ -121,10 +146,19 @@ async function renderMermaid() {
   await mermaid.run({ nodes: targets });
   targets.forEach((n) => {
     n.classList.add("mermaid-zoomable");
-    n.title = "Click to zoom";
-    n.addEventListener("click", () => {
+    n.title = "Open diagram viewer";
+    n.tabIndex = 0;
+    n.setAttribute("role", "button");
+    n.setAttribute("aria-haspopup", "dialog");
+    const show = () => {
       const svg = n.querySelector("svg");
       if (svg) openZoom(svg);
+    };
+    n.addEventListener("click", show);
+    n.addEventListener("keydown", (event) => {
+      if (event.target !== n || !["Enter", " "].includes(event.key)) return;
+      event.preventDefault();
+      show();
     });
   });
 }

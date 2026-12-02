@@ -27,4 +27,8 @@ public class IdentityImportedRow {
     public Long getId() {
         return id;
     }
+
+    public String getPayload() {
+        return payload;
+    }
 }
