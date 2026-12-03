@@ -1,0 +1,5 @@
+apiVersion: v2
+name: orders-template-example
+description: Demonstrates Helm rendering a Kubernetes Pod template
+type: application
+version: 0.1.0

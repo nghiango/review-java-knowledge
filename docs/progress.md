@@ -4,6 +4,27 @@
 
 ## Documentation follow-up
 
+Kubernetes supplementary concepts expanded from a quick start into a backend-focused guide:
+reconciliation/lifecycle, Service/DNS/gateway paths, rollout and termination boundaries, placement,
+JVM resource failures, configuration/secret rotation, RBAC/Pod security/NetworkPolicy, persistent
+storage, HPA/dependency budgets, Helm/Kustomize/GitOps, incident diagnosis, and sandbox exercises.
+Added source-backed ConfigMap, runtime-hardening patch, HPA/PDB, NetworkPolicy, and Kustomization
+examples alongside the existing orders manifest; expanded the interview checklist. Local
+`kubectl kustomize modules/24-docker/examples/kubernetes` renders the baseline/configuration/patch
+composition successfully; whitespace checks are clean. Optional scaling and network policy were
+reviewed but not cluster-tested or server-schema-validated. No manifests were applied and no
+cluster behavior is claimed as measured. Strict docs build remains blocked by missing `mkdocs`.
+
+AWS DEA-C01 guide expanded with Glue/Spark execution and tuning, bookmark/replay and CDC
+correctness, streaming checkpoints/partial failures, Athena layout, Iceberg maintenance,
+Redshift loading/tuning, pipeline publication/recovery, analytical correctness, and layered
+IAM/S3/KMS/Lake Formation diagnosis. Added eight original multiple-choice scenarios with
+alternative-choice explanations, six sandbox lab extensions with expected outcomes, a study
+route, and readiness checks. Labs are proposed exercises, not executed AWS deployments or
+benchmarks. Navigation already includes the guide. Whitespace and document structure were
+checked; `python3 -m mkdocs build --strict` remains blocked by missing `mkdocs`. No Java or
+infrastructure files changed for this expansion.
+
 Spring MVC front-controller chart now includes interceptor callbacks, argument resolvers,
 request/response message conversion, and return-value handling, with a matching REST request trace.
 Rendering remains unverified.
@@ -139,7 +160,7 @@ verification remains pending.
 | 22 | Observability | code | ✅ | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 23 | Performance | code | ✅ | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 24 | Docker | doc | ✅ | ✅ (30) | ✅ | ✅ | — | ✅ | ✅ |
-| 25 | AWS | doc | ✅ | ✅ (30) | ✅ | ✅ | — | ✅ | ✅ |
+| 25 | AWS | doc | ✅ ([DEA-C01 concepts](topics/aws/data-engineering.md)) | ✅ (30) | ✅ | ✅ | — | ✅ | ✅ |
 | 26 | CI/CD | doc | ✅ | ✅ (30) | ✅ | ✅ | — | ✅ | ✅ |
 | 27 | System Design | doc | ✅ | ✅ (30) | ✅ | ✅ | — | ✅ | ✅ |
 | 28 | Architecture | code | ✅ | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
@@ -251,3 +272,10 @@ No delta modules started.
 
 - [Roadmap](roadmap.md)
 - [Definition of Done](spec/module-conventions.md#11-definition-of-done-code-module)
+
+## Supplementary topics
+
+- [Kubernetes for Spring Boot Services](topics/kubernetes/concepts.md) covers cluster architecture, Pod networking and volume mounts, workload design, Service routing, deployment, and troubleshooting.
+- [Kubernetes and Helm templates](topics/kubernetes/templates.md) covers workload templates, storage and device claims, and manifest rendering.
+
+- [Kubernetes resource kinds](topics/kubernetes/resource-kinds.md) explains which manifests to use and how the objects fit together.

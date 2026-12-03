@@ -2,6 +2,8 @@
 
 Production backend engineering on AWS requires understanding how cloud infrastructure, managed services, networking boundaries, and security primitives integrate with modern Spring Boot applications.
 
+For AWS Certified Data Engineer – Associate preparation, see [AWS Data Engineering for DEA-C01](data-engineering.md) for an end-to-end pipeline, worked service choices, and exam-domain practice.
+
 ---
 
 ## 1. Compute Paradigms: ECS vs EKS vs Lambda
@@ -342,3 +344,9 @@ When a container is targeted for termination during a rolling update:
    - ALB Target Group Deregistration Delay: `30 seconds`
    - Spring Boot `spring.lifecycle.timeout-per-shutdown-phase`: `25 seconds`
    - Orchestrator `stopTimeout` / `terminationGracePeriodSeconds`: `35 seconds`
+
+## Related
+
+- [AWS Data Engineering for DEA-C01](data-engineering.md)
+- [AWS production scenarios](production.md)
+- [AWS exercises](exercises.md)

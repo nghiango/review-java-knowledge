@@ -268,9 +268,14 @@ nav:
           - Solutions: topics/docker/solutions.md
           - Production: topics/docker/production.md
           - Exercises: topics/docker/exercises.md
+      - Kubernetes:
+          - Concepts: topics/kubernetes/concepts.md
+          - Resource Kinds: topics/kubernetes/resource-kinds.md
+          - Templates: topics/kubernetes/templates.md
       - AWS:
           - Overview: topics/aws/index.md
           - Concepts: topics/aws/concepts.md
+          - Data Engineering for DEA-C01: topics/aws/data-engineering.md
           - Interview Questions: topics/aws/questions.md
           - Code Review: topics/aws/code-review.md
           - Solutions: topics/aws/solutions.md

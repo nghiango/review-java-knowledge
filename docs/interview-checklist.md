@@ -307,6 +307,24 @@
 - [ ] Prevent secrets exposure in Docker images: never use `ARG` or `ENV` for credentials; use BuildKit `--mount=type=secret` or runtime injection
 - [ ] Compare container base image distributions (Alpine vs Debian-slim vs Distroless vs Chainguard) and evaluate musl vs glibc trade-offs
 
+## Kubernetes
+
+- [ ] Trace a Deployment from reconciliation and scheduling to Service traffic.
+- [ ] Configure startup, readiness, and liveness probes for a Spring Boot service.
+- [ ] Explain rollout availability, disruption budgets, requests, limits, and autoscaling.
+- [ ] Inspect Pods, events, logs, and EndpointSlices to isolate a failed release.
+- [ ] Distinguish Pod phase, container state, readiness, restart, and replacement.
+- [ ] Diagnose hard placement constraints, taints/tolerations, topology spread, and volume topology.
+- [ ] Trace DNS, Service ports, endpoint selection, and Ingress/Gateway controller routing.
+- [ ] Distinguish JVM heap exhaustion, container OOM kills, CPU throttling, and node-pressure eviction.
+- [ ] Explain ConfigMap/Secret environment versus volume updates, Spring reload behavior, and rollback limits.
+- [ ] Separate RBAC, workload identity, Pod security, and additive ingress/egress NetworkPolicy.
+- [ ] Explain PVC provisioning, access modes, reclaim policies, StatefulSet identity, and restore requirements.
+- [ ] Budget shutdown/draining and database connections across HPA, surge, and terminating replicas.
+- [ ] Render Kustomize output and explain Helm/GitOps field ownership before applying changes.
+
+Practice with the [Kubernetes concepts and sandbox labs](topics/kubernetes/concepts.md).
+
 ## AWS
 
 - [ ] Explain operational tradeoffs between compute models: EC2 (IaaS), ECS Fargate (managed containers), EKS (Kubernetes), and AWS Lambda (Serverless)
@@ -322,6 +340,15 @@
 - [ ] Prevent database connection exhaustion using Amazon RDS Proxy to multiplex connections across autoscaled ECS tasks and Lambda bursts
 - [ ] Differentiate VPC Gateway Endpoints (free for S3/DynamoDB) from Interface Endpoints (PrivateLink) to prevent NAT Gateway data transfer costs
 - [ ] Synchronize ALB Target Group Deregistration Delay with Spring Boot Graceful Shutdown to eliminate HTTP 502 Bad Gateway errors during deployments
+
+### AWS Data Engineer Associate (DEA-C01)
+
+- [ ] Choose batch, CDC, or stream ingestion and explain ordering, replay, and idempotent writes.
+- [ ] Model an S3 data lake and explain how file layout, catalog metadata, and store choice affect workloads.
+- [ ] Diagnose stale data, skew, or high scan cost and verify recovery with data quality checks.
+- [ ] Test lake access for an analyst, a job role, and a denied principal. Explain where to find the audit evidence.
+
+Work through the [DEA-C01 concepts and hands-on lab](topics/aws/data-engineering.md).
 
 ## CI/CD
 
