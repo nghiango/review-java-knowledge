@@ -140,6 +140,7 @@ nav:
       - REST API:
           - Overview: topics/rest-api/index.md
           - Concepts: topics/rest-api/concepts.md
+          - Step-by-step Design Guide: topics/rest-api/design-guide.md
           - Interview Questions: topics/rest-api/questions.md
           - Code Review: topics/rest-api/code-review.md
           - Solutions: topics/rest-api/solutions.md
@@ -276,6 +277,15 @@ nav:
           - Overview: topics/aws/index.md
           - Concepts: topics/aws/concepts.md
           - Data Engineering for DEA-C01: topics/aws/data-engineering.md
+          - Solutions Architect Associate (SAA-C03):
+              - Overview and practice: topics/aws/solutions-architect-associate.md
+              - Security: topics/aws/saa/security.md
+              - Resilience: topics/aws/saa/resilience.md
+              - Performance: topics/aws/saa/performance.md
+              - Cost optimization: topics/aws/saa/cost.md
+          - AI Practitioner (AIF-C01): topics/aws/ai-practitioner.md
+          - AI Business Strategist (AIB-C01): topics/aws/ai-business-strategist.md
+          - Generative AI Developer Professional (AIP-C01): topics/aws/generative-ai-developer.md
           - Interview Questions: topics/aws/questions.md
           - Code Review: topics/aws/code-review.md
           - Solutions: topics/aws/solutions.md

@@ -1,5 +1,7 @@
 # REST API Design & Architecture Concepts
 
+For a worked design from requirements to acceptance tests, see the [step-by-step Orders API guide](design-guide.md).
+
 ## 1. HTTP Methods & Protocol Semantics
 
 HTTP methods are defined by RFC 9110 with explicit behavioral guarantees regarding safety and idempotency.

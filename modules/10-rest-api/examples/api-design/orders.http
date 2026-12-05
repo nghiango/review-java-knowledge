@@ -1,0 +1,43 @@
+### Create an order
+POST https://api.example.com/v1/orders
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+Idempotency-Key: order-submit-7801
+
+{
+  "items": [
+    {"sku": "BOOK-01", "quantity": 2}
+  ]
+}
+
+# Expected: 201 Created
+# Location: /v1/orders/ord_123
+# ETag: "order-ord_123-v1"
+# {"id":"ord_123","status":"PENDING","items":[{"sku":"BOOK-01","quantity":2}],"totalMinor":2400,"currency":"USD"}
+
+### Read the current representation
+GET https://api.example.com/v1/orders/ord_123
+Authorization: Bearer {{accessToken}}
+
+# Expected: 200 OK with current representation and ETag.
+# With If-None-Match: "order-ord_123-v1", expect 304 if it has not changed.
+
+### List orders
+GET https://api.example.com/v1/orders?status=PENDING&limit=20
+Authorization: Bearer {{accessToken}}
+
+# Expected: 200 OK with {"items":[...],"nextCursor":"..."}.
+# Send the same filters and the nextCursor to continue.
+
+### Cancel the order with its current version
+PATCH https://api.example.com/v1/orders/ord_123
+Authorization: Bearer {{accessToken}}
+Content-Type: application/merge-patch+json
+If-Match: "order-ord_123-v1"
+
+{
+  "status": "CANCELLED"
+}
+
+# Expected: 200 OK with status CANCELLED and ETag: "order-ord_123-v2".
+# Reusing the old If-Match on a later request yields 412 Precondition Failed.

@@ -4,6 +4,16 @@ Production backend engineering on AWS requires understanding how cloud infrastru
 
 For AWS Certified Data Engineer – Associate preparation, see [AWS Data Engineering for DEA-C01](data-engineering.md) for an end-to-end pipeline, worked service choices, and exam-domain practice.
 
+## AWS certification study guides
+
+| Exam | Focus |
+|---|---|
+| [Data Engineer Associate (DEA-C01)](data-engineering.md) | Data ingestion, storage, operations, and governance |
+| [Solutions Architect Associate (SAA-C03)](solutions-architect-associate.md) | Secure, resilient, performant, and cost-aware cloud architecture |
+| [AI Practitioner (AIF-C01)](ai-practitioner.md) | AI and ML foundations, foundation models, and responsible use |
+| [AI Business Strategist (AIB-C01)](ai-business-strategist.md) | Business cases, governance, readiness, and adoption |
+| [Generative AI Developer Professional (AIP-C01)](generative-ai-developer.md) | Production model integration, RAG, safety, and evaluation |
+
 ---
 
 ## 1. Compute Paradigms: ECS vs EKS vs Lambda

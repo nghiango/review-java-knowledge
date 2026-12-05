@@ -27,7 +27,9 @@ Testing caching implementations requires validating both cache hits, cache misse
 | `MultiTenantCacheTest` | Different tenants querying the same ID get isolated cache entries | Compound SpEL key verification |
 | `TtlPolicyTest` | Session keys have finite TTLs bounded within expected jitter ranges | Time calculations + assertion |
 | `DualWriteConsistencyTest` | Rolled back transactions do not contaminate cache with phantom data | `TransactionSynchronizationManager` testing |
+| `PatternsTest` | Caffeine read-through and write-through handle hits, misses, and rollback cleanliness | Unit test with in-memory `PlatformTransactionManager` |
 | `RedisIntegrationTest` | Real Redis container executes SET/GET with TTL and atomic SETNX locks | Lettuce + `SharedRedisContainer` (Docker) |
+| `PatternsRedisIntegrationTest` | Cache-aside, read-through, write-through, and Redis Streams write-behind against live Redis | `RedisProductCacheConfig` + `StringRedisTemplate` + `SharedRedisContainer` |
 
 ## Key Test Snippets
 

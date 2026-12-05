@@ -6,14 +6,414 @@ Core caching principles, architectural access patterns, Spring Cache semantics, 
 
 ## 1. Caching Architectural Patterns
 
-Choosing the right caching pattern dictates how data moves between the application, the cache layer, and persistent storage:
+A read pattern answers **who loads a missing value**. A write pattern answers **who
+persists a change and when the caller gets a success response**. You can combine read-through
+with write-through or write-behind.
 
-| Pattern | Read Path | Write Path | Strengths | Weaknesses |
+| Pattern | Read path | Write path | What the caller can expect | Main trade-off |
 |---|---|---|---|---|
-| **Cache-Aside (Lazy Loading)** | App reads Cache; on miss, App reads DB and populates Cache | App writes DB, then deletes/evicts Cache | Resilient to cache crashes; DB remains primary source of truth | Stale reads possible if eviction fails or during race windows |
-| **Read-Through** | App reads Cache; Cache library fetches DB on miss | Delegated to write strategy | Transparent to application logic | Requires cache provider plugin supporting DB integration |
-| **Write-Through** | App reads Cache; Cache fetches DB on miss | App writes to Cache; Cache synchronously writes to DB before acknowledging | High consistency; read misses always hit hot cache | Write latency penalty on every update |
-| **Write-Behind (Write-Back)** | App reads Cache | App writes to Cache; Cache asynchronously flushes to DB in batches | Highest write throughput; non-blocking database writes | Risk of permanent data loss if cache fails before batch flush |
+| **Cache-aside** | App reads cache; on a miss the application (or its cache interceptor) reads the database and populates the cache. | App writes to the database, then evicts or refreshes the cache entry. | An eligible successful read can populate the cache. | Invalidation can fail or race with a cache fill. Cache failure falls back to the database only if configured. |
+| **Read-through** | App reads cache; on a miss a loader configured on the cache or cache facade fetches from the database and populates the entry. | Not defined — delegated to the write strategy you pair it with (see below). | The caller reads via a single cache entry point. | Loader latency and errors become part of the read path. |
+| **Write-through** | App reads cache; on a miss the cache loads from the database (typically paired with read-through). | App writes to the cache-facing API, which synchronously writes to the backing store and updates the cache before acknowledging. | A successful return follows a successful database write. | Database latency is on the request path, and cache publication is a separate effect. |
+| **Write-behind** | App reads cache (typically paired with read-through). | App writes to the cache-facing API, which records the new value and buffers the write; a worker persists it to the database later. | A successful return means accepted for persistence, which can still be pending. | Requires a durability policy, retry and deduplication, and monitoring for lag. |
+
+### Why these trade-offs exist
+
+Suppose a product costs **$30** and a seller changes the price to **$50**.
+
+#### Cache-aside
+
+A reader can fetch the old price just before the database update, then put that
+old price back after the writer clears the cache. A short TTL limits how long the
+stale entry sticks around. A Redis outage needs an explicit database fallback.
+
+```mermaid
+flowchart LR
+    A["Reader fetches $30 from database"] --> B["Writer saves $50 and clears cache"]
+    B --> C["Reader puts $30 back into cache"]
+    C --> D["Next cache hit returns $30"]
+```
+
+#### Read-through
+
+This read starts before the price changes. A cache hit returns immediately. On a
+miss, the reader has to wait for the loader's database query.
+
+```mermaid
+flowchart LR
+    A["Read price"] --> B{"Price in cache?"}
+    B -->|"Yes"| C["Return cached price"]
+    B -->|"No"| D["Loader fetches $30 from database"]
+    D --> E["Cache $30 and return it"]
+```
+
+#### Write-through
+
+The caller waits for both writes. If the cache update fails, the database may
+already contain $50. Check the saved price before retrying.
+
+```mermaid
+flowchart LR
+    A["Request price change to $50"] --> B["Save $50 in database"]
+    B --> C["Update cache to $50"]
+    C -->|"Success"| D["Reply to caller"]
+    C -->|"Failure"| E["Caller sees an error; database holds $50"]
+```
+
+#### Write-behind
+
+The caller hears back before the database changes. The queued update needs to
+survive a restart, and the worker needs to handle being given the same update twice.
+
+```mermaid
+flowchart LR
+    A["Request price change to $50"] --> B["Redis queues update and caches $50"]
+    B --> C["Reply to caller"]
+    B -->|"Worker processes the queued change"| D["Save $50 in database"]
+```
+
+#### Normal read and write flows
+
+The trade-off diagrams show what can go wrong. These flowcharts show the usual path,
+including who handles a cache miss and when the caller gets a response.
+
+##### Read flow
+
+```mermaid
+flowchart TD
+    Start["Caller requests a product"] --> Pattern{"Who owns the lookup?"}
+    Pattern -->|"Cache-aside"| Aside["Application or Spring interceptor checks cache"]
+    Pattern -->|"Read-through"| Through["Cache facade checks cache"]
+    Aside --> AHit{"Cache hit?"}
+    Through --> THit{"Cache hit?"}
+    AHit -->|"Yes"| Return["Return product"]
+    THit -->|"Yes"| Return
+    AHit -->|"No"| AppLoad["Application method reads database"]
+    THit -->|"No"| CacheLoad["Configured loader reads database"]
+    AppLoad --> Store["Cache the product if found"]
+    CacheLoad --> Store
+    Store --> Result["Return product or report it missing"]
+```
+
+##### Write flow
+
+```mermaid
+flowchart TD
+    Start["Caller changes price to $50"] --> Pattern{"Which write pattern?"}
+    Pattern -->|"Cache-aside"| ASave["Application commits $50 in database"]
+    ASave --> Evict["Evict cached price"]
+    Evict --> AReply["Reply to caller"]
+    Pattern -->|"Write-through"| TSave["Cache facade commits $50 in database"]
+    TSave --> Publish["Cache the new price"]
+    Publish --> TReply["Reply to caller"]
+    Pattern -->|"Write-behind"| Queue["Redis queues update and caches $50"]
+    Queue --> BReply["Reply that the update was accepted"]
+    Queue -->|"Background worker"| BSave["Commit $50 in database"]
+    BSave --> Ack["Acknowledge queued entry"]
+```
+
+Read-through can be paired with any suitable write strategy. In the write-behind branch,
+the response and the worker run independently after Redis accepts the update.
+
+### Who coordinates the cache and database?
+
+On a cache-aside miss, application code provides the data lookup. In read-through, a loader
+configured with the cache owns that lookup. For write-through and write-behind, compare the
+point at which each design acknowledges a write. Redis stores data and can buffer operations
+in a stream. Spring code supplies the database integration.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant App as Application
+    participant Cache as Cache (Redis)
+    participant DB as Database
+
+    rect rgb(60, 60, 90)
+        Note over App,DB: Cache-Aside — the APPLICATION orchestrates everything
+        App->>Cache: GET key (miss)
+        App->>DB: SELECT ...
+        App->>Cache: SET key
+    end
+```
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant App as Application
+    participant Cache as Cache + Loader Plugin
+    participant DB as Database
+
+    rect rgb(60, 90, 60)
+        Note over App,DB: Read-Through — the CACHE itself loads on a miss
+        App->>Cache: GET key (miss)
+        Cache->>DB: SELECT ... (loader plugin)
+        Cache->>Cache: populate entry
+        Cache-->>App: value
+    end
+```
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant App as Application
+    participant Cache as Cache + Writer Plugin
+    participant DB as Database
+
+    rect rgb(90, 60, 60)
+        Note over App,DB: Write-Through — the CACHE itself persists synchronously
+        App->>Cache: PUT key, value
+        Cache->>DB: INSERT/UPDATE ... (writer plugin, synchronous)
+        DB-->>Cache: acknowledged
+        Cache-->>App: write acknowledged
+    end
+```
+
+### Spring examples by deployment model
+
+| Pattern | Single JVM | Distributed system |
+|---|---|---|
+| Cache-aside | [Spring Cache with Caffeine](#single-jvm-caffeine-cache-manager). Each process owns its entries. | [Spring Cache with Redis](#distributed-system-redis-cache-manager). Replicas share the entries. |
+| Read-through | [Caffeine loader](#single-jvm-caffeine-loader) fills the in-process cache. | [Spring cache facade](#distributed-system-read-through-with-redis) fills Redis on a miss. |
+| Write-through | [Caffeine facade](#single-jvm-synchronous-caffeine-facade) commits before updating the local cache. | [Redis facade](#distributed-system-write-through-with-redis) commits before publishing to the shared cache. |
+| Write-behind | [In-memory queue](#single-jvm-caffeine-and-an-in-memory-queue) buffers changes in one process. | [Redis Streams](#distributed-system-redis-cache-and-redis-streams) buffers changes for a worker. |
+
+Start with the Single JVM example to see the pattern. Then compare its distributed version
+and trace what happens if a second replica makes the same request or the writer restarts.
+
+### Wire the Spring beans
+
+Import one of these configurations into your Spring application. Both register the existing
+cache-aside service and expose the other three patterns as injectable beans. The table above
+leads to each implementation. The configurations are for comparing the patterns side by side.
+In an application, wire the strategy you intend to use for each dataset.
+
+=== "Single JVM"
+
+    Provide a `ProductRepository`, its `PlatformTransactionManager`, and a
+    `Consumer<LocalWriteBehindPrices.PriceUpdate>` that commits the queued price update.
+    Scheduling is enabled in this JVM.
+
+    ```java
+    --8<-- "modules/13-caching-redis/src/examples/java/lab/cachingredis/patterns/SingleJvmPatternConfiguration.java"
+    ```
+
+=== "Distributed system"
+
+    Provide a `ProductRepository`, its `PlatformTransactionManager`, a
+    `RedisConnectionFactory`, and a transactional `WriteBehindPrices.PriceSink`.
+    Import this wiring on application replicas. Enable Spring scheduling on only the
+    designated writer instance for this example. It uses one stable Redis consumer name.
+
+    ```java
+    --8<-- "modules/13-caching-redis/src/examples/java/lab/cachingredis/patterns/DistributedPatternConfiguration.java"
+    ```
+
+Inject the bean you want into a controller or service and call it through Spring:
+
+| Pattern | Single-JVM call | Distributed call |
+|---|---|---|
+| Cache-aside | `SafeProductService.getProduct(1L)`, then `updatePrice(1L, price)` for a write | Same service calls with the Redis cache manager |
+| Read-through | `ReadThroughProducts.find(1L)` | `RedisReadThroughProducts.find(1L)` |
+| Write-through | `WriteThroughProducts.put(product)` | `RedisWriteThroughProducts.put(product)` |
+| Write-behind | `LocalWriteBehindPrices.put(1L, price)` returns an update ID | `WriteBehindPrices.put(1L, price)` returns a stream entry ID |
+
+### Redis configuration shared by the product examples
+
+Import this configuration in a Spring application that supplies a `RedisConnectionFactory`
+and the product repository. The three product caches use distinct names, a five-minute TTL,
+and JSON serialization for `Product` values. The configuration limits cache creation to
+those names. Use a namespace prefix per application or environment if you share a Redis
+deployment. Configure bounded connection and command timeouts on the client.
+
+```java
+--8<-- "modules/13-caching-redis/src/main/java/lab/cachingredis/patterns/RedisProductCacheConfig.java"
+```
+
+The examples treat each cache name as a separate demonstration. For a real product
+workload, choose one strategy or design invalidation across every cache that reads the
+same data. The lab's `ProductRepository` is an in-memory stand-in. For transactional writes,
+use a database-backed repository and its transaction manager.
+[Spring Data Redis cache configuration](https://docs.spring.io/spring-data/redis/reference/redis/redis-cache.html)
+
+### Spring example — Cache-aside with Spring Cache
+
+The same service works with either cache manager. Call it through its Spring proxy.
+On a cache miss, the interceptor runs `getProduct`, then caches the result if
+the `unless` expression allows it. A successful price update evicts the existing entry.
+Eviction after method success and eviction after database commit can occur at different
+times. When the write joins a larger transaction, use a transaction-aware cache setup or
+an explicit post-commit action.
+
+```java
+--8<-- "modules/13-caching-redis/src/main/java/lab/cachingredis/stalecache/SafeProductService.java"
+```
+
+#### Single JVM — Caffeine cache manager
+
+Import this configuration for a local cache. Entries stay in the JVM and are cleared on
+restart. Each application replica would have its own entries and invalidate them independently.
+
+```java
+--8<-- "modules/13-caching-redis/src/main/java/lab/cachingredis/patterns/LocalProductCacheConfig.java"
+```
+
+#### Distributed system — Redis cache manager
+
+Import the Redis configuration above in place of the Caffeine configuration. Product ID 1
+uses the Redis key `products::1` with the default prefix. An eviction is visible to other
+replicas using the same cache. All replicas still need to respect the same write and
+invalidation rules.
+
+### Spring example — Read-through
+
+#### Single JVM — Caffeine loader
+
+Register this class as a Spring bean, supplying the lab's `ProductRepository`. The caller
+uses `find`. Caffeine's `LoadingCache` holds the loader and fetches from the repository when
+there is no cache entry. A missing product returns `null` and leaves the cache unpopulated.
+This cache is local to each process.
+
+```java
+--8<-- "modules/13-caching-redis/src/main/java/lab/cachingredis/patterns/ReadThroughProducts.java"
+```
+
+#### Distributed system — Read-through with Redis
+
+Register `RedisReadThroughProducts` as a Spring bean using the configured
+`RedisCacheManager`. The caller invokes `find`, and Spring's `Cache.get(key, loader)` loads
+through the repository on a Redis miss. A miss for an unknown product raises an error and
+leaves the key unpopulated. Redis stores the result for other application instances. The
+loader runs in the application process, and the default Redis cache writer does not
+guarantee that concurrent misses across replicas coalesce into one database read.
+
+```java
+--8<-- "modules/13-caching-redis/src/main/java/lab/cachingredis/patterns/RedisReadThroughProducts.java"
+```
+
+### Spring example — Write-through
+
+#### Single JVM — Synchronous Caffeine facade
+
+Register the facade as a Spring bean with a database-backed repository and its transaction
+manager. Callers write through `put`. The facade commits in its own Spring transaction,
+updates its local Caffeine entry, and then returns. A failed commit throws before cache
+publication. The example serializes facade operations within one process. External writers,
+other app replicas, and failures between database commit and cache update still need an
+invalidation and repair strategy. The independent transaction can commit even if an outer
+transaction rolls back, so use this boundary only when independent commits fit the operation.
+
+```java
+--8<-- "modules/13-caching-redis/src/main/java/lab/cachingredis/patterns/WriteThroughProducts.java"
+```
+
+#### Distributed system — Write-through with Redis
+
+Register `RedisWriteThroughProducts` as a bean with the product cache manager and the
+database transaction manager. Callers write via `put` and read via `find`. With the
+immediate cache manager shown above, a successful `put` means the database transaction
+has committed and Redis has accepted the cache write, so subsequent `find` calls hit
+Redis without querying the database. The cache-facing facade owns this sequence. A plain
+Redis `SET` cannot persist to your database.
+
+```java
+--8<-- "modules/13-caching-redis/src/main/java/lab/cachingredis/patterns/RedisWriteThroughProducts.java"
+```
+
+If Redis fails after the commit, the database write can already be durable even though
+the call fails. Reconcile the outcome before retrying a mutation. Concurrent writers on
+different replicas can also publish an older value after a newer commit. Use a
+version-aware publication strategy or prefer post-commit eviction when that trade-off
+fits. Unlike the local facade, this example has no process-wide lock, which would not
+coordinate replicas anyway.
+
+### Spring example — Write-behind
+
+#### Single JVM — Caffeine and an in-memory queue
+
+Register the facade as a bean, enable Spring scheduling, and supply a database writer that
+returns after committing the update. It should record the update ID in the same transaction
+as the price change so retrying an uncertain outcome can be safe. The request publishes the
+cached price and adds the write to a bounded in-memory queue. The scheduled worker removes
+an entry only after the writer returns successfully. If the queue is full, the request fails
+before changing the cached price.
+
+```java
+--8<-- "modules/13-caching-redis/src/main/java/lab/cachingredis/patterns/LocalWriteBehindPrices.java"
+```
+
+Use this version only when losing pending changes on a process restart is acceptable.
+Each JVM has its own cache and queue, so replicas have neither a shared backlog nor shared
+ordering. A failed entry waits at the front of the queue for the next scheduled attempt.
+
+#### Distributed system — Redis cache and Redis Streams
+
+A price update appends to a Redis Stream and publishes a short-lived cache value in one
+Redis script. The method returns the stream entry ID when Redis accepts it. A scheduled
+writer applies each update, then acknowledges the stream entry after the database commit.
+If the process fails after the commit and before acknowledgment, the entry can be delivered
+again. The database sink deduplicates using the stream entry ID.
+
+```mermaid
+sequenceDiagram
+    participant App as Application
+    participant Redis as Redis cache and stream
+    participant Worker as Spring scheduled writer
+    participant DB as Database
+    App->>Redis: Append write and publish cached value
+    Redis-->>App: Accepted with stream ID
+    Worker->>Redis: Read pending or new entries
+    Worker->>DB: Commit update and deduplication marker
+    DB-->>Worker: Committed
+    Worker->>Redis: Acknowledge stream entry
+```
+
+```java
+--8<-- "modules/13-caching-redis/src/main/java/lab/cachingredis/patterns/WriteBehindPrices.java"
+```
+
+Register the writer as a bean and enable scheduling; `@PostConstruct` (`ensureConsumerGroup`)
+idempotently provisions the consumer group with `MKSTREAM` from offset `0-0`. Use a Redis
+client with bounded command timeouts. Supply a `PriceSink` whose database transaction
+commits the price and deduplication marker together. Run one active writer with the stable
+consumer name shown here so it can resume its pending entries after restart. Multiple
+writers need explicit pending-entry recovery and ordering rules. The matching
+`{price-writes}` hash tags keep both script keys in the same Redis Cluster slot (at the
+cost of pinning all price-write stream traffic to one slot unless sharded by key prefix).
+
+Treat Redis persistence, replication, key eviction, and backlog retention as part of
+the acceptance guarantee. Stream acknowledgment removes an entry from the group's
+pending list. It does not delete the stream record, so the Lua script bounds stream memory
+with `MAXLEN ~ 10000`. If the backlog exceeds that limit, trimming can remove work the
+worker has yet to persist. For loss-sensitive writes, use retention that accounts for
+consumer progress and apply backpressure before the backlog grows too large. Monitor pending age. A cached price
+can expire before the worker catches up, so avoid using this design for checkout prices
+that require immediate durable consistency. [Spring Data Redis streams and acknowledgment](https://docs.spring.io/spring-data/redis/reference/redis/redis-streams.html)
+
+### Pairing read-through with a write strategy
+
+Read-through defines nothing about writes — it is a read-path contract only. The write
+strategy is a separate, independent choice:
+
+| Pairing | How writes work | Trade-off |
+|---|---|---|
+| **Read-through + write-through** | Callers write through the cache-facing API, which synchronously persists to the database. | The classic pairing: cache and database stay in sync because every write passes through one layer. Write latency includes the database write. |
+| **Read-through + write-behind** | Writes are buffered and flushed asynchronously. | Highest write throughput. A durability gap exists until the worker commits; other database readers see stale data in that window. |
+| **Read-through + write-around** | Callers write directly to the database, bypassing the cache. | Simple and avoids polluting the cache with write-once-read-never data. The cache entry is stale until it expires or is reloaded, and the next read pays a miss. |
+| **Read-through + database write + invalidate** | Callers write directly to the database, then evict the cache entry. | The next read misses and the loader repopulates. A lost eviction leaves stale data until TTL expiry — the same race window as cache-aside. |
+
+Read and write patterns are orthogonal axes: the read axis decides **who loads on a miss**
+(application in cache-aside, loader in read-through); the write axis decides **how writes
+reach the database and how the cache stays coherent**. "Cache-aside" in practice names a
+combination — application-managed loads plus write-to-database-then-evict.
+
+The consistency argument for read-through holds only when **all writes also flow through
+the cache layer** (write-through or write-behind). As soon as some writers bypass it —
+write-around or invalidate-after-write — the system is back to invalidation logic, TTL
+safety nets, and staleness windows: the same hard problem cache-aside has, dressed
+differently. Choose the pairing by asking which writers exist (this service, other
+replicas, batch jobs, manual SQL) and whether every one of them can be forced through
+the cache-facing write path.
 
 ---
 
@@ -77,6 +477,119 @@ Redis is not merely a string key-value store. It provides memory-optimized data 
 ### 1. Cache Stampede (Thundering Herd)
 - **Problem:** When a hot, high-traffic key expires, hundreds of concurrent requests encounter a cache miss at the exact same moment. All threads bypass the cache and simultaneously query the database, causing DB CPU saturation and connection exhaustion.
 - **Remediation:** Single-flight locking (distributed mutex via `SET lock:key token NX PX 5000`) or Probabilistic Early Expiration (XFetch algorithm).
+
+#### Spring example — L1 Caffeine and L2 Redis for one hot product
+
+Suppose hundreds of requests for product 42 arrive across two replicas. Each replica
+checks its own **L1 Caffeine cache**. On a local miss, Caffeine runs one concurrent load
+for this key in that JVM. The load checks **L2 Redis**. If Redis also misses, only the
+replica that wins the Redis refresh lease queries the database. The other replica waits
+briefly for the published value and then fills its own L1.
+
+```mermaid
+sequenceDiagram
+    participant A as Replica A and L1
+    participant B as Replica B and L1
+    participant R as Shared Redis L2
+    participant DB as Database
+    A->>R: L1 miss and L2 miss
+    B->>R: L1 miss and L2 miss
+    A->>R: Acquire refresh lease
+    R-->>A: Granted
+    B->>R: Try refresh lease
+    R-->>B: Held by A
+    A->>DB: Load product 42
+    DB-->>A: Product
+    A->>R: Publish product and release lease
+    B->>R: Check for published value
+    R-->>B: Product
+    Note over A,B: Each replica stores the product in its own L1
+```
+
+Import this configuration and supply a `StringRedisTemplate`, `ProductRepository`, and
+`ObjectMapper`. Inject `TwoTierProductCache` and call `find(42L)` from the read path.
+
+```java
+--8<-- "modules/13-caching-redis/src/examples/java/lab/cachingredis/patterns/TwoTierProductCacheConfiguration.java"
+```
+
+```java
+--8<-- "modules/13-caching-redis/src/examples/java/lab/cachingredis/patterns/TwoTierProductCache.java"
+```
+
+The example uses a two-second local TTL and a 30-second Redis TTL. The local cache
+absorbs repeat reads, and the lease protects the database when both tiers miss.
+Callers without the lease poll Redis briefly and can receive a temporary failure
+instead of opening more database requests. In an HTTP API, map that failure to
+`503 Service Unavailable` and use bounded retries with backoff. Configure command and
+database timeouts, and choose the lease and wait budget from measured latency.
+
+If a loader fails, its lease expires. If a slow loader loses its lease, the publish
+script checks the token and refuses to overwrite a newer fill. The lease reduces
+duplicate loads during normal operation. It cannot guarantee only one database query
+during long pauses or Redis failover. For mutable data, define L2 invalidation and how
+each replica clears L1 or tolerates its remaining TTL. This example is for hot reads
+of existing products. Caching missing IDs is a separate policy.
+[Redis lease and ownership checks](https://redis.io/docs/latest/develop/clients/patterns/distributed-locks/)
+
+#### Worked flash-sale example — 1,000 reads of the same product
+
+Assume ten app replicas receive 1,000 reads of product 1 within one second. Redis already
+has the product, and all local caches start empty. With **Redis only**, every request hits
+Redis, so Redis receives 1,000 value lookups. With **Caffeine + Redis**, each replica loads
+once from Redis and then serves the rest from Caffeine. If all ten replicas receive
+traffic and none of the entries expires or is evicted, that is ten Redis value lookups
+and zero database reads in either version.
+
+| What happens | Redis only | Caffeine + Redis |
+|---|---|---|
+| Redis is warm | Every request reads Redis. | The first load in each JVM reads Redis. Local hits stay in the JVM. |
+| Redis is cold | The refresh lease limits database fan-out for the hot key. | Caffeine combines misses within each JVM. The shared lease coordinates across replicas. |
+| A seller changes the displayed price | Redis invalidation applies to subsequent reads once the shared entry is removed, subject to in-flight refreshes. | Redis invalidation also needs L1 invalidation or a short, acceptable freshness window. |
+
+Import this Spring configuration and inject the named `flashSaleProductRead` bean
+as a `LongFunction<Product>` in the product-page handler. Call `apply(1L)` in either mode.
+Activate the `flash-sale-redis-only` profile to bypass Caffeine. Both modes use the same
+Redis lease and ownership-checked publish logic, so the comparison isolates the effect
+of L1. The Redis-only mode uses Spring Data Redis, the same role that a Redisson-based
+design would fill with its own lock coordination.
+
+```java
+--8<-- "modules/13-caching-redis/src/examples/java/lab/cachingredis/patterns/FlashSaleProductReadConfiguration.java"
+```
+
+Use the product cache for the **sale page**. Checkout must read the authoritative price
+and reserve stock atomically in the database transaction. If a refresh times out,
+show temporary unavailability instead of sending every waiting request to the database.
+The lookup counts above follow from the example assumptions. Measure Redis commands,
+database reads, and request latency during your own load test.
+
+#### Cold flash sale — eight callers, one repository load
+
+When both caches are empty, these are the two checks that keep a burst from turning
+into eight database calls:
+
+1. Inside one JVM, `local.get(productId, this::findViaRedis)` runs one load for the key
+   while other callers wait for it.
+2. Across replicas, `setIfAbsent(leaseKey, token, LEASE)` chooses the refresher.
+   The winner checks Redis again before calling the repository. A caller that does not acquire the
+   lease waits for a cached value and never falls back to the repository in this path.
+
+```java
+--8<-- "modules/13-caching-redis/src/examples/java/lab/cachingredis/patterns/TwoTierProductCache.java:53:85"
+```
+
+Call `FlashSaleColdCacheExample.verify(redis)` with a Spring `StringRedisTemplate`
+connected to sandbox Redis. The driver starts eight callers against two independent
+L1 instances that share Redis. It uses the lab's counting repository and a fresh
+product key, then asserts that all eight callers get the product and the repository
+was called exactly once. This checks a successful refresh within the lease and
+wait budgets. If a refresh fails or the lease expires, callers can time out and
+a later request can retry the refresh.
+
+```java
+--8<-- "modules/13-caching-redis/src/examples/java/lab/cachingredis/patterns/FlashSaleColdCacheExample.java"
+```
 
 ### 2. Cache Penetration
 - **Problem:** Incoming queries search for non-existent keys (e.g. IDs not in the database). Because the data does not exist, neither the cache nor the DB satisfies the read, causing every request to hit the database.
@@ -265,3 +778,12 @@ sequenceDiagram
 
 #### The Solution: Fencing Tokens
 To prevent a paused worker from executing writes after its lease has expired, the lock manager issues a **monotonically increasing fencing token** (e.g. token 31, 32, 33). The primary storage layer rejects any write that presents a token lower than the highest token previously committed.
+
+---
+
+## Related
+
+- [Interview Questions](questions.md) — cache pattern selection, stampede and eviction questions
+- [Code Review](code-review.md) — broken caching implementations to review
+- [Solutions](solutions.md) — correct cache-aside implementations with trade-offs
+- [Production](production.md) — Redis memory sizing, eviction tuning and production checklist

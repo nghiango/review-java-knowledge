@@ -145,10 +145,10 @@ verification remains pending.
 | 07 | Spring Transactions | code | ✅ | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 08 | JPA / Hibernate | code | ✅ | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 09 | Database / SQL | code | ✅ ([normalization examples](topics/database-sql/concepts.md#1-relational-modeling-and-normalization), [pagination examples](topics/database-sql/concepts.md#6-pagination-patterns-offset-vs-keyset)) | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
-| 10 | REST API | code | ✅ | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 10 | REST API | code | ✅ ([design guide](topics/rest-api/design-guide.md)) | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 11 | Spring Security | code | ✅ ([code and OAuth examples](topics/spring-security/concepts.md)) | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 12 | Testing | code | ✅ | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
-| 13 | Caching / Redis | code | ✅ | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 13 | Caching / Redis | code | ✅ ([Single-JVM and distributed caching examples](topics/caching-redis/concepts.md#spring-examples-by-deployment-model)) | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 14 | Kafka | code | ✅ | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 15 | RabbitMQ | code | ✅ | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 16 | AWS Messaging | doc | ✅ | ✅ (30) | ✅ | ✅ | — | ✅ | ✅ |
@@ -160,7 +160,7 @@ verification remains pending.
 | 22 | Observability | code | ✅ | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 23 | Performance | code | ✅ | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 24 | Docker | doc | ✅ | ✅ (30) | ✅ | ✅ | — | ✅ | ✅ |
-| 25 | AWS | doc | ✅ ([DEA-C01 concepts](topics/aws/data-engineering.md)) | ✅ (30) | ✅ | ✅ | — | ✅ | ✅ |
+| 25 | AWS | doc | ✅ ([certification guides and exam-style practice](topics/aws/concepts.md#aws-certification-study-guides), [SAA-C03 domain chapters](topics/aws/solutions-architect-associate.md)) | ✅ (30) | ✅ | ✅ | — | ✅ | ✅ |
 | 26 | CI/CD | doc | ✅ | ✅ (30) | ✅ | ✅ | — | ✅ | ✅ |
 | 27 | System Design | doc | ✅ | ✅ (30) | ✅ | ✅ | — | ✅ | ✅ |
 | 28 | Architecture | code | ✅ | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |

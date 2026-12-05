@@ -70,6 +70,7 @@ flowchart TD
 |---|---|
 | [Concepts](concepts.md) | Compute models (ECS, EKS, Lambda), storage & DB, networking, IAM security, asynchronous messaging, and resilience |
 | [Data Engineering for DEA-C01](data-engineering.md) | AWS data pipelines, analytics, operations, and governance mapped to the four exam domains |
+| [Certification study guides](concepts.md#aws-certification-study-guides) | Design, AI foundations, AI business strategy, and production GenAI |
 | [Interview Questions](questions.md) | 23 questions across Basic, Intermediate, Senior, and Production Incident Scenarios |
 | [Code Review](code-review.md) | 3 broken review targets (IAM policy, ECS task definition, RDS Terraform) with collapsible issue reveals |
 | [Solutions](solutions.md) | Production-grade IAM policies, secure ECS task definitions, and Multi-AZ Terraform configs with trade-offs |
