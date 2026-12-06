@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Profile;
+import org.springframework.data.redis.core.StringRedisTemplate;
 
 @Configuration(proxyBeanMethods = false)
 @Import(TwoTierProductCacheConfiguration.class)
@@ -21,5 +22,11 @@ public class FlashSaleProductReadConfiguration {
     @Profile("flash-sale-redis-only")
     LongFunction<Product> readViaRedis(TwoTierProductCache cache) {
         return cache::findViaRedis;
+    }
+
+    @Bean
+    FlashSaleCacheWarmer flashSaleCacheWarmer(
+            TwoTierProductCache cache, StringRedisTemplate redis) {
+        return new FlashSaleCacheWarmer(cache, redis);
     }
 }

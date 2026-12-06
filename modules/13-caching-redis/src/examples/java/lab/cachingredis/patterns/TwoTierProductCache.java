@@ -56,9 +56,8 @@ public final class TwoTierProductCache {
     }
 
     public Product findViaRedis(long id) {
-        String prefix = "two-tier:{" + id + "}";
-        String entryKey = prefix + ":value";
-        String leaseKey = prefix + ":lease";
+        String entryKey = redisKey(id, "value");
+        String leaseKey = redisKey(id, "lease");
 
         String cached = redis.opsForValue().get(entryKey);
         if (cached != null) {
@@ -82,6 +81,10 @@ public final class TwoTierProductCache {
         }
 
         return awaitSharedValue(entryKey);
+    }
+
+    static String redisKey(long productId, String suffix) {
+        return "two-tier:{" + productId + "}:" + suffix;
     }
 
     private Product awaitSharedValue(String entryKey) {

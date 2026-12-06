@@ -576,7 +576,7 @@ into eight database calls:
    lease waits for a cached value and never falls back to the repository in this path.
 
 ```java
---8<-- "modules/13-caching-redis/src/examples/java/lab/cachingredis/patterns/TwoTierProductCache.java:53:85"
+--8<-- "modules/13-caching-redis/src/examples/java/lab/cachingredis/patterns/TwoTierProductCache.java:53:84"
 ```
 
 Call `FlashSaleColdCacheExample.verify(redis)` with a Spring `StringRedisTemplate`
@@ -591,13 +591,81 @@ a later request can retry the refresh.
 --8<-- "modules/13-caching-redis/src/examples/java/lab/cachingredis/patterns/FlashSaleColdCacheExample.java"
 ```
 
+#### Before the sale — warm Redis with a scheduled job
+
+1. Get the list of featured product IDs from the sale configuration. Start with the
+   hottest products and use small batches to protect the database.
+2. Run **one** warm-up job shortly before launch. With the example's 30-second Redis
+   TTL, a small batch might start 15 seconds before launch. Tune the lead time and
+   TTL against the time needed to finish the batch and the expected opening spike.
+3. Inject `FlashSaleCacheWarmer` from the flash-sale Spring configuration. From the job,
+   call `warm(List.of(1L, 2L), Duration.ofSeconds(10))` to require at least ten seconds
+   remaining **when the check runs**. An empty returned list means every requested Redis
+   key met that threshold. Choose a threshold that covers the remaining time to launch
+   and the portion of the spike you want to absorb.
+4. Treat failed loads and reported IDs as a warm-up failure. An existing entry's TTL
+   stays as it was on a cache hit. If it is about to expire, recheck and refill after
+   expiry when there is time, or use the application's controlled refresh policy.
+   Avoid deleting popular keys just to reset their TTL while live requests are using them.
+
+```java
+--8<-- "modules/13-caching-redis/src/examples/java/lab/cachingredis/patterns/FlashSaleCacheWarmer.java"
+```
+
+The job calls `findViaRedis` directly so a warm Caffeine entry cannot hide a missing
+Redis key. The same refresh lease protects the database if a customer requests that
+key during warm-up. Once traffic starts, each JVM fills its own Caffeine cache from
+Redis. Verify that later bursts still have a working miss path and measure cache hits,
+repository calls, and refresh timeouts.
+
 ### 2. Cache Penetration
 - **Problem:** Incoming queries search for non-existent keys (e.g. IDs not in the database). Because the data does not exist, neither the cache nor the DB satisfies the read, causing every request to hit the database.
 - **Remediation:** Cache a sentinel `NULL` object with a short TTL (e.g. 30–60 seconds), or screen requests using an in-memory Bloom filter.
 
+#### Spring example — Cache a confirmed miss for 15 seconds
+
+Import the Redis configuration in the next section and inject `ProtectedProductReads`.
+Call `find(id)` through its Spring proxy. A missing product returns a non-null `Lookup`
+whose `product` is null. Redis stores that wrapper for 15 seconds. Repeated requests
+for the missing ID can return 404 without querying the repository again. If the repository
+throws, the call fails and Spring leaves the key unpopulated. A successful `save` evicts
+the previous entry, including a cached miss. For transactional writes, arrange eviction
+after commit.
+
+```java
+--8<-- "modules/13-caching-redis/src/examples/java/lab/cachingredis/patterns/ProtectedProductReads.java"
+```
+
+This helps when the **same missing ID** is requested repeatedly. If traffic keeps
+generating new IDs, validate inputs, rate-limit requests, and remember that each new
+negative entry consumes Redis memory.
+
 ### 3. Cache Avalanche
 - **Problem:** Thousands of keys are configured with the exact same expiration duration and expire simultaneously, or the entire Redis cluster restarts. All subsequent traffic cascades directly into the database.
 - **Remediation:** Apply random TTL jitter (+/- 10–20% of base TTL) to distribute expiration timestamps evenly over time.
+
+
+#### Spring example — Spread expiration and cap database load
+
+This cache manager gives each found product a random TTL of **240–360 seconds**.
+If a warm-up loads 1,000 products together, their expiry times spread across about
+two minutes. Missing products keep the short TTL from the previous example. Import
+this configuration with a `RedisConnectionFactory` and `ProductRepository`, then reuse
+the same Spring service.
+
+```java
+--8<-- "modules/13-caching-redis/src/examples/java/lab/cachingredis/patterns/ProtectedProductCacheConfiguration.java"
+```
+
+Jitter helps when entries expire together. If Redis is flushed, all keys can still
+miss at once. The semaphore in `ProtectedProductReads.find` caps concurrent
+repository calls to **eight per JVM** and rejects excess misses immediately.
+Map `RepositoryBusyException` to a temporary response such as HTTP 503, and size the
+limit across all replicas against database capacity. If Redis is unreachable,
+Spring propagates cache errors by default. If you enable database fallback, keep
+that fallback behind the same capacity limit. Gradual rewarming can help restore
+hit rates after recovery.
+[Spring Data Redis per-entry TTL](https://docs.spring.io/spring-data/redis/reference/redis/redis-cache.html)
 
 ---
 
