@@ -1,5 +1,173 @@
 # Core Java Interview Questions
 
+## Concept coverage map
+
+This maps the substantive headings included by [concepts.md](/topics/core-java/concepts.md)
+to a primary interview question. Structural headings and repeated model answers inherit their
+subtopic's mapping; headings about the same mechanism may share a question. The map tracks
+**interview-level coverage**, not every API overload or proof of exhaustive expertise.
+
+**Before this expansion:** Covered = a focused existing question; Partial = only a broad answer,
+follow-up, or incomplete mechanism; Missing = no focused treatment found. Every Partial/Missing
+row now links to a new question with its own executable example. Existing Practice Q&A remains
+useful supplementary material; its legacy formatting is not certified by this map.
+
+The initial audit mapped **142 headings**: 58 already covered, 69 partial, and 15 missing before this
+expansion. Thirty new focused questions address the latter groups; related headings intentionally
+share questions rather than duplicating answers. The subsequent comparator-consistency clarification
+is also mapped below.
+
+??? note "Expand the concept-to-question matrix"
+
+    | Concept subsection | Before | Question to study now |
+    |---|---|---|
+    | [JDK, JRE, and JVM](/topics/core-java/concepts.md#jdk-jre-and-jvm) | Covered | [How do the JDK, JRE, and JVM differ when building and deploying Java?](#how-do-the-jdk-jre-and-jvm-differ-when-building-and-deploying-java) |
+    | [JDK (Java Development Kit)](/topics/core-java/concepts.md#jdk-java-development-kit) | Covered | [How do the JDK, JRE, and JVM differ when building and deploying Java?](#how-do-the-jdk-jre-and-jvm-differ-when-building-and-deploying-java) |
+    | [JRE (Java Runtime Environment)](/topics/core-java/concepts.md#jre-java-runtime-environment) | Covered | [How do the JDK, JRE, and JVM differ when building and deploying Java?](#how-do-the-jdk-jre-and-jvm-differ-when-building-and-deploying-java) |
+    | [JVM (Java Virtual Machine)](/topics/core-java/concepts.md#jvm-java-virtual-machine) | Covered | [How do the JDK, JRE, and JVM differ when building and deploying Java?](#how-do-the-jdk-jre-and-jvm-differ-when-building-and-deploying-java) |
+    | [Object design and SOLID](/topics/core-java/concepts.md#object-design-and-solid) | Partial | [SRP and dependency direction](#q43) |
+    | [Object-Oriented Principles](/topics/core-java/concepts.md#object-oriented-principles) | Covered | [How do the four OOP pillars protect business invariants?](#how-do-the-four-oop-pillars-protect-business-invariants) |
+    | [SOLID Principles](/topics/core-java/concepts.md#solid-principles) | Partial | [SRP and dependency direction](#q43) |
+    | [SRP - Single Responsibility Principle](/topics/core-java/concepts.md#srp-single-responsibility-principle) | Missing | [SRP and dependency direction](#q43) |
+    | [OCP - Open/Closed Principle](/topics/core-java/concepts.md#ocp-openclosed-principle) | Missing | [OCP extension policy](#q44) |
+    | [LSP - Liskov Substitution Principle](/topics/core-java/concepts.md#lsp-liskov-substitution-principle) | Missing | [Substitutability and capabilities](#q45) |
+    | [ISP - Interface Segregation Principle](/topics/core-java/concepts.md#isp-interface-segregation-principle) | Missing | [Substitutability and capabilities](#q45) |
+    | [DIP - Dependency Inversion Principle](/topics/core-java/concepts.md#dip-dependency-inversion-principle) | Missing | [SRP and dependency direction](#q43) |
+    | [Equality, hashing and ordering](/topics/core-java/concepts.md#equality-hashing-and-ordering) | Covered | [What contract connects `equals` and `hashCode`?](#what-contract-connects-equals-and-hashcode) |
+    | [The contract between `equals` and `hashCode`](/topics/core-java/concepts.md#the-contract-between-equals-and-hashcode) | Covered | [What contract connects `equals` and `hashCode`?](#what-contract-connects-equals-and-hashcode) |
+    | [How HashMap uses equals and hashCode](/topics/core-java/concepts.md#how-hashmap-uses-equals-and-hashcode) | Covered | [How does HashMap find a key?](#how-does-hashmap-find-a-key) |
+    | [Comparator consistency with equals](/topics/core-java/concepts.md#comparator-consistency-with-equals) | Partial | [Sorted collection equivalence](#why-should-comparator-usually-agree-with-equals) |
+    | [Equality dispatch](/topics/core-java/concepts.md#equality-dispatch) | Partial | [Equality dispatch and symmetry](#q46) |
+    | [Immutability and Java 21 data types](/topics/core-java/concepts.md#immutability-and-java-21-data-types) | Partial | [Defensive record construction](#q47) |
+    | [Records, sealed classes, and pattern matching](/topics/core-java/concepts.md#records-sealed-classes-and-pattern-matching) | Covered | [How do pattern matching for switch and record patterns enhance type safety and exhaustiveness?](#how-do-pattern-matching-for-switch-and-record-patterns-enhance-type-safety-and-exhaustiveness) |
+    | [Records](/topics/core-java/concepts.md#records) | Partial | [Defensive record construction](#q47) |
+    | [Enums](/topics/core-java/concepts.md#enums) | Partial | [Enums and sealed-domain evolution](#q48) |
+    | [Sealed types](/topics/core-java/concepts.md#sealed-types) | Partial | [Enums and sealed-domain evolution](#q48) |
+    | [Pattern matching](/topics/core-java/concepts.md#pattern-matching) | Covered | [How do pattern matching for switch and record patterns enhance type safety and exhaustiveness?](#how-do-pattern-matching-for-switch-and-record-patterns-enhance-type-safety-and-exhaustiveness) |
+    | [String, String Builders, and String Buffer](/topics/core-java/concepts.md#string-string-builders-and-string-buffer) | Partial | [String identity and canonicalization](#q49) |
+    | [String - Immutable](/topics/core-java/concepts.md#string-immutable) | Partial | [String identity and canonicalization](#q49) |
+    | [Why is String immutable?](/topics/core-java/concepts.md#why-is-string-immutable) | Partial | [String identity and canonicalization](#q49) |
+    | [StringBuilder - Mutable, not thread-safe](/topics/core-java/concepts.md#stringbuilder-mutable-not-thread-safe) | Covered | [How should you reason about strings, interning, and concatenation costs?](#how-should-you-reason-about-strings-interning-and-concatenation-costs) |
+    | [StringBuffer - Mutable, thread-safe](/topics/core-java/concepts.md#stringbuffer-mutable-thread-safe) | Partial | [Compound buffer operations](#q52) |
+    | [String representation and pool](/topics/core-java/concepts.md#string-representation-and-pool) | Partial | [Canonicalization](#q49) |
+    | [Text blocks (Java 15+)](/topics/core-java/concepts.md#text-blocks-java-15) | Missing | [Text-block whitespace and binding](#q51) |
+    | [`static` and pass-by-value](/topics/core-java/concepts.md#static-and-pass-by-value) | Covered | [Why can a method mutate a supplied object but not replace the caller's reference?](#why-can-a-method-mutate-a-supplied-object-but-not-replace-the-callers-reference) |
+    | [`static` — belonging to the class, not the instance](/topics/core-java/concepts.md#static-belonging-to-the-class-not-the-instance) | Partial | [Initialization and nesting](#q53) |
+    | [Pass-by-value — the interview trap that never dies](/topics/core-java/concepts.md#pass-by-value-the-interview-trap-that-never-dies) | Covered | [Why can a method mutate a supplied object but not replace the caller's reference?](#why-can-a-method-mutate-a-supplied-object-but-not-replace-the-callers-reference) |
+    | [`var` and `java.time`](/topics/core-java/concepts.md#var-and-javatime) | Covered | [Does var mean dynamic typing, and what does `new ArrayList<>()` infer with var?](#does-var-mean-dynamic-typing-and-what-does-new-arraylist-infer-with-var) |
+    | [`var` — local type inference](/topics/core-java/concepts.md#var-local-type-inference) | Covered | [Does var mean dynamic typing, and what does `new ArrayList<>()` infer with var?](#does-var-mean-dynamic-typing-and-what-does-new-arraylist-infer-with-var) |
+    | [`java.time` (JSR-310)](/topics/core-java/concepts.md#javatime-jsr-310) | Partial | [Time types and injected Clock](#q54) |
+    | [final, finally, and finalize](/topics/core-java/concepts.md#final-finally-and-finalize) | Covered | [Can final or finally replace deterministic resource ownership?](#can-final-or-finally-replace-deterministic-resource-ownership) |
+    | [final - Restrict modification](/topics/core-java/concepts.md#final-restrict-modification) | Covered | [Can final or finally replace deterministic resource ownership?](#can-final-or-finally-replace-deterministic-resource-ownership) |
+    | [finally - Exception handling and cleanup](/topics/core-java/concepts.md#finally-exception-handling-and-cleanup) | Covered | [Can final or finally replace deterministic resource ownership?](#can-final-or-finally-replace-deterministic-resource-ownership) |
+    | [finalize - Object cleanup (deprecated)](/topics/core-java/concepts.md#finalize-object-cleanup-deprecated) | Covered | [Can final or finally replace deterministic resource ownership?](#can-final-or-finally-replace-deterministic-resource-ownership) |
+    | [Interface and Abstract Class](/topics/core-java/concepts.md#interface-and-abstract-class) | Covered | [What is the difference between an `interface` and an `abstract class` in Java? When would you choose one over the other?](#what-is-the-difference-between-an-interface-and-an-abstract-class-in-java-when-would-you-choose-one-over-the-other) |
+    | [Interface](/topics/core-java/concepts.md#interface) | Covered | [What is the difference between an `interface` and an `abstract class` in Java? When would you choose one over the other?](#what-is-the-difference-between-an-interface-and-an-abstract-class-in-java-when-would-you-choose-one-over-the-other) |
+    | [Default Methods](/topics/core-java/concepts.md#default-methods) | Missing | [Default/static/private interface methods](#q55) |
+    | [Static Methods](/topics/core-java/concepts.md#static-methods) | Missing | [Default/static/private interface methods](#q55) |
+    | [Private Methods - Java 9+](/topics/core-java/concepts.md#private-methods-java-9) | Missing | [Default/static/private interface methods](#q55) |
+    | [Abstract Class](/topics/core-java/concepts.md#abstract-class) | Covered | [What is the difference between an `interface` and an `abstract class` in Java? When would you choose one over the other?](#what-is-the-difference-between-an-interface-and-an-abstract-class-in-java-when-would-you-choose-one-over-the-other) |
+    | [Exceptions and resources](/topics/core-java/concepts.md#exceptions-and-resources) | Covered | [What happens if both the body and `close()` throw?](#what-happens-if-both-the-body-and-close-throw) |
+    | [Checked Exceptions](/topics/core-java/concepts.md#checked-exceptions) | Covered | [Checked versus unchecked exceptions?](#checked-versus-unchecked-exceptions) |
+    | [Unchecked Exceptions](/topics/core-java/concepts.md#unchecked-exceptions) | Covered | [Checked versus unchecked exceptions?](#checked-versus-unchecked-exceptions) |
+    | [Catching Specific Exceptions](/topics/core-java/concepts.md#catching-specific-exceptions) | Partial | [Exception translation and secure boundaries](#q66) |
+    | [Never Silently Swallow Exceptions](/topics/core-java/concepts.md#never-silently-swallow-exceptions) | Partial | [Exception translation and secure boundaries](#q66) |
+    | [Preserve the original cause](/topics/core-java/concepts.md#preserve-the-original-cause) | Partial | [Exception translation and secure boundaries](#q66) |
+    | [Handle exceptions at the appropriate layer](/topics/core-java/concepts.md#handle-exceptions-at-the-appropriate-layer) | Partial | [Exception translation and secure boundaries](#q66) |
+    | [Log once at the appropriate boundary](/topics/core-java/concepts.md#log-once-at-the-appropriate-boundary) | Partial | [Exception translation and secure boundaries](#q66) |
+    | [Use try-with-resources for resource cleanup](/topics/core-java/concepts.md#use-try-with-resources-for-resource-cleanup) | Covered | [What happens if both the body and `close()` throw?](#what-happens-if-both-the-body-and-close-throw) |
+    | [Handle `InterruptedException` correctly](/topics/core-java/concepts.md#handle-interruptedexception-correctly) | Covered | [A worker catches InterruptedException, logs it, and continues. How would you preserve cancellation?](#a-worker-catches-interruptedexception-logs-it-and-continues-how-would-you-preserve-cancellation) |
+    | [Don't use exceptions for normal control flow](/topics/core-java/concepts.md#dont-use-exceptions-for-normal-control-flow) | Partial | [Exception translation and secure boundaries](#q66) |
+    | [Avoid exposing sensitive information](/topics/core-java/concepts.md#avoid-exposing-sensitive-information) | Partial | [Exception translation and secure boundaries](#q66) |
+    | [Never Leak Details to the End User or Client](/topics/core-java/concepts.md#never-leak-details-to-the-end-user-or-client) | Partial | [Exception translation and secure boundaries](#q66) |
+    | [Sanitize Server Logs (Prevent Log Injection & PII Leaks)](/topics/core-java/concepts.md#sanitize-server-logs-prevent-log-injection-pii-leaks) | Partial | [Exception translation and secure boundaries](#q66) |
+    | [Mask Stack Traces in Production](/topics/core-java/concepts.md#mask-stack-traces-in-production) | Partial | [Exception translation and secure boundaries](#q66) |
+    | [Common Java Errors](/topics/core-java/concepts.md#common-java-errors) | Missing | [Initialization failures and Error diagnosis](#q67) |
+    | [OutOfMemoryError](/topics/core-java/concepts.md#outofmemoryerror) | Missing | [Initialization failures and Error diagnosis](#q67) |
+    | [StackOverflowError](/topics/core-java/concepts.md#stackoverflowerror) | Missing | [Initialization failures and Error diagnosis](#q67) |
+    | [NoClassDefFoundError](/topics/core-java/concepts.md#noclassdeffounderror) | Missing | [Initialization failures and Error diagnosis](#q67) |
+    | [What should/shouldn't catch exceptions](/topics/core-java/concepts.md#what-shouldshouldnt-catch-exceptions) | Missing | [Initialization failures and Error diagnosis](#q67) |
+    | [Try-with-resources translation](/topics/core-java/concepts.md#try-with-resources-translation) | Covered | [What happens if both the body and `close()` throw?](#what-happens-if-both-the-body-and-close-throw) |
+    | [Optional](/topics/core-java/concepts.md#optional) | Partial | [Optional composition](#q72) |
+    | [Collections](/topics/core-java/concepts.md#collections) | Covered | [List, Set or Map?](#list-set-or-map) |
+    | [Removing while iterating](/topics/core-java/concepts.md#removing-while-iterating) | Covered | [Why can removal during for-each iteration fail?](#why-can-removal-during-for-each-iteration-fail) |
+    | [List](/topics/core-java/concepts.md#list) | Covered | [List, Set or Map?](#list-set-or-map) |
+    | [ArrayList internals](/topics/core-java/concepts.md#arraylist-internals) | Covered | [What happens when ArrayList grows or inserts in the middle?](#what-happens-when-arraylist-grows-or-inserts-in-the-middle) |
+    | [ArrayList growth and iteration](/topics/core-java/concepts.md#arraylist-growth-and-iteration) | Covered | [What happens when ArrayList grows or inserts in the middle?](#what-happens-when-arraylist-grows-or-inserts-in-the-middle) |
+    | [LinkedList internals](/topics/core-java/concepts.md#linkedlist-internals) | Covered | [Why does `ArrayList` usually outperform `LinkedList`?](#why-does-arraylist-usually-outperform-linkedlist) |
+    | [ArrayList vs LinkedList performance](/topics/core-java/concepts.md#arraylist-vs-linkedlist-performance) | Covered | [What happens when ArrayList grows or inserts in the middle?](#what-happens-when-arraylist-grows-or-inserts-in-the-middle) |
+    | [sublist()](/topics/core-java/concepts.md#sublist) | Partial | [Backed range ownership](#q58) |
+    | [Mutable vs immutable vs unmodifiable lists](/topics/core-java/concepts.md#mutable-vs-immutable-vs-unmodifiable-lists) | Partial | [Factory, snapshot, and view contracts](#q59) |
+    | [Choosing the right List](/topics/core-java/concepts.md#choosing-the-right-list) | Covered | [Why does `ArrayList` usually outperform `LinkedList`?](#why-does-arraylist-usually-outperform-linkedlist) |
+    | [Set](/topics/core-java/concepts.md#set) | Partial | [Sorted identity and range navigation](#q60) |
+    | [TreeSet: Comparable vs Comparator](/topics/core-java/concepts.md#treeset-comparable-vs-comparator) | Partial | [Sorted identity and range navigation](#q60) |
+    | [Practical use cases](/topics/core-java/concepts.md#practical-use-cases) | Partial | [Sorted identity and range navigation](#q60) |
+    | [Map](/topics/core-java/concepts.md#map) | Covered | [List, Set or Map?](#list-set-or-map) |
+    | [HashMap internals](/topics/core-java/concepts.md#hashmap-internals) | Covered | [How does HashMap find a key?](#how-does-hashmap-find-a-key) |
+    | [How put() works conceptually](/topics/core-java/concepts.md#how-put-works-conceptually) | Covered | [How does HashMap find a key?](#how-does-hashmap-find-a-key) |
+    | [How get() works conceptually](/topics/core-java/concepts.md#how-get-works-conceptually) | Covered | [How does HashMap find a key?](#how-does-hashmap-find-a-key) |
+    | [HashMap lookup](/topics/core-java/concepts.md#hashmap-lookup) | Covered | [How does HashMap find a key?](#how-does-hashmap-find-a-key) |
+    | [LinkedHashMap internals](/topics/core-java/concepts.md#linkedhashmap-internals) | Covered | [How can get change a LinkedHashMap, and why does that matter for an LRU cache?](#how-can-get-change-a-linkedhashmap-and-why-does-that-matter-for-an-lru-cache) |
+    | [TreeMap internals](/topics/core-java/concepts.md#treemap-internals) | Partial | [Sorted identity and range navigation](#q60) |
+    | [Thread-Safe Collections and ConcurrentHashMap Internals](/topics/core-java/concepts.md#thread-safe-collections-and-concurrenthashmap-internals) | Partial | [Collection choice and bounded admission](#q63) |
+    | [ConcurrentHashMap internals](/topics/core-java/concepts.md#concurrenthashmap-internals) | Partial | [Atomic mapping updates](#q62) |
+    | [CAS(Compare-and-swap) vs synchronized](/topics/core-java/concepts.md#cascompare-and-swap-vs-synchronized) | Partial | [CAS versus compound locking](#q65) |
+    | [Atomic operations: compute, merge, putIfAbsent](/topics/core-java/concepts.md#atomic-operations-compute-merge-putifabsent) | Partial | [Atomic mapping updates](#q62) |
+    | [Sequenced collections (Java 21)](/topics/core-java/concepts.md#sequenced-collections-java-21) | Covered | [What contract do Sequenced Collections introduce and how do their reverse-order views work?](#what-contract-do-sequenced-collections-introduce-and-how-do-their-reverse-order-views-work) |
+    | [Fail-fast and weakly-consistent iterators](/topics/core-java/concepts.md#fail-fast-and-weakly-consistent-iterators) | Partial | [Iterator consistency contracts](#q61) |
+    | [Generics and PECS](/topics/core-java/concepts.md#generics-and-pecs) | Covered | [What do `? extends T` and `? super T` mean?](#what-do-extends-t-and-super-t-mean) |
+    | [Common naming conventions](/topics/core-java/concepts.md#common-naming-conventions) | Partial | [Bounds, invariance, and arrays](#q56) |
+    | [Bounded type parameters](/topics/core-java/concepts.md#bounded-type-parameters) | Partial | [Bounds, invariance, and arrays](#q56) |
+    | [Generic types are invariant](/topics/core-java/concepts.md#generic-types-are-invariant) | Partial | [Bounds, invariance, and arrays](#q56) |
+    | [Wildcards and PECS](/topics/core-java/concepts.md#wildcards-and-pecs) | Covered | [What do `? extends T` and `? super T` mean?](#what-do-extends-t-and-super-t-mean) |
+    | [? extends T — Upper-bounded wildcard](/topics/core-java/concepts.md#extends-t-upper-bounded-wildcard) | Covered | [What do `? extends T` and `? super T` mean?](#what-do-extends-t-and-super-t-mean) |
+    | [? super T — Lower-bounded wildcard](/topics/core-java/concepts.md#super-t-lower-bounded-wildcard) | Covered | [What do `? extends T` and `? super T` mean?](#what-do-extends-t-and-super-t-mean) |
+    | [PECS — Producer Extends, Consumer Super](/topics/core-java/concepts.md#pecs-producer-extends-consumer-super) | Covered | [What do `? extends T` and `? super T` mean?](#what-do-extends-t-and-super-t-mean) |
+    | [Unbounded wildcard `<?>`](/topics/core-java/concepts.md#unbounded-wildcard) | Covered | [Is `List<?>` the same as `List<Object>`, and what can you safely add?](#is-list-the-same-as-list-and-what-can-you-safely-add) |
+    | [`List<?>` vs ListObject](/topics/core-java/concepts.md#list-vs-listobject) | Covered | [Is `List<?>` the same as `List<Object>`, and what can you safely add?](#is-list-the-same-as-list-and-what-can-you-safely-add) |
+    | [Type Erasure](/topics/core-java/concepts.md#type-erasure) | Covered | [What does type erasure remove?](#what-does-type-erasure-remove) |
+    | [Restrictions caused by type erasure](/topics/core-java/concepts.md#restrictions-caused-by-type-erasure) | Missing | [Erased construction and heap pollution](#q57) |
+    | [Bridge methods](/topics/core-java/concepts.md#bridge-methods) | Covered | [Why can reflection find two get methods when a generic subclass declares only one?](#why-can-reflection-find-two-get-methods-when-a-generic-subclass-declares-only-one) |
+    | [JMM and Concurrency Fundamentals](/topics/core-java/concepts.md#jmm-and-concurrency-fundamentals) | Partial | [Happens-before and publication](#q64) |
+    | [Java Memory Model (JMM)](/topics/core-java/concepts.md#java-memory-model-jmm) | Partial | [Happens-before and publication](#q64) |
+    | [Heap vs Stack](/topics/core-java/concepts.md#heap-vs-stack) | Partial | [Happens-before and publication](#q64) |
+    | [Stack](/topics/core-java/concepts.md#stack) | Partial | [Happens-before and publication](#q64) |
+    | [Heap](/topics/core-java/concepts.md#heap) | Partial | [Happens-before and publication](#q64) |
+    | [What is thread visibility?](/topics/core-java/concepts.md#what-is-thread-visibility) | Partial | [Happens-before and publication](#q64) |
+    | [What is volatile?](/topics/core-java/concepts.md#what-is-volatile) | Partial | [Happens-before and publication](#q64) |
+    | [What is synchronized?](/topics/core-java/concepts.md#what-is-synchronized) | Partial | [Multi-field invariants and monitor ownership](#q65) |
+    | [How synchronized works](/topics/core-java/concepts.md#how-synchronized-works) | Partial | [Multi-field invariants and monitor ownership](#q65) |
+    | [Synchronized method vs synchronized block](/topics/core-java/concepts.md#synchronized-method-vs-synchronized-block) | Partial | [Multi-field invariants and monitor ownership](#q65) |
+    | [What is happens-before?](/topics/core-java/concepts.md#what-is-happens-before) | Partial | [Happens-before and publication](#q64) |
+    | [Memory barriers and instruction reordering](/topics/core-java/concepts.md#memory-barriers-and-instruction-reordering) | Partial | [Happens-before and publication](#q64) |
+    | [Atomic variables](/topics/core-java/concepts.md#atomic-variables) | Partial | [Multi-field invariants and monitor ownership](#q65) |
+    | [volatile vs synchronized vs AtomicInteger](/topics/core-java/concepts.md#volatile-vs-synchronized-vs-atomicinteger) | Partial | [Multi-field invariants and monitor ownership](#q65) |
+    | [Advanced example: correct bank transfer](/topics/core-java/concepts.md#advanced-example-correct-bank-transfer) | Partial | [Multi-field invariants and monitor ownership](#q65) |
+    | [Streams](/topics/core-java/concepts.md#streams) | Covered | [Intermediate versus terminal stream operation?](#intermediate-versus-terminal-stream-operation) |
+    | [Creating streams](/topics/core-java/concepts.md#creating-streams) | Partial | [Sources, prefixes, and termination](#q68) |
+    | [Intermediate vs terminal operations](/topics/core-java/concepts.md#intermediate-vs-terminal-operations) | Covered | [Intermediate versus terminal stream operation?](#intermediate-versus-terminal-stream-operation) |
+    | [Short-circuiting](/topics/core-java/concepts.md#short-circuiting) | Partial | [Sources, prefixes, and termination](#q68) |
+    | [Collectors](/topics/core-java/concepts.md#collectors) | Partial | [Reduction and collector laws](#q69) |
+    | [Encounter order](/topics/core-java/concepts.md#encounter-order) | Partial | [Ordering and primitive pipelines](#q70) |
+    | [Java 9+ additions worth knowing](/topics/core-java/concepts.md#java-9-additions-worth-knowing) | Partial | [Sources, prefixes, and termination](#q68) |
+    | [reduce vs collect](/topics/core-java/concepts.md#reduce-vs-collect) | Partial | [Reduction and collector laws](#q69) |
+    | [Primitive streams](/topics/core-java/concepts.md#primitive-streams) | Partial | [Ordering and primitive pipelines](#q70) |
+    | [Side effects and non-interference](/topics/core-java/concepts.md#side-effects-and-non-interference) | Covered | [A parallel stream calls a pricing API and throughput collapses. Redesign it.](#a-parallel-stream-calls-a-pricing-api-and-throughput-collapses-redesign-it) |
+    | [Exceptions in stream pipelines](/topics/core-java/concepts.md#exceptions-in-stream-pipelines) | Partial | [Explicit per-item failure policy](#q71) |
+    | [Checked exceptions in lambdas](/topics/core-java/concepts.md#checked-exceptions-in-lambdas) | Partial | [Explicit per-item failure policy](#q71) |
+    | [The throwing-functional-interface adapter](/topics/core-java/concepts.md#the-throwing-functional-interface-adapter) | Partial | [Explicit per-item failure policy](#q71) |
+    | [The full option space](/topics/core-java/concepts.md#the-full-option-space) | Partial | [Explicit per-item failure policy](#q71) |
+    | [Failing one element without failing the pipeline](/topics/core-java/concepts.md#failing-one-element-without-failing-the-pipeline) | Partial | [Explicit per-item failure policy](#q71) |
+    | [Skipping failed elements](/topics/core-java/concepts.md#skipping-failed-elements) | Partial | [Explicit per-item failure policy](#q71) |
+    | [Catching around the terminal](/topics/core-java/concepts.md#catching-around-the-terminal) | Partial | [Explicit per-item failure policy](#q71) |
+    | [Sneaky throws and other traps](/topics/core-java/concepts.md#sneaky-throws-and-other-traps) | Partial | [Explicit per-item failure policy](#q71) |
+    | [Closing streams](/topics/core-java/concepts.md#closing-streams) | Covered | [Why must a stream returned by Files.lines be closed when a list stream usually need not be?](#why-must-a-stream-returned-by-fileslines-be-closed-when-a-list-stream-usually-need-not-be) |
+    | [Parallel streams](/topics/core-java/concepts.md#parallel-streams) | Covered | [A parallel stream calls a pricing API and throughput collapses. Redesign it.](#a-parallel-stream-calls-a-pricing-api-and-throughput-collapses-redesign-it) |
+    | [Stream execution](/topics/core-java/concepts.md#stream-execution) | Covered | [When does a stream execute, and when is a loop the better choice?](#when-does-a-stream-execute-and-when-is-a-loop-the-better-choice) |
+
+String representation also has a dedicated [Unicode unit question](#q50). For calendar versus
+elapsed time and DST ambiguity, see the existing [scheduling scenario](#a-daily-0230-job-skips-a-run-in-march-and-runs-twice-in-october-what-would-you-investigate).
+
 <!-- --8<-- [start:basic] -->
 ## Basic
 ### What is the difference between an `interface` and an `abstract class` in Java? When would you choose one over the other?
@@ -161,9 +329,66 @@
         --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q07GenericsPecsExample.java"
         ```
 
+### How do the JDK, JRE, and JVM differ when building and deploying Java?
+
+??? question "Reveal answer"
+
+    **Short Answer:** The JDK supplies development tools such as javac; the runtime supplies libraries and a JVM that executes bytecode. Modern deployments may use a full JDK or a custom runtime image rather than a separately installed JRE. Bytecode compatibility still depends on the target runtime version.
+
+    [Concept](/topics/core-java/concepts.md#jdk-jre-and-jvm)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q31RuntimeTooling.java"
+        ```
+
+### Why can a method mutate a supplied object but not replace the caller's reference?
+
+??? question "Reveal answer"
+
+    **Short Answer:** Java copies every argument value, including reference values. Caller and callee initially refer to the same object, so mutation is visible. Assigning a different object to the parameter changes only the callee's local copy.
+
+    [Concept](/topics/core-java/concepts.md#pass-by-value-the-interview-trap-that-never-dies)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q32PassByValue.java"
+        ```
+
+### Does a static method dispatch like an overridden instance method?
+
+??? question "Reveal answer"
+
+    **Short Answer:** No. Static methods are hidden and selected from the compile-time type; overridden instance methods dispatch on the runtime object. Prefer class-qualified static calls to make this distinction visible.
+
+    [Concept](/topics/core-java/concepts.md#static-belonging-to-the-class-not-the-instance)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q33StaticDispatch.java"
+        ```
+
+### Does var mean dynamic typing, and what does `new ArrayList<>()` infer with var?
+
+??? question "Reveal answer"
+
+    **Short Answer:** var performs compile-time local type inference, not dynamic typing. With no target element type, var values = `new ArrayList<>()` infers `ArrayList<Object>`; values can therefore contain unrelated types. Supply a type argument or an explicit interface type when the element contract matters.
+
+    [Concept](/topics/core-java/concepts.md#var-local-type-inference)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q34VarInference.java"
+        ```
+
 <!-- --8<-- [end:basic] -->
 
 <!-- --8<-- [start:intermediate] -->
+
 ## Intermediate
 
 ### How does HashMap find a key?
@@ -236,16 +461,43 @@
 
 ??? question "Reveal answer"
 
-    **Short Answer:** Sorted sets/maps treat `compare(a,b)==0` as the same key even if `equals` disagrees.
+    **Short Answer:** A comparator can use a different rule from `equals` when you are **just sorting a list**: both elements remain, even if they tie. But `TreeSet` also uses the comparator to detect duplicates. If two different objects compare as `0`, **only one remains in the TreeSet**. `TreeMap` has a similar consequence: they match the same key, so the second value replaces the first.
 
-    **Internal Mechanism:** Tree navigation and uniqueness use comparison, not hashing.
+    **Start with the two rules:**
 
-    **Common Mistake:** Comparing only a non-unique display field. [Concept](/topics/core-java/concepts.md#equality-hashing-and-ordering)
+    - `equals` answers: "Do these objects represent the same value?" The class defines which fields matter.
+    - A comparator answers: "Which comes first?" Returning `0` means they tie under that ordering.
+
+    Imagine two products: **A has ID 101 and costs $25; B has ID 202 and also costs $25**. Their `equals` compares ID and price, so they are different. A price-only comparator returns `0` because their prices match.
+
+    **Internal Mechanism:** `TreeSet` uses the comparator for **both ordering and duplicate detection**. When the second product compares as `0` against the stored product, the set treats it as already present and rejects the insertion. It does not use `equals` to break the tie. In contrast, sorting a list only changes order; it does not remove tied elements.
+
+    The runnable example represents these products as `Product(id, priceCents)`, with **2500 cents** for each price:
+
+    | Check or operation | Result | Why |
+    |---|---|---|
+    | `first.equals(second)` | `false` | Different IDs mean different record values. |
+    | Price-only `compare(first, second)` | `0` | Both prices are 2500. |
+    | Sort both in a `List` by price | Size **2** | Sorting keeps tied elements; it does not deduplicate. |
+    | Add both to a `HashSet` | Size **2** | Membership uses `equals` and `hashCode`, not the price comparator. |
+    | Add both to a price-ordered `TreeSet` | Size **1**; second `add` returns `false` | The comparator declares them equivalent. |
+    | Ask that `TreeSet` whether it contains `second` | `true` | Membership uses the same comparison, even though the second insertion was rejected. |
+    | Put both into a price-ordered `TreeMap` | One key mapping; the second value replaces the first | Comparison returning zero identifies the existing key. |
+
+    **Fix:** Compare price, then ID. For **this two-component record**, comparison now returns zero exactly when both equality components match. A tie-breaker is not magic: if equality included additional fields, or used ID alone, the comparator would need to reflect that policy too. Keep all comparison/equality fields stable while an object is stored in a sorted collection.
+
+    **Why "usually"?** A comparator is allowed to be inconsistent with `equals`, but a sorted set or map using it then fails to obey the general equality-based `Set` or `Map` contract. Deliberate case-insensitive or numeric equivalence needs clear documentation. A price-only comparator is perfectly useful for **sorting a list**, where tied elements remain in the list; sorting does not deduplicate them.
+
+    **Common Mistake:** Thinking comparison returning zero only means "display these side by side." In a sorted set/map it also defines membership/key identity. In the opposite mismatch—equal values comparing nonzero—a tree can retain entries that an equality-based collection would consider duplicates.
+
+    **Interview answer to remember:** "I can use a price-only comparator to sort a list, and both equally priced products stay in it. But TreeSet also uses that comparator to detect duplicates, so it keeps only one. TreeMap similarly treats them as the same key. For those collections, I usually make comparison returning zero mean the same thing as equals."
+
+    [Concept and worked explanation](/topics/core-java/concepts.md#comparator-consistency-with-equals) · [Related sorted-identity question](#q60)
 
     ??? example "Example"
 
         ```java
-        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q13ConcurrentHashMapExample.java"
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q13ComparatorEqualityExample.java"
         ```
 
 ### What does type erasure remove?
@@ -300,11 +552,26 @@
 
 ??? question "Reveal answer"
 
-    **Short Answer:** Pattern matching for switch eliminates unsafe explicit casting and enables compile-time exhaustiveness checking over sealed hierarchies, while record patterns deconstruct components directly with optional `when` guards.
+    **Short Answer:** Pattern matching lets a branch **check the type and bind its values together**, instead of assuming a subtype and casting manually. With a sealed hierarchy, an exhaustive switch also makes a missing subtype a **compilation error**. Record patterns extract the matched record's components; they do not provide exhaustiveness by themselves.
 
-    **Internal Mechanism:** The compiler verifies exhaustiveness over sealed type hierarchies without requiring an unnecessary `default` clause, and translates pattern matching via `invokedynamic` calling `TypeSwitch` bootstrap methods.
+    **1. Unsafe explicit casting — the mistake appears at runtime.** A variable declared as `PaymentMethod` might contain a `CreditCard`, `BankTransfer`, or `Crypto`. Casting it to `CreditCard` compiles because that subtype is possible, but if the actual object is a bank transfer, Java throws `ClassCastException`. The compiler has not proved your assumption. The example below performs that cast, catches the expected failure, and asserts that it happened.
 
-    **Common Mistake:** Adding an explicit `default` branch to a sealed switch statement, which silently disables compiler warnings when a new permitted subtype is added to the hierarchy. [Concepts](/topics/core-java/concepts.md#immutability-and-java-21-data-types)
+    **2. Pattern matching — access values only after the type matches.** In the example's switch, the bank-transfer record pattern matches a `BankTransfer` and binds its `iban`. A card branch binds the card number and limit only when the object is a `CreditCard`. You no longer write the unchecked assumption yourself. An explicit cast after a correct `instanceof` check can also be safe; patterns make that check-and-access relationship part of the syntax.
+
+    **3. Exhaustiveness — a missing type is caught before the program runs.** The sealed `PaymentMethod` lists exactly three permitted direct subtypes. The switch handles all three and deliberately has no `default`.
+
+    | Change to the example | Compiler result | What it teaches |
+    |---|---|---|
+    | Keep `CreditCard`, `BankTransfer`, and `Crypto`, with all three handled | Compiles | Every permitted subtype is covered. |
+    | Add a fourth subtype, `GiftCard`, to `permits` and declare its record, but leave the switch unchanged | **Compilation error:** `the switch expression does not cover all possible input values` | The compiler forces you to decide how to handle the new subtype. |
+    | Add a matching `GiftCard` branch too | Compiles again | The new case has been considered explicitly. |
+    | Instead add a catch-all `default` | Compiles, even without a dedicated `GiftCard` branch | The fallback covers new subtypes, so missing business handling is no longer a compile-time error. |
+
+    **Internal Mechanism:** Sealing tells the compiler which subtypes to check. Type and record patterns determine which values each branch covers. A guarded card branch for limits above 10,000 does **not** cover all cards, so the example also has an unguarded card branch. Likewise, verified crypto needs an unguarded fallback for unverified crypto. The explicit `case null` defines the null behavior; covering all non-null subtypes alone does not prevent a null input from throwing `NullPointerException`.
+
+    **Common Mistake:** Saying this is merely a compiler warning, or assuming record deconstruction validates business rules. Missing coverage in this switch expression is a **compile error**; validation and guards still need deliberate design. Recompile consumers after changing a sealed hierarchy—source-level exhaustiveness checking is not automatic migration of already compiled code.
+
+    [Pattern matching concepts](/topics/core-java/concepts.md#pattern-matching) · [Sealed types](/topics/core-java/concepts.md#sealed-types)
 
     ??? example "Example"
 
@@ -316,16 +583,555 @@
 
 ??? question "Reveal answer"
 
-    **Short Answer:** Sequenced collections (`SequencedCollection`, `SequencedSet`, `SequencedMap`) provide a uniform contract for collections with defined encounter order (`getFirst()`, `getLast()`, `addFirst()`, `addLast()`) and lightweight `reversed()` views.
+    **Short Answer:** Java 21 gives collections with a **defined encounter order** a shared way to access both ends and obtain a reverse-order view. `SequencedCollection` covers collections such as lists/deques; `SequencedSet` adds set uniqueness; `SequencedMap` provides the corresponding map operations. Defined order does not necessarily mean sorted order.
 
-    **Internal Mechanism:** The `reversed()` method returns an un-copied reverse-ordered view backed directly by the original collection; mutations through either view reflect immediately in the other.
+    **Internal Mechanism:** `reversed()` returns a **live view of the same backing data**, not an independent copy. If the original list is `[a, b, c]`, the reverse view reads `[c, b, a]`. Adding `z` at the front of that view puts `z` at the end of the original: `[a, b, c, z]`. Later changes to the original are also visible through the view. Supported map operations behave similarly with the ends exchanged.
 
-    **Common Mistake:** Manually creating reversed copies of lists or deques using iteration or `Collections.reverse()`, which incurs $O(N)$ allocation and breaks synchronization with the underlying source. [Concepts](/topics/core-java/concepts.md#collections)
+    **Common Mistake:** Confusing three different operations: `list.reversed()` creates a live view; `List.copyOf(list.reversed())` creates an unmodifiable shallow snapshot; `Collections.reverse(list)` reverses the mutable list in place, not by allocating a full copy. A live view is not thread-safe by itself and does not make an unmodifiable collection mutable. Sorted types may reject positional insertion, such as `TreeSet.addFirst`, because their comparator determines the order.
+
+    [Contract, step-by-step view walkthrough, and restrictions](/topics/core-java/concepts.md#sequenced-collections-java-21)
 
     ??? example "Example"
 
         ```java
         --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q25SequencedCollectionsExample.java"
+        ```
+
+### Can final or finally replace deterministic resource ownership?
+
+??? question "Reveal answer"
+
+    **First, what does "deterministic resource ownership" mean?** It combines two questions:
+
+    - **Ownership — who must close it?** A file, socket, or database connection needs cleanup. The owner is the code responsible for closing or releasing it. If your method opens a file, it usually owns that file. If it receives a stream from its caller, the caller may retain ownership; the API must say who closes it.
+    - **Deterministic cleanup — when does it close?** Cleanup happens at a defined point in the program, such as when a reading block finishes, whether it succeeds or throws. You do not wait for garbage collection to possibly reclaim the resource later.
+
+    In plain language: **"We know who must close the resource, and at which point they must close it."**
+
+    **Short Answer:** `final` does not close a resource; it only prevents reassignment of the variable. `finally` **can perform deterministic cleanup** when you explicitly call `close()` there. Try-with-resources is usually safer and clearer for owned `AutoCloseable` resources. Neither construct decides ownership for you: that is part of the API's contract.
+
+    | Feature | What happens to an open resource? |
+    |---|---|
+    | Declare its variable `final` | It stays open until someone closes it. Preventing reassignment is not cleanup. |
+    | Call `close()` in `finally` | You implement cleanup manually, including the necessary handling of initialization and close failures. |
+    | Use try-with-resources | Java automatically calls `close()` when the block exits, including on an exception or return. |
+
+    **Internal Mechanism:** Try-with-resources generates cleanup paths and closes successfully initialized resources in reverse order. If the body throws and closing also throws, the body exception remains primary and the close failure is suppressed. For example, a method that opens a file reader can own it within a try-with-resources block; the reader is closed when that block finishes. Closing a pooled connection usually returns it to the pool rather than destroying the physical connection.
+
+    **Common Mistake:** Treating a `final` reference as automatic cleanup, closing a caller-owned resource without agreement, or assuming cleanup must survive an OS kill, `Runtime.halt`, or power failure. "Deterministic" means a defined cleanup point during normal program execution and exception handling—not a guarantee after abrupt process termination. Do not rely on finalization for timely cleanup.
+
+    **Interview answer to remember:** "The owner is responsible for closing a resource at a defined point. `final` only prevents reassignment. I can close manually in `finally`, but I usually prefer try-with-resources because it handles cleanup and exception preservation for me."
+
+    [Concept](/topics/core-java/concepts.md#final-finally-and-finalize)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q35CleanupBoundaries.java"
+        ```
+
+    [Review resource ownership](/topics/core-java/code-review.md#resource-and-collection-mutation) · [Correct design](/topics/core-java/solutions.md#resource-safe-csv-processing)
+
+### Why can reflection find two get methods when a generic subclass declares only one?
+
+??? question "Reveal answer"
+
+    **Short Answer:** The compiler can generate a synthetic bridge to preserve overriding after erasure. A subclass returning String may have both get():String and a bridge get():Object.
+
+    **Internal Mechanism:** The erased parent signature returns Object. The generated bridge delegates to the specialized implementation so calls through the generic parent remain polymorphic. Reflection exposes isBridge and isSynthetic.
+
+    **Common Mistake:** Treating every reflected method as an independently authored endpoint or callback.
+
+    [Concept](/topics/core-java/concepts.md#bridge-methods)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q36BridgeMethods.java"
+        ```
+
+### Is `List<?>` the same as `List<Object>`, and what can you safely add? { #is-list-the-same-as-list-and-what-can-you-safely-add }
+
+??? question "Reveal answer"
+
+    **Short Answer:** No. `List<?>` means a list of an unknown element type, whereas `List<Object>` explicitly accepts Object values. You can read Object values from `List<?>` but cannot add an arbitrary non-null value.
+
+    **Internal Mechanism:** Invariance prevents assigning `List<String>` to `List<Object>`. A wildcard captures one unknown type; the compiler cannot prove that a supplied String or Integer matches it. Null is type-compatible, but a particular list may still reject mutation or null.
+
+    **Common Mistake:** Calling `List<?>` an immutable list: existing elements can still be removed when its implementation permits removal.
+
+    [Concept](/topics/core-java/concepts.md#unbounded-wildcard)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q37WildcardCapture.java"
+        ```
+
+### How can get change a LinkedHashMap, and why does that matter for an LRU cache?
+
+??? question "Reveal answer"
+
+    **Short Answer:** An access-ordered LinkedHashMap moves an accessed entry toward the most-recent end. Insertion order is the default; access order is an explicit constructor option. Neither mode makes the map thread-safe.
+
+    **Internal Mechanism:** The hash table locates an entry and the linked ordering structure tracks encounter order. In access-order mode, a successful get can structurally change iteration order; eviction can inspect the eldest entry.
+
+    **Common Mistake:** Assuming get is read-only for synchronization or iterating while other code changes access order.
+
+    [Concept](/topics/core-java/concepts.md#linkedhashmap-internals)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q38AccessOrder.java"
+        ```
+
+### Why can orElse do unnecessary work when an Optional already contains a value?
+
+??? question "Reveal answer"
+
+    **Short Answer:** orElse evaluates its argument before the method call, while orElseGet invokes its supplier only for an empty Optional. Use the supplier form for expensive or effectful fallback work.
+
+    **Internal Mechanism:** Java evaluates method arguments eagerly. Passing a lambda constructs a supplier but does not execute its body until Optional requests it. Exceptions or network calls in an eager fallback can occur even on a hit.
+
+    **Common Mistake:** Assuming orElse is lazy merely because its result is not selected.
+
+    [Concept](/topics/core-java/concepts.md#optional)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q39OptionalFallback.java"
+        ```
+
+### Why must a stream returned by Files.lines be closed when a list stream usually need not be?
+
+??? question "Reveal answer"
+
+    **Short Answer:** A stream can own an external resource. Files.lines holds file resources until closed; a terminal operation does not automatically close the stream. A collection stream generally has no external resource to release.
+
+    **Internal Mechanism:** Stream.close executes registered close handlers. try-with-resources invokes close even if traversal or parsing fails; API ownership must say whether a method consumes or returns the resource.
+
+    **Common Mistake:** Assuming count, collect, or forEach closes an I/O-backed stream.
+
+    [Concept](/topics/core-java/concepts.md#closing-streams)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q40StreamOwnership.java"
+        ```
+
+    [Review resource ownership](/topics/core-java/code-review.md#resource-and-collection-mutation) · [Correct design](/topics/core-java/solutions.md#resource-safe-csv-processing)
+
+### Why must equality work through Object references, and how can inheritance break symmetry? { #q46 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Override equals(Object), not just an overload such as equals(Customer). Open inheritance needs one coherent equality policy; final value types or records avoid cross-subtype equality surprises.
+
+    **Internal Mechanism:** Overload selection uses compile-time parameter types; overriding uses runtime dispatch. An instanceof-based parent may accept a child while the child rejects the parent after adding equality state. getClass restricts the domain, but proxy-based entities need a separately designed identity policy.
+
+    **Common Mistake:** Testing only same-concrete-type variables or assuming two records with identical components but different record types are equal.
+
+    [Concept](/topics/core-java/concepts.md#equality-dispatch)
+
+    [Related review](/topics/core-java/code-review.md#mutable-map-key) · [Correct design](/topics/core-java/solutions.md#immutable-map-identity)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q46EqualityDispatch.java"
+        ```
+
+### When should a domain use enums versus a sealed hierarchy, and what happens when variants change? { #q48 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Use enums for a fixed set of named instances; use sealed types for a closed family whose variants carry different state. Use an ordinary interface for independently extensible plugins.
+
+    **Internal Mechanism:** EnumSet uses bit-based membership and EnumMap uses enum-oriented storage; EnumMap is not a bit vector. A sealed direct subtype must be final, sealed, or non-sealed. In a named module permitted subclasses share that module; in the unnamed module they share a package. Exhaustive switches without default expose new variants on recompilation.
+
+    **Common Mistake:** Persisting ordinal as a durable identifier, assuming enum instances cannot contain mutable state, or assuming separately compiled old clients are automatically safe after a sealed hierarchy evolves.
+
+    [Concept](/topics/core-java/concepts.md#sealed-types)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q48ClosedDomains.java"
+        ```
+
+### What does String.intern guarantee, and should identity be used for ordinary text equality? { #q49 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** intern returns the canonical pooled reference for equal string content. Ordinary text comparison should still use equals; equal values need not already be the same object.
+
+    **Internal Mechanism:** Literal strings and constant expressions are interned. Runtime construction can produce equal but distinct objects. Immutability makes sharing and stable hashing possible, but the compact-string storage representation is an implementation detail, not a different equality contract.
+
+    **Common Mistake:** Relying on identity because literal-only tests happen to pass, or interning unbounded request values without measuring memory and contention. Repeated local accumulation generally suits StringBuilder; simple + expressions may already be optimized.
+
+    [Concept](/topics/core-java/concepts.md#string-representation-and-pool)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q49StringCanonicalization.java"
+        ```
+
+### Why can a text length limit disagree with the number of visible characters or encoded bytes? { #q50 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** String.length counts UTF-16 code units, not Unicode code points, grapheme clusters, or bytes. Choose the unit that the boundary actually constrains.
+
+    **Internal Mechanism:** Supplementary code points occupy surrogate pairs. Even code-point counts differ from user-perceived characters when combining marks or joined emoji are present. UTF-8 byte length depends on encoding; Java compact strings do not change the public UTF-16 indexing contract.
+
+    **Common Mistake:** Cutting arbitrary char indexes and splitting surrogate pairs, or using length to enforce a byte-limited database or wire field.
+
+    [Concept](/topics/core-java/concepts.md#string-representation-and-pool)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q50UnicodeUnits.java"
+        ```
+
+### What whitespace does a text block preserve, and does formatted make SQL parameters safe? { #q51 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Text blocks are String literals with incidental indentation processing; the closing delimiter influences indentation and the final newline. Formatting substitutes text, not bound SQL parameters.
+
+    **Internal Mechanism:** Line terminators are normalized and incidental whitespace is removed before escape processing. A line-continuation escape can suppress a newline; explicit escapes can preserve intended spaces. The example keeps a parameter placeholder and checks the exact resulting string.
+
+    **Common Mistake:** Interpolating user input with formatted and treating it like a prepared statement. Bind data through JDBC or the framework, and keep SQL structure separate from parameter values.
+
+    [Concept](/topics/core-java/concepts.md#text-blocks-java-15)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q51TextBlockWhitespace.java"
+        ```
+
+### When does static initialization run, and how do static nested classes differ from inner classes? { #q53 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Initialization happens on active use, once per initialized class in its defining loader, with static fields and blocks in textual order after superclass initialization. Reading an inlined compile-time constant need not initialize its declaring class.
+
+    **Internal Mechanism:** Creating an instance, invoking a declared static method, or accessing a nonconstant static field can trigger initialization. A static nested class needs no enclosing instance; a non-static inner instance has an enclosing instance relationship that can retain its owner.
+
+    **Common Mistake:** Treating static as global across all class loaders or inherently thread-safe. Static initialization publishes initial state safely; subsequent mutation still needs synchronization. A growing static cache can retain objects indefinitely.
+
+    [Concept](/topics/core-java/concepts.md#static-belonging-to-the-class-not-the-instance)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q53InitializationAndNesting.java"
+        ```
+
+### How would you choose time types and make time-dependent code deterministic in tests? { #q54 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Use Instant for timeline events, LocalDate for calendar dates, LocalDateTime for wall time without a zone, OffsetDateTime for a fixed offset, and ZonedDateTime for regional rules. Inject Clock rather than reading the host clock implicitly.
+
+    **Internal Mechanism:** The same instant can fall on different local dates in different zones. A fixed offset does not encode future regional DST rules. Duration models elapsed time; Period models calendar units. DateTimeFormatter is immutable and thread-safe; use monotonic nanoTime differences for elapsed deadlines.
+
+    **Common Mistake:** Assuming LocalDateTime is UTC or stores enough information to reconstruct an instant. A fixed Clock does not freeze code that still calls now without using it.
+
+    [Concept](/topics/core-java/concepts.md#javatime-jsr-310)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q54ClockAndTimeTypes.java"
+        ```
+
+### How does a class resolve conflicting default methods from two interfaces? { #q55 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** A concrete class method wins over an interface default; a more-specific interface default wins over a less-specific one. Unrelated defaults with the same signature require an explicit override.
+
+    **Internal Mechanism:** The override can delegate with InterfaceName.super.method for eligible direct superinterfaces. Interface static methods are called on the interface and are not inherited as instance methods; private interface methods share implementation internally without becoming part of the public contract.
+
+    **Common Mistake:** Expecting interface declaration order to resolve conflicts, or assuming an interface can hold per-instance mutable state. An abstract class is the alternative when shared construction or instance state is required.
+
+    [Concept](/topics/core-java/concepts.md#default-methods)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q55DefaultMethods.java"
+        ```
+
+### Why are generic collections invariant while arrays allow covariance, and where do bounds fit? { #q56 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** `List<Integer>` is not a subtype of `List<Number>`: otherwise a caller could insert a Double. Number[] can reference Integer[], but the runtime component type then rejects incompatible stores. Bounds express required capabilities; wildcards express allowed variance at a use site.
+
+    **Internal Mechanism:** Arrays retain their runtime component type; generic instances generally erase element type arguments. A bound such as T extends `Comparable<? super T>` allows comparison supplied by a supertype. PECS permits producer reads and consumer writes without making the generic declaration covariant.
+
+    **Common Mistake:** Confusing T extends Number with `List<Integer>` being assignable to `List<Number>`, or assuming a lower-bounded wildcard can be read as its bound rather than Object. T, E, K, and V are naming conventions, not special keywords.
+
+    [Concept](/topics/core-java/concepts.md#generic-types-are-invariant)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q56GenericBounds.java"
+        ```
+
+### Why can a generic factory not use new T or create `List<String>[]` directly? { #q57 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Erasure does not supply a concrete constructor or a reified `List<String>` array component. Pass a `Supplier<T>` for construction and prefer nested generic collections to arrays of parameterized types.
+
+    **Internal Mechanism:** Erasure uses the leftmost bound or Object, with casts and sometimes bridges preserving source-level typing. `List<String>` and `List<Integer>` share a runtime class; declaration signatures can still retain metadata. instanceof `List<?>` is legal, but instanceof `List<String>` is not; overloads with identical erased signatures clash.
+
+    **Common Mistake:** Using raw types or unchecked generic-array casts to bypass the restriction. They can cause heap pollution: a variable claims a parameterized type that its contents violate. SafeVarargs is a promise about implementation safety, not a runtime validator.
+
+    [Concept](/topics/core-java/concepts.md#restrictions-caused-by-type-erasure)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q57ErasedConstruction.java"
+        ```
+
+### Does subList own its elements, and when should a caller copy it? { #q58 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** subList is a backed range view, not an independent collection. Changes through the view can change the original; copy it when ownership or lifetime should be independent.
+
+    **Internal Mechanism:** set writes through to the parent and clear removes the selected range. Structural parent changes outside the view make subsequent view semantics undefined by the List contract; common implementations detect them with ConcurrentModificationException. A small retained view can also retain a much larger backing list.
+
+    **Common Mistake:** Returning a view from a service as though it were a stable snapshot, or assuming List.copyOf also clones mutable element objects.
+
+    [Concept](/topics/core-java/concepts.md#sublist)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q58SubListOwnership.java"
+        ```
+
+### How do Arrays.asList, unmodifiableList, copyOf, and Stream.toList differ? { #q59 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Arrays.asList is fixed-size and array-backed; unmodifiableList is a read-only live view. copyOf makes an unmodifiable shallow snapshot and rejects nulls. Stream.toList returns an unmodifiable list and permits null elements.
+
+    **Internal Mechanism:** Arrays.asList permits set but not size changes. View restrictions do not stop backing aliases from changing data. List.of rejects nulls; Collectors.toList does not promise a particular implementation or mutability. Use toCollection(ArrayList::new) for an explicit mutable result.
+
+    **Common Mistake:** Equating unmodifiable with deeply immutable, or assuming every method named toList has the same contract.
+
+    [Concept](/topics/core-java/concepts.md#mutable-vs-immutable-vs-unmodifiable-lists)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q59ListCopies.java"
+        ```
+
+### Why can TreeSet and HashSet disagree on BigDecimal duplicates, and when is TreeMap useful? { #q60 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** HashSet uses equals and hashCode; TreeSet uses comparison equality. BigDecimal.equals includes scale, while compareTo ignores it. TreeMap adds sorted lookup and range navigation when ordering is part of the requirement.
+
+    **Internal Mechanism:** TreeSet is backed by a TreeMap; red-black tree balancing supports logarithmic basic operations. floor and ceiling find neighbors without scanning all keys. Comparators need a consistent contract and suitable tie-breakers; a tie collapses distinct values in sorted sets.
+
+    **Common Mistake:** Assuming a successful hash-set test proves sorted-set semantics. Decide whether scale is meaningful and normalize intentionally rather than accidentally changing identity when switching collections.
+
+    [Concept](/topics/core-java/concepts.md#treeset-comparable-vs-comparator)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q60SortedIdentity.java"
+        ```
+
+### How do fail-fast, snapshot, and weakly consistent iterators differ? { #q61 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Fail-fast iterators detect some structural changes on a best-effort basis. CopyOnWriteArrayList iterators use a fixed array snapshot. ConcurrentHashMap iterators are weakly consistent and may reflect some updates without providing a global snapshot.
+
+    **Internal Mechanism:** ArrayList-style iterators compare modification counts. Copy-on-write mutations allocate a replacement array, leaving existing iterators on the old one. Weak traversal tolerates updates but is not a point-in-time transaction. Iterator.remove, where supported, is different from modifying the source through an unrelated call.
+
+    **Common Mistake:** Using ConcurrentModificationException as a synchronization protocol, calling snapshot iteration weakly consistent as if identical, or overlooking the copy cost and retained old arrays in write-heavy copy-on-write workloads.
+
+    [Concept](/topics/core-java/concepts.md#fail-fast-and-weakly-consistent-iterators)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q61IteratorContracts.java"
+        ```
+
+### Which guarantees do ConcurrentHashMap compute, merge, and putIfAbsent actually provide? { #q62 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Their documented updates are atomic for a mapping, not for an entire multi-key business transaction or for later mutations of the stored value. A get followed by put is still two operations.
+
+    **Internal Mechanism:** Modern implementations combine volatile publication, CAS, and bin-level coordination rather than locking the whole map for every operation. Remapping functions should be short and must respect recursive-update restrictions. Returning null from compute removes a mapping; null keys and values are prohibited.
+
+    **Common Mistake:** Doing blocking I/O or irreversible side effects inside remapping callbacks. LongAdder can reduce contention for statistics, but sum is not an atomic snapshot during concurrent updates.
+
+    [Concept](/topics/core-java/concepts.md#atomic-operations-compute-merge-putifabsent)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q62AtomicMapUpdates.java"
+        ```
+
+### What does happens-before guarantee that wall-clock ordering does not? { #q64 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Happens-before defines visibility and ordering between actions under the JMM; elapsed time alone does not establish it. Publish initialized state through volatile, locks, concurrent structures, or another documented synchronization boundary.
+
+    **Internal Mechanism:** Writes before a volatile publication are visible to a reader that observes it. Unlock/lock on the same monitor, thread start, and successful join supply other edges. A local reference is thread-confined, but the heap object it points to may be shared. Fences enforce ordering constraints; thinking only in terms of CPU cache flushing is incomplete.
+
+    **Common Mistake:** Publishing a ready flag before filling the data, allowing this to escape a constructor, or treating volatile count++ as atomic. The single-threaded example illustrates the publication API, not an empirical proof of the JMM.
+
+    [Concept](/topics/core-java/concepts.md#what-is-happens-before)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q64SafePublication.java"
+        ```
+
+### Where should exceptions be translated and logged without leaking internal details? { #q66 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Translate where an abstraction can add meaning, preserve the original cause, and log once at the responsible boundary. Distinguish expected absence, invalid input, and operational failure rather than converting all of them to null.
+
+    **Internal Mechanism:** Throwable chaining retains the originating stack and cause. An API boundary can return a stable public error and correlation ID while restricted logs retain diagnostic context. Sanitize untrusted log fields and exclude secrets; hiding a response stack trace is not a substitute for secure logs.
+
+    **Common Mistake:** Catching Exception around a whole workflow, swallowing failures, logging and rethrowing at every layer, or serializing the internal exception message to a client. Use ordinary results for frequent expected outcomes rather than allocating exceptions for normal branching.
+
+    [Concept](/topics/core-java/concepts.md#handle-exceptions-at-the-appropriate-layer)
+
+    [Related review](/topics/core-java/code-review.md#optional-and-exception-misuse) · [Correct design](/topics/core-java/solutions.md#explicit-absence-and-failure)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q66ExceptionBoundary.java"
+        ```
+
+### How do takeWhile and dropWhile differ from filter, and can a stream be reused? { #q68 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** On ordered input, takeWhile selects the longest matching prefix, dropWhile removes it, and filter evaluates the predicate across the traversal. A stream is single-use; create another from the source rather than caching a consumed stream.
+
+    **Internal Mechanism:** Sources include collections, arrays, bounded iterate, generate with a suitable limit, and ofNullable. Short-circuit terminals may stop traversal early, but an upstream sorted stage can require the full finite input; sorted on an infinite source can prevent completion. Stateful stages change buffering and termination behavior.
+
+    **Common Mistake:** Treating takeWhile as a shorter spelling of filter, sorting an unbounded source before limit, or putting required business effects in peek when traversal stages may be elided.
+
+    [Concept](/topics/core-java/concepts.md#short-circuiting)
+
+    [Related review](/topics/core-java/code-review.md#stream-and-parallel-side-effects) · [Correct design](/topics/core-java/solutions.md#deterministic-order-reporting)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q68StreamSourcesAndPrefixes.java"
+        ```
+
+### When should aggregation use reduce versus collect, and what must a parallel combiner satisfy? { #q69 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Use reduce for value reduction with a valid identity and associative operation; use collect for mutable result accumulation with independently supplied containers. Never share one mutable reduce identity across parallel partitions.
+
+    **Internal Mechanism:** Parallel reduction combines partial results, so subtraction or a wrong identity can change results with partitioning. Collectors compose grouping, partitioning, mapping/filtering/flatMapping downstream, statistics, joining, and teeing. toMap requires an explicit duplicate policy when keys can repeat; collectingAndThen adds a finishing transformation.
+
+    **Common Mistake:** Assuming a merge function may arbitrarily keep either business record, using sorted().findFirst instead of a single-pass min, or assuming concurrent collectors preserve encounter order. Bound group cardinality and buffered result sizes.
+
+    [Concept](/topics/core-java/concepts.md#reduce-vs-collect)
+
+    [Related review](/topics/core-java/code-review.md#stream-and-parallel-side-effects) · [Correct design](/topics/core-java/solutions.md#deterministic-order-reporting)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q69ReductionAndCollectors.java"
+        ```
+
+### What does encounter order mean for findFirst, forEachOrdered, and numeric stream processing? { #q70 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Encounter order comes from the source or an ordering operation, not numeric value. findFirst respects it; findAny may select any element. forEachOrdered orders terminal actions even for a parallel stream, while upstream work can still run concurrently.
+
+    **Internal Mechanism:** unordered relaxes an ordering constraint rather than shuffling data. Primitive streams provide sum, average, ranges, and statistics without requiring boxed elements throughout. range excludes its end and rangeClosed includes it. mapMulti can emit several results through a consumer without creating a nested stream for each input.
+
+    **Common Mistake:** Expecting findFirst to return the minimum, relying on parallel forEach order, or assuming mapMulti guarantees zero allocation. Preserve ordering only where the contract needs it and measure performance rather than claiming automatic speedups.
+
+    [Concept](/topics/core-java/concepts.md#encounter-order)
+
+    [Related review](/topics/core-java/code-review.md#stream-and-parallel-side-effects) · [Correct design](/topics/core-java/solutions.md#deterministic-order-reporting)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q70OrderAndPrimitiveStreams.java"
+        ```
+
+### How can a stream report per-item failures without silently losing input records? { #q71 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Choose explicitly between fail-fast, typed per-item results, and deliberate skipping with accounting. A result per input preserves partial-failure information instead of silently dropping bad items.
+
+    **Internal Mechanism:** JDK Function does not declare checked exceptions; a small adapter can wrap an IOException as UncheckedIOException while preserving its cause, or map to a domain result. Catching around the terminal aborts the remaining traversal; it does not resume at the next element or roll back prior effects.
+
+    **Common Mistake:** Sneaky-throw adapters that conceal the API's failure contract, broad catches hiding defects, and logging then returning an empty stream without reject counts. Bound retained error reports and prefer a loop when recovery needs complex control flow.
+
+    [Concept](/topics/core-java/concepts.md#failing-one-element-without-failing-the-pipeline)
+
+    [Related review](/topics/core-java/code-review.md#stream-and-parallel-side-effects) · [Correct design](/topics/core-java/solutions.md#deterministic-order-reporting)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q71PerItemFailures.java"
+        ```
+
+### How do Optional map, flatMap, and stream differ when composing lookups? { #q72 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** map transforms a present value, flatMap composes an Optional-returning function without nesting, and stream converts presence to zero or one stream element.
+
+    **Internal Mechanism:** map converts a null mapping result to empty, while flatMap requires the mapper to return a non-null Optional. Absence short-circuits mapping. The example uses an internal value solely to illustrate composition, not as a recommendation for Optional fields in DTOs or persistence entities.
+
+    **Common Mistake:** Returning null instead of Optional.empty, using get without an absence policy, or confusing an empty result with a failed dependency. Keep Optional primarily at return boundaries and avoid treating value-based instances as identity or lock tokens.
+
+    [Concept](/topics/core-java/concepts.md#optional)
+
+    [Related review](/topics/core-java/code-review.md#optional-and-exception-misuse) · [Correct design](/topics/core-java/solutions.md#explicit-absence-and-failure)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q72OptionalComposition.java"
         ```
 
 <!-- --8<-- [end:intermediate] -->
@@ -531,6 +1337,176 @@
         --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q28FalseSharingPaddingExample.java"
         ```
 
+### A worker catches InterruptedException, logs it, and continues. How would you preserve cancellation?
+
+??? question "Reveal answer"
+
+    **Short Answer:** Propagate InterruptedException when the API permits it. Otherwise restore the interrupt flag and stop the current operation; merely logging and continuing discards cancellation.
+
+    **Deep Explanation:** Interruption is a cooperative signal, not a forced thread kill. The caller may be shutting down an executor or cancelling a workflow. Continuing after the signal can keep resources busy beyond the caller's deadline.
+
+    **Internal Mechanism:** Interruptible blocking APIs such as CountDownLatch.await throw InterruptedException and clear the status. A catch boundary that cannot propagate should call Thread.currentThread().interrupt() before returning or translating the failure.
+
+    **Common Mistake:** Restoring the flag but immediately retrying the same blocking operation in a loop, creating repeated failures or a busy loop. Also distinguish interruption from a business failure that is safe to retry.
+
+    **Production Consideration:** Test cancellation while idle and during work. Use bounded I/O timeouts because interruption alone does not cancel every driver or external operation. Shutdown must define who releases owned resources.
+
+    **Follow-up Questions:** What if the API allows throws InterruptedException? Which operations in your worker actually respond to interruption? How will you bound shutdown when a remote call does not?
+
+    [Concept](/topics/core-java/concepts.md#handle-interruptedexception-correctly)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q41InterruptCancellation.java"
+        ```
+
+### Registration changes whenever email delivery or storage changes. How would SRP and DIP guide the refactor? { #q43 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Separate business policy from storage and notification adapters. Let the use case depend on narrow abstractions supplied through its constructor; SRP identifies reasons to change, while DIP sets dependency direction.
+
+    **Deep Explanation:** A class is not single-responsibility merely because it has one public method. Registration rules, SQL mapping, and email transport change for different reasons. Keep orchestration explicit rather than replacing one large class with an opaque chain of callbacks.
+
+    **Internal Mechanism:** Constructor-injected interfaces or functional interfaces let the same policy run with different adapters. The example injects a repository operation and verifies its observable effect without a framework.
+
+    **Common Mistake:** Calling dependency injection the same thing as DIP: injecting a concrete vendor client still couples policy to that vendor. Conversely, an interface for every trivial helper adds ceremony without isolating a real change axis.
+
+    **Production Consideration:** A save followed by a notification is not atomic merely because responsibilities are separated. Define transaction boundaries and use durable delivery when notification must survive failure. Keep validation and persistence contracts testable.
+
+    **Follow-up Questions:** Which team or requirement drives each change? Who owns the abstraction? What happens if saving succeeds but notification fails?
+
+    [Concept](/topics/core-java/concepts.md#srp-single-responsibility-principle)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q43ResponsibilityAndDependency.java"
+        ```
+
+### A new discount type requires editing every checkout branch. How would you apply OCP without overengineering? { #q44 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Move genuinely variable pricing behavior behind a strategy while keeping stable checkout orchestration unchanged. OCP protects a chosen extension axis; it does not prohibit all edits.
+
+    **Deep Explanation:** An open-ended provider ecosystem benefits from injected strategies. A small closed domain may be clearer as an enum or an exhaustive sealed switch; replacing every switch with polymorphism is not automatically an improvement.
+
+    **Internal Mechanism:** The caller supplies the discount operation; checkout invokes the contract without knowing the concrete rule. Validate that every implementation preserves currency, nonnegative totals, and rounding rules.
+
+    **Common Mistake:** Growing an unbounded registry of strategies without defining selection, priority, or error behavior. Adding an extension point before there is a credible variation also creates needless indirection.
+
+    **Production Consideration:** Treat new policies as behavior changes: version or audit the selected rule, test common contract cases, and measure the cost of remote dependencies. The integer example uses minor units only to isolate the extension mechanism.
+
+    **Follow-up Questions:** When is a sealed switch preferable? How do you reject two rules claiming the same input? Which invariants must every strategy satisfy?
+
+    [Concept](/topics/core-java/concepts.md#ocp-openclosed-principle)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q44OpenClosedPolicy.java"
+        ```
+
+### A read-only archive throws from save on a shared repository interface. What do LSP and ISP suggest? { #q45 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Split read and write capabilities so readers need only a read contract. Do not promise a save operation for an implementation that cannot honor it.
+
+    **Deep Explanation:** LSP concerns behavioral substitutability: preconditions, postconditions, and invariants, not just matching method signatures. ISP narrows each client dependency so unsupported capabilities need not be advertised.
+
+    **Internal Mechanism:** Java type-checks the method surface; it cannot prove the promised business behavior. The example makes the export client accept only Readable, allowing a read-only archive without fake writes.
+
+    **Common Mistake:** Returning success without saving, silently dropping writes, or adding unexpected UnsupportedOperationException where the base contract promises persistence. Optional operations are legitimate only when the interface documents them.
+
+    **Production Consideration:** Publish contract tests for adapters and define failure/consistency semantics. Capability splitting adds types, but it keeps authorization and read-only deployment boundaries visible. Do not fragment one coherent operation into dozens of tiny interfaces.
+
+    **Follow-up Questions:** Can a subtype strengthen input requirements? When is UnsupportedOperationException an allowed contract? How would you test third-party implementations?
+
+    [Concept](/topics/core-java/concepts.md#lsp-liskov-substitution-principle)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q45CapabilityContracts.java"
+        ```
+
+### A record containing byte[] is shared between requests. How would you protect its invariants? { #q47 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Validate in the compact constructor, copy mutable inputs, and prevent accessors from exposing mutable storage. Final components alone provide only shallow immutability.
+
+    **Deep Explanation:** A copy in the constructor removes the input alias; returning that same array from the accessor would reintroduce an output alias. Nested collections need immutable elements or deeper copying according to the domain.
+
+    **Internal Mechanism:** Compact-constructor parameters are implicitly assigned to fields after the body. Reassigning the bytes parameter to a clone changes the stored reference. The overridden accessor returns another clone.
+
+    **Common Mistake:** Assuming List.copyOf deep-copies elements, or assuming defensive array copying supplies content-based record equality. Generated equality for an array component still uses array identity; design content equality separately when required.
+
+    **Production Consideration:** Copying costs memory and CPU proportional to payload size. Bound input sizes and consider an immutable representation for hot paths. Do not let this escape during construction; use a safe publication boundary for sharing.
+
+    **Follow-up Questions:** How would you implement array-content equality? What if the record contains a List of mutable objects? When is one immutable shared representation cheaper than copying per request?
+
+    [Concept](/topics/core-java/concepts.md#records)
+
+    [Related review](/topics/core-java/code-review.md#mutable-map-key) · [Correct design](/topics/core-java/solutions.md#immutable-map-identity)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q47DefensiveRecord.java"
+        ```
+
+### A shared StringBuffer occasionally loses a message during read-and-clear. Why are synchronized methods insufficient? { #q52 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Each synchronized operation is safe individually; toString followed by setLength is a compound workflow. Protect the whole operation with one monitor or use a queue with an atomic removal API.
+
+    **Deep Explanation:** Another writer can append between the snapshot and clear. The clear then deletes a message that was not included in the snapshot, even though every individual method behaved correctly.
+
+    **Internal Mechanism:** The example synchronizes on the same buffer monitor used by its synchronized methods. Monitor acquisition is reentrant. Every operation participating in a larger invariant must follow a compatible locking protocol.
+
+    **Common Mistake:** Changing StringBuilder to StringBuffer and declaring the whole workflow thread-safe, or locking an unrelated object while other clients keep using only the buffer monitor.
+
+    **Production Consideration:** Prefer thread-confined builders for formatting and a bounded message queue for producer-consumer delivery. Coarse locking serializes callers and still does not provide durability or cross-process coordination.
+
+    **Follow-up Questions:** What if a writer appends in two separate calls? Would a concurrent queue satisfy the business operation? How do you prevent unbounded buffering?
+
+    [Concept](/topics/core-java/concepts.md#stringbuffer-mutable-thread-safe)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q52BufferAtomicity.java"
+        ```
+
+### Two AtomicInteger balances still permit an inconsistent transfer. How would you enforce the invariant? { #q65 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Protect the whole transfer and every consistent read with one shared lock, or atomically replace one immutable combined state. Two individually atomic updates do not form an atomic transfer.
+
+    **Deep Explanation:** A reader can run between debit and credit and observe a total that never existed as a complete transaction. Locking each account independently without a consistent acquisition order can introduce deadlock.
+
+    **Internal Mechanism:** The example synchronizes transfer and snapshot on the same instance monitor. Alternatively AtomicReference replaces one immutable pair through CAS; retry functions must be side-effect-free because they can run more than once.
+
+    **Common Mistake:** Reading a synchronized writer's fields without the same synchronization, or assuming static synchronized and instance synchronized acquire the same monitor. The former locks the Class object; the latter locks one instance.
+
+    **Production Consideration:** Locks serialize contending operations; CAS may retry under contention. Neither coordinates service replicas or survives process failure. Real durable account transfers require an authoritative transaction and recovery design, not only JVM-local synchronization.
+
+    **Follow-up Questions:** How would consistent reads acquire the lock? When would a versioned immutable snapshot help? What changes if accounts live in different services?
+
+    [Concept](/topics/core-java/concepts.md#advanced-example-correct-bank-transfer)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q65MultiFieldInvariants.java"
+        ```
+
 <!-- --8<-- [end:senior] -->
 
 <!-- --8<-- [start:scenarios] -->
@@ -634,6 +1610,78 @@
 
         ```java
         --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q30ScheduledExecutorFailureScenarioExample.java"
+        ```
+
+### A daily 02:30 job skips a run in March and runs twice in October. What would you investigate?
+
+??? question "Reveal answer"
+
+    **Short Answer:** Check the configured region zone and daylight-saving transitions. A local wall time may have zero valid offsets in a gap or two during an overlap; define an explicit skip, shift, or single-run policy.
+
+    **Deep Explanation:** A daily local schedule and a fixed 24-hour interval express different requirements. During a spring transition, adding one calendar day can advance the timeline by 23 hours, while adding 24 elapsed hours can change the displayed local hour.
+
+    **Internal Mechanism:** ZoneRules.getValidOffsets distinguishes gaps, ordinary times, and overlaps. LocalDateTime alone cannot select an instant. ZonedDateTime resolves using zone rules, so inspect its default resolution rather than assuming it matches business policy.
+
+    **Common Mistake:** Replacing all schedules with UTC without checking whether users expect a fixed local time. Another is using the host default zone, making behavior change across deployments.
+
+    **Production Consideration:** Record the intended local date, region zone, selected offset, and execution instant. Use a durable idempotency key for each intended occurrence, inject Clock for tests, and test both transitions with the deployed timezone data.
+
+    **Follow-up Questions:** Should a missing time be skipped or shifted? Which offset wins in an overlap? How do restarts and scheduler misfires interact with deduplication?
+
+    [Concept](/topics/core-java/concepts.md#javatime-jsr-310)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q42DstScheduling.java"
+        ```
+
+### Queue depth and heap grow continuously while the database slows. What should you change first? { #q63 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Measure arrival and service rates, then bound admission and define overload behavior. A thread-safe unbounded queue protects structure, not memory or downstream capacity.
+
+    **Deep Explanation:** If producers remain faster than consumers, the backlog grows until memory or latency budgets fail. Changing the queue implementation cannot fix a persistent rate imbalance. Decide whether callers should wait briefly, be rejected, or use a durable external backlog.
+
+    **Internal Mechanism:** ArrayBlockingQueue has fixed capacity; offer can reject without waiting, while put waits interruptibly. LinkedBlockingQueue needs an explicit capacity when a bound matters. ConcurrentLinkedQueue is non-blocking but unbounded; ArrayDeque is useful for thread-confined queue work.
+
+    **Common Mistake:** Assuming synchronizedMap iteration needs no extra locking, or selecting ConcurrentSkipListMap when no sorted access is needed. Choose collections from access pattern and capacity requirements, not simply the word concurrent.
+
+    **Production Consideration:** Track oldest-item age, rejection count, offered rate, and database concurrency. Bound retries and preserve idempotency so overload is not amplified. Choose a rejection response and deadline policy before deploying the bound.
+
+    **Follow-up Questions:** What is the maximum acceptable queueing time? Does the backlog need to survive restart? How do all replicas share the downstream capacity budget?
+
+    [Concept](/topics/core-java/concepts.md#thread-safe-collections-and-concurrenthashmap-internals)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q63QueueAdmission.java"
+        ```
+
+### The first request fails during initialization; later requests say Could not initialize class. How do you diagnose it? { #q67 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Find the earliest initialization failure and its cause chain. Later NoClassDefFoundError can mean an erroneous class initialization state, not just a missing jar.
+
+    **Deep Explanation:** Inspect startup logs and the first failing request before changing dependencies. A static initializer may fail because of invalid configuration, missing native libraries, or a dependency exception. Correct the cause and replace the affected process or loader; repeated calls do not normally retry initialization.
+
+    **Internal Mechanism:** The JVM initializes a class once per defining loader. An initializer exception can surface as ExceptionInInitializerError; subsequent active uses of that erroneous class fail. ClassNotFoundException instead commonly comes from explicit loading when the requested definition cannot be found.
+
+    **Common Mistake:** Adding catch(Throwable) and retrying forever. OutOfMemoryError and StackOverflowError are different failures requiring memory/recursion diagnosis, and an exhausted process may not be able to allocate a normal error response.
+
+    **Production Consideration:** Preserve the first cause, alert on startup failures, and fail readiness rather than serving repeated errors. The example triggers only a controlled initialization failure; never induce real OOM or stack exhaustion as an ordinary test.
+
+    **Follow-up Questions:** How does a missing transitive dependency differ? What if an initializer already threw an Error? Which runtime evidence distinguishes heap exhaustion, native memory pressure, and unbounded recursion?
+
+    [Concept](/topics/core-java/concepts.md#noclassdeffounderror)
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q67InitializationFailure.java"
         ```
 
 <!-- --8<-- [end:scenarios] -->

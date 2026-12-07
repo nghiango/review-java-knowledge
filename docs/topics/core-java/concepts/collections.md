@@ -446,23 +446,73 @@ However, sum() is not an atomic snapshot with respect to concurrent updates.
 
 ### Sequenced collections (Java 21)
 
-Before 21, "first" and "last" meant `list.get(0)`/`get(size()-1)`, `sortedSet.first()`/`last()`,
-or `LinkedHashMap`'s iteration order — three different idioms for one concept. JEP 431 adds a
-`SequencedCollection` → `SequencedSet`/`SequencedMap` interface family at the top of the
-hierarchy: collections with a **defined encounter order** get uniform end operations.
+**The contract in plain language:** "My elements have a defined encounter order. You can
+access both ends and obtain a view that encounters the same elements in the opposite order."
+Java 21's JEP 431 gives ordered collection types a common API instead of unrelated first/last
+idioms. Mutating end operations are optional; the API does not promise every implementation
+will support insertion or removal.
 
-- `SequencedCollection`: `getFirst()`, `getLast()`, `addFirst()`, `addLast()`, `removeFirst()`,
-  `removeLast()`, `reversed()`.
-- `SequencedSet`: same contract with uniqueness (e.g. `LinkedHashSet`, `SortedSet` implements it).
-- `SequencedMap`: `firstEntry()`, `lastEntry()`, `putFirst()`, `putLast()`, `pollFirstEntry()`,
-  `reversed()` — `LinkedHashMap` and `SortedMap` implement it.
-- `reversed()` returns a **live view**, not a copy — writes through it land in the original.
-- Unsupported end operations throw `UnsupportedOperationException` (e.g. `addFirst` on a
-  `SortedSet` whose order is comparator-driven, not positional).
+**Encounter order is not necessarily sorted order.** An `ArrayList` follows list position;
+a `LinkedHashSet` follows its maintained encounter order, initially insertion order; a
+`TreeSet` follows its comparator. `HashSet` and `HashMap` do not promise encounter order and
+do not implement these sequenced interfaces.
+
+| Interface | Contract and end operations | Examples |
+|---|---|---|
+| `SequencedCollection` | `getFirst`, `getLast`, `addFirst`, `addLast`, `removeFirst`, `removeLast`, and `reversed` | `List` and `Deque` extend it, so `ArrayList` and `ArrayDeque` support the API. |
+| `SequencedSet` | Extends both `Set` and `SequencedCollection`: ordered encounter plus uniqueness | `LinkedHashSet`, `SortedSet`/`TreeSet` |
+| `SequencedMap` | Extends `Map`, not `SequencedCollection`: `firstEntry`, `lastEntry`, `putFirst`, `putLast`, `pollFirstEntry`, `pollLastEntry`, and `reversed` | `LinkedHashMap`, `SortedMap`/`TreeMap` |
+
+A sequenced map also exposes ordered views through `sequencedKeySet`, `sequencedValues`,
+and `sequencedEntrySet`. The interfaces do not change each implementation's equality or
+duplicate rules: a `TreeSet` still uses its comparator to identify duplicates.
+
+**How a reverse-order view works.** Start with a mutable list and call `reversed()` once:
+
+| Operation | Original list | Reverse view |
+|---|---|---|
+| Start with `[a, b, c]`; obtain the reverse view | `[a, b, c]` | `[c, b, a]` |
+| Add `z` to the **first** end of the reverse view | `[a, b, c, z]` | `[z, c, b, a]` |
+| Add `x` to the **first** end of the original | `[x, a, b, c, z]` | `[z, c, b, a, x]` |
+| Remove the **last** element of the reverse view | `[a, b, c, z]` | `[z, c, b, a]` |
+
+There is **one backing collection, viewed from two directions**. First in the reverse view
+is last in the original, and vice versa. Supported changes through either reference appear
+through the other; the original's encounter order is not reversed in place. Maps work the
+same way: `putFirst` through a reversed `LinkedHashMap` view places the mapping last in the
+original's encounter order.
+
+**View versus snapshot versus in-place reversal:**
+
+- `list.reversed()` gives a live reverse-order view; it does not copy all the elements.
+- `List.copyOf(list.reversed())` gives an unmodifiable **shallow snapshot** in reverse order,
+  rejects null elements, and does not track later list changes. Mutable element objects are
+  still shared. Use a new `ArrayList` from the view if a mutable shallow snapshot is required.
+- `Collections.reverse(list)` reverses the mutable list **in place**. It does not create a
+  snapshot and does not inherently allocate an O(N) copy.
+
+**Restrictions and trade-offs:**
+
+- An unmodifiable list's reverse view is still unmodifiable. The view does not grant new
+  mutation capabilities.
+- Comparator-ordered types cannot accept arbitrary positional insertion: `TreeSet.addFirst`
+  and `TreeMap.putFirst` throw `UnsupportedOperationException`. Their order is determined by
+  comparison, not the caller's choice of an end.
+- On an empty sequenced collection, `getFirst`/`getLast` and `removeFirst`/`removeLast` throw
+  `NoSuchElementException`. Empty sequenced-map entry queries and polls return `null` instead.
+- "Live" does **not** mean thread-safe or a synchronized snapshot. Follow the backing
+  collection's concurrency and iterator rules; choose a snapshot when stable membership/order
+  matters more than reflecting later changes. End-operation costs depend on the implementation:
+  adding at the front of an `ArrayList` still shifts elements.
+
+The executable example asserts changes in both directions, map end placement, an independent
+snapshot, and rejection of mutation through an unmodifiable reverse view:
 
 ```java
---8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q25SequencedCollectionsExample.java:15:43"
+--8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q25SequencedCollectionsExample.java"
 ```
+
+[Practice question](/topics/core-java/questions.md#what-contract-do-sequenced-collections-introduce-and-how-do-their-reverse-order-views-work)
 
 ### Fail-fast and weakly-consistent iterators
 

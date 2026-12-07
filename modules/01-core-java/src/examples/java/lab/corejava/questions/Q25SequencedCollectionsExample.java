@@ -1,6 +1,7 @@
 package lab.corejava.questions;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -40,5 +41,42 @@ public final class Q25SequencedCollectionsExample {
         String lastKey = map.lastEntry().getKey(); // "two"
         SequencedMap<String, Integer> reversedMap = map.reversed();
         String revKey = reversedMap.firstEntry().getKey(); // "two"
+        if (!first.equals("alpha")
+                || !last.equals("gamma")
+                || !revFirst.equals("omega")
+                || !firstKey.equals("zero")
+                || !lastKey.equals("two")
+                || !revKey.equals("two")) {
+            throw new AssertionError();
+        }
+
+        List<String> original = new ArrayList<>(List.of("a", "b", "c"));
+        List<String> reverseView = original.reversed(); // [c, b, a]
+        List<String> snapshot = List.copyOf(reverseView); // Independent shallow snapshot [c, b, a]
+        reverseView.addFirst("z"); // Original is now [a, b, c, z]
+        if (!original.equals(List.of("a", "b", "c", "z"))) throw new AssertionError();
+        original.addFirst("x"); // Reverse view is now [z, c, b, a, x]
+        if (!reverseView.equals(List.of("z", "c", "b", "a", "x"))) throw new AssertionError();
+        String removed = reverseView.removeLast(); // "x": removes the original's first element
+        System.out.println(original); // [a, b, c, z]
+        System.out.println(reverseView); // [z, c, b, a]
+        System.out.println(snapshot); // [c, b, a]: does not reflect later structural changes
+        if (!removed.equals("x")
+                || !original.equals(List.of("a", "b", "c", "z"))
+                || !snapshot.equals(List.of("c", "b", "a"))) {
+            throw new AssertionError();
+        }
+
+        reversedMap.putFirst("three", 3); // Original map order becomes [zero, one, two, three]
+        if (!map.lastEntry().getKey().equals("three")) throw new AssertionError();
+        System.out.println(map.sequencedKeySet()); // [zero, one, two, three]
+
+        boolean mutationRejected = false;
+        try {
+            List.of("a", "b").reversed().addFirst("x"); // Throws UnsupportedOperationException
+        } catch (UnsupportedOperationException expected) {
+            mutationRejected = true;
+        }
+        if (!mutationRejected) throw new AssertionError();
     }
 }

@@ -30,5 +30,33 @@ public final class Q24PatternMatchingSwitchExample {
         String res1 = processPayment(new CreditCard("4111", 15_000.0)); // "Premium Card: 4111"
         String res2 = processPayment(null); // "Payment required"
         String res3 = processPayment(new Crypto("0x123", true)); // "Verified Crypto: 0x123"
+        if (!res1.equals("Premium Card: 4111")
+                || !res2.equals("Payment required")
+                || !res3.equals("Verified Crypto: 0x123")) {
+            throw new AssertionError();
+        }
+
+        PaymentMethod transfer = new BankTransfer("demo-iban");
+        boolean castFailed = false;
+        try {
+            CreditCard card = (CreditCard) transfer; // Compiles, but throws ClassCastException
+            System.out.println(card.limit()); // Never reached
+        } catch (ClassCastException expected) {
+            castFailed = true;
+        }
+        System.out.println(castFailed); // true: the explicit cast assumed the wrong subtype
+        if (!castFailed) throw new AssertionError();
+
+        String transferResult = processPayment(transfer); // "Bank: demo-iban", no caller-side cast
+        String standardCard =
+                processPayment(new CreditCard("demo-card", 100)); // "Standard Card: demo-card"
+        String unverified =
+                processPayment(new Crypto("demo-wallet", false)); // "Unverified Crypto - rejected"
+        System.out.println(transferResult); // "Bank: demo-iban"
+        if (!transferResult.equals("Bank: demo-iban")
+                || !standardCard.equals("Standard Card: demo-card")
+                || !unverified.equals("Unverified Crypto - rejected")) {
+            throw new AssertionError();
+        }
     }
 }

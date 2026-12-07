@@ -17,6 +17,21 @@ with write-through or write-behind.
 | **Write-through** | App reads cache; on a miss the cache loads from the database (typically paired with read-through). | App writes to the cache-facing API, which synchronously writes to the backing store and updates the cache before acknowledging. | A successful return follows a successful database write. | Database latency is on the request path, and cache publication is a separate effect. |
 | **Write-behind** | App reads cache (typically paired with read-through). | App writes to the cache-facing API, which records the new value and buffers the write; a worker persists it to the database later. | A successful return means accepted for persistence, which can still be pending. | Requires a durability policy, retry and deduplication, and monitoring for lag. |
 
+### When and why to use each caching pattern
+
+| Pattern | Choose it when | Why it fits | Reconsider when |
+|---|---|---|---|
+| **Cache-aside** | Reads are frequent, the database owns the data, and the application controls writes. Example: product details or customer preferences. | Cache only what gets requested. Write to the database and evict the old entry so a later read reloads it. This is a practical starting point for Spring Cache with Redis. | A stale read would cause an incorrect business decision, or multiple writers cannot reliably invalidate the same key. |
+| **Read-through** | Several callers need the same lookup and should share one loading policy. Example: multiple features reading the same product catalog. | A cache loader or facade owns the database lookup, so callers use one read API on hits and misses. Choose a write strategy separately. | Different callers need different freshness or fallback rules, or the loader cannot meet the latency budget during misses. |
+| **Write-through** | A successful update must mean the database has committed and the cache was refreshed, and callers can wait for both operations. Example: an admin updates a product that is frequently read immediately afterward. | The cache-facing API owns the save-and-publish sequence. A later cached read can see the new value without a database round trip. | Most written keys are rarely read, writes must be fast, or concurrent publishers could overwrite newer values. A database commit and Redis update still have separate failure modes. |
+| **Write-behind** | The caller can accept “queued for persistence,” and delayed database updates are acceptable. Example: a rebuildable popularity counter. | A worker can smooth bursts and, where the data model permits it, batch or combine writes. | The response must confirm a durable database commit, as with checkout stock or payments. A buffered design needs replay, deduplication, backlog monitoring, and an explicit durability policy. |
+
+Start with the business requirement. If callers must see the latest price at checkout,
+verify it in the authoritative transaction. The cached price can still serve the product page.
+A local cache helps when one JVM can own the entries or brief differences between replicas are
+acceptable. Use a shared Redis cache when replicas need to reuse the same value or coordinate
+refreshes. The deployment choice and the read/write pattern are independent.
+
 ### Why these trade-offs exist
 
 Suppose a product costs **$30** and a seller changes the price to **$50**.
@@ -74,7 +89,7 @@ flowchart LR
 
 #### Normal read and write flows
 
-The trade-off diagrams show what can go wrong. These flowcharts show the usual path,
+The diagrams above explain the trade-offs. These flowcharts show the usual path,
 including who handles a cache miss and when the caller gets a response.
 
 ##### Read flow
@@ -114,60 +129,6 @@ flowchart TD
 
 Read-through can be paired with any suitable write strategy. In the write-behind branch,
 the response and the worker run independently after Redis accepts the update.
-
-### Who coordinates the cache and database?
-
-On a cache-aside miss, application code provides the data lookup. In read-through, a loader
-configured with the cache owns that lookup. For write-through and write-behind, compare the
-point at which each design acknowledges a write. Redis stores data and can buffer operations
-in a stream. Spring code supplies the database integration.
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant App as Application
-    participant Cache as Cache (Redis)
-    participant DB as Database
-
-    rect rgb(60, 60, 90)
-        Note over App,DB: Cache-Aside — the APPLICATION orchestrates everything
-        App->>Cache: GET key (miss)
-        App->>DB: SELECT ...
-        App->>Cache: SET key
-    end
-```
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant App as Application
-    participant Cache as Cache + Loader Plugin
-    participant DB as Database
-
-    rect rgb(60, 90, 60)
-        Note over App,DB: Read-Through — the CACHE itself loads on a miss
-        App->>Cache: GET key (miss)
-        Cache->>DB: SELECT ... (loader plugin)
-        Cache->>Cache: populate entry
-        Cache-->>App: value
-    end
-```
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant App as Application
-    participant Cache as Cache + Writer Plugin
-    participant DB as Database
-
-    rect rgb(90, 60, 60)
-        Note over App,DB: Write-Through — the CACHE itself persists synchronously
-        App->>Cache: PUT key, value
-        Cache->>DB: INSERT/UPDATE ... (writer plugin, synchronous)
-        DB-->>Cache: acknowledged
-        Cache-->>App: write acknowledged
-    end
-```
 
 ### Spring examples by deployment model
 
@@ -397,7 +358,7 @@ strategy is a separate, independent choice:
 
 | Pairing | How writes work | Trade-off |
 |---|---|---|
-| **Read-through + write-through** | Callers write through the cache-facing API, which synchronously persists to the database. | The classic pairing: cache and database stay in sync because every write passes through one layer. Write latency includes the database write. |
+| **Read-through + write-through** | Callers write through the cache-facing API, which synchronously persists to the database. | Centralizes save-and-publish logic, but does not make database commit and cache publication atomic. Concurrent writers or fills can publish stale values unless ordering is enforced. Write latency includes the database write. |
 | **Read-through + write-behind** | Writes are buffered and flushed asynchronously. | Highest write throughput. A durability gap exists until the worker commits; other database readers see stale data in that window. |
 | **Read-through + write-around** | Callers write directly to the database, bypassing the cache. | Simple and avoids polluting the cache with write-once-read-never data. The cache entry is stale until it expires or is reloaded, and the next read pays a miss. |
 | **Read-through + database write + invalidate** | Callers write directly to the database, then evict the cache entry. | The next read misses and the loader repopulates. A lost eviction leaves stale data until TTL expiry — the same race window as cache-aside. |
@@ -407,13 +368,16 @@ Read and write patterns are orthogonal axes: the read axis decides **who loads o
 reach the database and how the cache stays coherent**. "Cache-aside" in practice names a
 combination — application-managed loads plus write-to-database-then-evict.
 
-The consistency argument for read-through holds only when **all writes also flow through
-the cache layer** (write-through or write-behind). As soon as some writers bypass it —
-write-around or invalidate-after-write — the system is back to invalidation logic, TTL
-safety nets, and staleness windows: the same hard problem cache-aside has, dressed
-differently. Choose the pairing by asking which writers exist (this service, other
-replicas, batch jobs, manual SQL) and whether every one of them can be forced through
-the cache-facing write path.
+Read-through centralizes **loading policy**, not consistency guarantees. Even when every
+writer uses the same facade, database commit and cache publication remain separate effects:
+writer A can commit version 1, writer B can commit and cache version 2, and then writer A
+can publish version 1. In-flight cache fills can race with writes too. Define ordering,
+version-aware publication, and repair after publication failures separately. Write-behind
+also has intentional database lag; a common entry point does not remove it.
+
+Enumerate every writer (service replicas, batch jobs, manual SQL). Writers that bypass the
+facade need coordinated invalidation or another freshness policy. Choose the pairing from
+those constraints rather than assuming read-through makes cached values current.
 
 ---
 
@@ -431,9 +395,13 @@ flowchart LR
         Redis["Redis Cluster (L2)<br/>Out-of-Process In-Memory<br/>~0.5 - 2ms network latency"]
     end
 
-    L1_1 -.->|Sync Invalidation| Redis
-    L1_2 -.->|Sync Invalidation| Redis
+    L1_1 -->|Read L2 on L1 miss| Redis
+    L1_2 -->|Read L2 on L1 miss| Redis
 ```
+
+L1 invalidation is **application-managed**, not automatic: clearing Redis does not clear
+Caffeine on every replica. Use an explicit invalidation mechanism, or accept a bounded
+staleness window through local TTLs. The latency figures are illustrative, not guarantees.
 
 ### Caffeine (Local In-Process)
 - **Advantages:** Sub-microsecond access times; no network roundtrip; no data serialization/deserialization overhead; zero external infrastructure dependencies.
@@ -462,7 +430,7 @@ Redis is not merely a string key-value store. It provides memory-optimized data 
 | Data Structure | Primary Commands | Common Production Use Cases |
 |---|---|---|
 | **String** | `SET`, `GET`, `INCR`, `SETNX` | Object caching (JSON), session tokens, distributed rate limits, atomic sequence counters |
-| **Hash** | `HSET`, `HGET`, `HGETALL`, `HINCRBY` | User profiles, cart contents, entity records; saves memory via internal ziplists |
+| **Hash** | `HSET`, `HGET`, `HGETALL`, `HINCRBY` | User profiles, cart contents, entity records; small hashes can save memory via compact listpack encoding, subject to configured thresholds |
 | **List** | `LPUSH`, `RPOP`, `BRPOP` | Message queues, FIFO task processing, recent event timelines |
 | **Set** | `SADD`, `SREM`, `SISMEMBER`, `SINTER` | Tagging systems, mutual followers, IP blacklists, unique visitor sets |
 | **Sorted Set (ZSet)** | `ZADD`, `ZRANGE`, `ZREVRANK`, `ZREMRANGEBYSCORE` | Gaming leaderboards, sliding-window rate limiters (score = timestamp epoch ms) |
@@ -473,6 +441,16 @@ Redis is not merely a string key-value store. It provides memory-optimized data 
 ---
 
 ## 5. Cache Failure Modes: Stampede, Penetration, Avalanche
+
+### Choose the mitigation by the shape of the misses
+
+| What you observe | Use | Why |
+|---|---|---|
+| Many requests miss **one hot key** at the same time | One in-flight load per key in each JVM, plus a shared refresh lease if multiple replicas share Redis. For a scheduled spike, warm the hottest keys first. | Waiting callers can reuse the same refresh instead of starting duplicate database queries. |
+| Requests repeatedly ask for **the same missing ID** | A short-lived negative cache entry after a confirmed database miss. | Redis remembers that the ID was checked. Keep the TTL short when rows can be created soon, and evict the miss after creation commits when readers need immediate visibility. |
+| Requests ask for **many different missing IDs** | Validate IDs and rate-limit callers. Consider a maintained membership filter when you have a reliable way to keep it current. | Each new ID misses a negative cache. Filtering or limiting these requests reduces database work and cache churn. |
+| **Many keys expire together** | Jitter the TTLs independently when writing entries. | Expirations spread out, so fewer keys need database reads at the same instant. |
+| Redis is flushed or unavailable and the app can fall back | Bound database concurrency and rewarm gradually. Reject excess requests when capacity is exhausted. | Jitter cannot stagger a cache-wide loss. A capacity limit keeps fallback traffic within the database's budget. |
 
 ### 1. Cache Stampede (Thundering Herd)
 - **Problem:** When a hot, high-traffic key expires, hundreds of concurrent requests encounter a cache miss at the exact same moment. All threads bypass the cache and simultaneously query the database, causing DB CPU saturation and connection exhaustion.
@@ -725,7 +703,7 @@ sequenceDiagram
 #### Key Internal Classes
 - `CacheAspectSupport`: Base class managing cache operation metadata, key generation, and condition evaluation.
 - `CacheOperationSource`: Parses annotations (`@Cacheable`, `@CachePut`, `@CacheEvict`) into runtime `CacheOperation` definitions.
-- `KeyGenerator`: Evaluates SpEL expressions or defaults to `SimpleKeyGenerator`.
+- `KeyGenerator`: Generates a key when no explicit annotation `key` expression is supplied; the default `SimpleKeyGenerator` uses method arguments. Explicit `key` SpEL expressions are evaluated by Spring's cache expression machinery instead.
 
 ---
 
@@ -746,7 +724,7 @@ flowchart TD
     subgraph "Redis Server Process"
         EventLoop["Non-Blocking Event Loop (ae.c)"]
         FileEventHandler["File Event Dispatcher"]
-        CommandHandler["Main Command Processor (Single Thread)<br/>- String, Hash, ZSet mutations in RAM<br/>- O(1) in-memory operations<br/>- Zero thread context-switching"]
+        CommandHandler["Main Command Processor (Single Thread)<br/>- String, Hash, ZSet mutations in RAM<br/>- Command-specific time complexity<br/>- Zero thread context-switching"]
     end
 
     Socket1 --> Multiplexer
@@ -761,7 +739,7 @@ flowchart TD
 1. **In-Memory Storage**: All primary data resides directly in physical RAM. Memory access latency is measured in tens of nanoseconds, bypassing mechanical or SSD storage bottlenecks.
 2. **Non-Blocking I/O Multiplexing**: Redis uses OS primitives (`epoll` on Linux, `kqueue` on macOS) to monitor thousands of client socket connections concurrently without spawning dedicated operating system threads.
 3. **Zero Lock Contention**: Because core commands execute sequentially on a single thread, data structure mutations require zero mutex locks, condition variables, or synchronized blocks, eliminating lock contention and thread context-switching overhead.
-4. **I/O Threading (Redis 6.0+)**: In Redis 6.0+, network socket read/write parsing is offloaded to background I/O threads, while the core command execution logic remains strictly single-threaded.
+4. **I/O Threading (Redis 6.0+)**: Depending on Redis version and configuration, network I/O and read parsing can use background threads. Ordinary command execution remains primarily serialized on the main thread. Many common key lookups are O(1), but collection operations and scripts can take longer and block other commands; check each command's complexity and bound payload sizes.
 
 ---
 
@@ -817,7 +795,8 @@ flowchart TD
 ```
 
 #### Hash Tags (`{...}`)
-- Multi-key operations (transactions, pipelines, Lua scripts) require all keys to reside on the same cluster node.
+- Multi-key transactions and Lua scripts require their keys to reside in the **same hash slot**, not merely on the same node. Multi-key commands generally have the same constraint unless documented otherwise.
+- Pipelining is not an atomic multi-key operation. Cluster-aware clients can group and route independent pipelined commands across nodes; support and result ordering depend on the client.
 - Wrapping a substring in braces `{...}` forces Redis to compute the hash slot using **only the text inside the braces**.
 - Example: `{user:101}:profile` and `{user:101}:orders` hash to the exact same slot, allowing atomic multi-key transactions across them without triggering `CROSSSLOT Keys in request don't hash to the same slot`.
 

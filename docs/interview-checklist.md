@@ -2,6 +2,16 @@
 
 ## Core Java
 
+- [ ] Work through the [concept-to-question coverage map](topics/core-java/questions.md#concept-coverage-map), including the previously partial or missing areas
+- [ ] Apply [SRP/DIP](topics/core-java/questions.md#q43), [OCP](topics/core-java/questions.md#q44), and [LSP/ISP](topics/core-java/questions.md#q45) to concrete design constraints
+- [ ] Explain [text encoding units](topics/core-java/questions.md#q50), [backed list views](topics/core-java/questions.md#q58), and [iterator consistency](topics/core-java/questions.md#q61)
+- [ ] Reason about [publication](topics/core-java/questions.md#q64), [multi-field invariants](topics/core-java/questions.md#q65), and [bounded admission](topics/core-java/questions.md#q63)
+- [ ] Defend [reduction laws](topics/core-java/questions.md#q69), [encounter order](topics/core-java/questions.md#q70), and [per-item failure policy](topics/core-java/questions.md#q71)
+
+- [ ] Distinguish JDK/runtime/JVM responsibilities and explain pass-by-value, static dispatch, and local type inference
+- [ ] Explain bridge methods, wildcard mutation limits, access-ordered maps, and eager versus lazy Optional fallbacks
+- [ ] Define cleanup ownership, preserve interruption, and choose explicit DST scheduling policies
+
 - [ ] Compare [for-loop versus Stream API](topics/core-java/questions.md#when-does-a-stream-execute-and-when-is-a-loop-the-better-choice) across control flow, exceptions, state, allocation, and readability
 - [ ] Defend [sequential, parallel, and executor choices](topics/core-java/questions.md#sequential-stream-parallel-stream-or-explicit-task-executor-for-a-production-workload) and validate equivalent work with representative measurements
 

@@ -4,6 +4,61 @@
 
 ## Documentation follow-up
 
+Explained resource ownership (who closes) and deterministic cleanup (when closure happens)
+in the Core Java cleanup question. Corrected the blanket rejection of finally: explicit
+cleanup there can be deterministic, while final only restricts reassignment. Added a
+comparison table and an interview-ready summary without changing the question anchor.
+
+Expanded sequenced-collection concepts with the Java 21 interface contracts, encounter order,
+a bidirectional reverse-view walkthrough, map end placement, snapshots, optional operations,
+and concurrency/empty-collection caveats. Corrected the interview answer's claim that
+Collections.reverse allocates a copy and linked it to the precise concept section. The
+existing executable example now asserts live-view mutations, snapshot independence, and
+unmodifiable-view behavior.
+
+Expanded the pattern-switch interview answer with an explicit cast failure demonstration,
+record-pattern binding, and a step-by-step sealed-hierarchy exhaustiveness exercise. The
+example asserts runtime results for each branch, guards, and null input. Clarified that
+missing switch-expression coverage is a compile error, while a default fallback can hide
+missing dedicated handling of a new subtype.
+
+Clarified comparator consistency with equality in Core Java concepts and its interview answer.
+Replaced the unrelated concurrent-map snippet with a dedicated executable product example showing
+sorted-set duplicate rejection and membership, sorted-map replacement, an equality-consistent
+tie-breaker, and list sorting without deduplication. Extended the coverage map to this clarification.
+Simplified the answer to lead with TreeSet keeping only one tied product, contrasted with list
+sorting retaining both, while retaining the TreeMap key-replacement caveat.
+
+Core Java question rendering fix: wrapped Java generic types in inline code to prevent
+`ArrayList<Object>` and similar prose from creating unclosed HTML elements inside reveals.
+Preserved existing question anchors and checked both the topic and global question pages
+for raw generic tags and section/question headings nested under reveal containers.
+
+Core Java follow-up audited 142 substantive concept headings and published their primary
+question mappings in the existing question page. Added 30 focused Q&As (22 intermediate,
+6 senior, 2 scenario) and dedicated executable examples for the previously partial or missing
+mechanisms. This is interview-level coverage, not a claim to exhaust every Java API or to
+repair legacy Practice Q&A formatting. Updated checklist links; global question snippets
+include the new level-based entries automatically. Verified the JDK 21 module build/unit
+checks, example and broken-example compilation, and execution of all 30 additions. Final
+format checking was scoped to the new examples to leave unrelated legacy formatting untouched.
+Strict MkDocs build, all matrix/answer links, and level reveal counts pass. Full-repository
+and Docker integration verification were not run; existing unrelated anchor notices remain.
+
+Core Java concept coverage expanded with 12 dedicated interview Q&As and executable examples:
+runtime tooling, pass-by-value, static dispatch, local inference, cleanup boundaries, bridge
+methods, wildcards, access order, Optional fallback evaluation, stream ownership, interruption,
+and DST scheduling. Added within existing level snippets so the global Java question page
+includes them automatically; updated the study checklist. Verified the scoped module build,
+unit tests, example and broken-example compilation on JDK 21; executed all 12 new examples.
+Strict MkDocs build and all new concept anchors pass. Full-repository and Docker integration
+verification were not run for this question expansion.
+
+Caching concepts review corrected read-through consistency claims, Redis Cluster slot and
+pipeline constraints, L1 invalidation ownership, hash encoding terminology, Spring key
+generation, and Redis command complexity/I/O threading qualifications. Consolidated overlapping
+pattern diagrams while retaining explicit read/write flows and deployment examples.
+
 Kubernetes supplementary concepts expanded from a quick start into a backend-focused guide:
 reconciliation/lifecycle, Service/DNS/gateway paths, rollout and termination boundaries, placement,
 JVM resource failures, configuration/secret rotation, RBAC/Pod security/NetworkPolicy, persistent

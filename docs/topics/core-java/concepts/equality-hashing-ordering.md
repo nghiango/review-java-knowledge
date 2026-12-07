@@ -62,6 +62,33 @@ callers even though Java permits it.
     }
     ```
 
+### Comparator consistency with equals
+
+A comparator defines an ordering, but a **zero result also defines equivalence** for sorted
+collections. "Consistent with equals" means `compare(a, b) == 0` if and only if `a.equals(b)`
+for the values the comparator supports. There are two directions to check:
+
+| Mismatch | What a sorted collection can do |
+|---|---|
+| Unequal values compare as zero | `TreeSet` rejects a distinct value; `TreeMap` replaces a value under an apparently different key. |
+| Equal values compare as nonzero | The tree can retain entries that the general equality-based `Set` or `Map` contract considers duplicates. |
+
+For example, `Product(101, 2500)` and `Product(202, 2500)` are unequal record values.
+A comparator using only price returns zero for them, so a `TreeSet` retains just one.
+Comparing price and then ID fixes this **specific record**, because those are exactly its
+two equality components. Adding an arbitrary tie-breaker is not sufficient for every type:
+first decide which fields define equality, then make the zero cases of comparison match.
+Fields used in either contract must remain stable while the value is stored.
+
+This is different from sorting a `List`: a price-only comparator can group equally priced
+products without removing any. Comparator consistency is strongly recommended, not a compiler
+requirement. Intentional alternatives, such as case-insensitive string equivalence, must be
+documented; sorted sets/maps using them do not obey the general equality-based collection
+contracts when the equivalence differs from `equals`.
+
+[Worked question and executable example](/topics/core-java/questions.md#why-should-comparator-usually-agree-with-equals)
+show insertion results, surprising `contains`, map value replacement, and the corrected ordering.
+
 ### The contract between `equals` and `hashCode`
 
 - If two objects are equal according to `equals()`, they must have the same hash code.
