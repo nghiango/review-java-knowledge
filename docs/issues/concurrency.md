@@ -196,6 +196,18 @@ Using `synchronized` methods or monitors in resilience decorators (circuit break
 
 ---
 
+### Non-atomic Redis lease acquisition
+
+--8<-- "modules/13-caching-redis/broken-examples/check-then-act-refresh-lease/SOLUTION.md:acquisition"
+
+**Appears in:** [Redis — Check-then-act refresh lease](../topics/caching-redis/code-review.md#check-then-act-refresh-lease)
+
+### Redis lease release without an ownership check
+
+--8<-- "modules/13-caching-redis/broken-examples/check-then-act-refresh-lease/SOLUTION.md:release"
+
+**Appears in:** [Redis — Check-then-act refresh lease](../topics/caching-redis/code-review.md#check-then-act-refresh-lease)
+
 ## Related
 
 - [Issue catalogue](index.md)

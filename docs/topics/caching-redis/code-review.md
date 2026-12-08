@@ -145,3 +145,36 @@ Consider transaction atomicity violations, cache-database consistency defects, a
     **Transaction issue — Missing after-commit synchronization:** Cache evictions must be deferred to `afterCommit` to guarantee invalidation occurs only after physical database commit.
 
 [Correct implementation](solutions.md#dual-write-consistency-and-transaction-ordering)
+
+## Check-then-act refresh lease
+
+A product-cache refresh service coordinates replicas through a ten-second Redis lease.
+Review concurrent claims, failures between network calls, and release after a slow worker
+resumes. Write findings before opening the reveal.
+
+```java
+--8<-- "modules/13-caching-redis/broken-examples/check-then-act-refresh-lease/RefreshLeaseService.java"
+```
+
+??? warning "Reveal issues"
+
+    --8<-- "modules/13-caching-redis/broken-examples/check-then-act-refresh-lease/SOLUTION.md:annotated"
+
+    ### Non-atomic Redis lease acquisition
+
+    --8<-- "modules/13-caching-redis/broken-examples/check-then-act-refresh-lease/SOLUTION.md:acquisition"
+
+    ### Separate Redis value and expiry writes
+
+    --8<-- "modules/13-caching-redis/broken-examples/check-then-act-refresh-lease/SOLUTION.md:expiry"
+
+    ### Redis lease release without an ownership check
+
+    --8<-- "modules/13-caching-redis/broken-examples/check-then-act-refresh-lease/SOLUTION.md:release"
+
+[Correct implementation](solutions.md#check-then-act-refresh-lease)
+
+## Related
+
+- [Concepts](concepts.md)
+- [Solutions](solutions.md)

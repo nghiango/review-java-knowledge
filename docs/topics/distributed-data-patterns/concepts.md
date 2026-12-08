@@ -42,7 +42,7 @@ flowchart TD
     Kafka[("Apache Kafka")]
 
     App -->|1. INSERT Order| DB
-    App -->|2. kafkaTemplate.send()| Kafka
+    App -->|"2. kafkaTemplate.send()"| Kafka
 
     subgraph FailureModes["Dual Write Failure Scenarios"]
         F1["Failure A: Kafka call throws exception.<br/>DB rolls back, but what if send() was async?"]

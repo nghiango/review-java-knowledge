@@ -534,6 +534,12 @@ Under JEP 498, calling off-heap memory allocation and access methods on `sun.mis
 
 **Appears in:** [Java 25 / Boot 4 What's New — Unsafe Off-Heap Buffer](../tracks/java25-boot4/whats-new/code-review.md#review-target-1-unsafe-off-heap-buffer)
 
+### Separate Redis value and expiry writes
+
+--8<-- "modules/13-caching-redis/broken-examples/check-then-act-refresh-lease/SOLUTION.md:expiry"
+
+**Appears in:** [Redis — Check-then-act refresh lease](../topics/caching-redis/code-review.md#check-then-act-refresh-lease)
+
 ## Related
 
 - [Issue catalogue](index.md)

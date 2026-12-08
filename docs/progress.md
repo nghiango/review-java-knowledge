@@ -4,6 +4,37 @@
 
 ## Documentation follow-up
 
+Fixed the distributed-data dual-write Mermaid diagram by quoting the edge label containing
+kafkaTemplate.send() parentheses. Reproduced the syntax failure with Mermaid 11.4.1 before
+the change and confirmed all five diagrams on the concepts page parse afterward.
+
+Added a Redis check-then-act section with a forced two-worker ordering and Broken/Correct
+Spring source tabs. Added a clean refresh-lease review target, annotated solution, three
+categorized issue explanations and catalogue entries; reused the existing conditional-SET
+and compare-and-delete implementation. Extended real-Redis tests with the acquisition race,
+separate-expiry gap, and eight concurrent fixed claims (12 use-case integration tests total).
+The lease explanation distinguishes command atomicity from task lifetime, failover, rollback,
+and external database invariants. Verified module unit tests, example/broken-example
+compilation, all 12 use-case integration tests, clean/annotated source parity, rendered code
+tabs and links, and strict docs build. The previously recorded legacy formatting blocker
+and full-suite verification limits remain unchanged.
+
+Added a Redis use-case guide covering caching, sessions/carts, rate limiting, deduplication,
+leases, leaderboards, counters/analytics, presence, Pub/Sub, Streams, and geospatial lookup.
+Each entry defines the use case, gives a concrete application example, explains Redis's fit,
+and identifies failure modes or alternatives. Included a selection table and memory-policy
+isolation caveat. Each of the 11 entries now embeds compiled Spring source: existing cache/Streams
+implementations plus a RedisUseCases service and shared Spring wiring for the remaining cases.
+Added nine real-Redis integration tests for carts, shared rate limits, receipt caching, owner-checked
+leases, rankings, counters, presence, Pub/Sub delivery, and geospatial lookup. The temporary-cart
+example is not a custom login-session implementation; receipt caching relies on authoritative
+database idempotency rather than claiming exactly-once business effects. Verified module unit
+tests, example/broken-example compilation, all nine new Testcontainers integration tests,
+format checks scoped to the three new Java files, source ranges/links, and strict docs build.
+The unscoped module build remains blocked by existing formatting violations in older question
+examples and LocalWriteBehindPrices; those files were left unchanged. Full-repository and
+pre-existing Redis integration suites were not run in this follow-up.
+
 Explained resource ownership (who closes) and deterministic cleanup (when closure happens)
 in the Core Java cleanup question. Corrected the blanket rejection of finally: explicit
 cleanup there can be deterministic, while final only restricts reassignment. Added a

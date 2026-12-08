@@ -149,3 +149,45 @@ Production-grade implementations corresponding to the code review exercises.
 ### Trade-offs
 
 - In high-throughput systems where database commit is followed by immediate service crash, cache eviction could be lost. For mission-critical systems, publishing cache eviction events via Transactional Outbox or CDC (Debezium) guarantees at-least-once eviction.
+
+## Check-then-act refresh lease
+
+The correct counterpart is the existing `lab.cachingredis.patterns.RedisUseCases` bean,
+registered by `RedisUseCaseConfiguration`. Only its refresh-lease methods are relevant here.
+
+### Implementation
+
+```java
+--8<-- "modules/13-caching-redis/src/main/java/lab/cachingredis/patterns/RedisUseCases.java:108:117"
+--8<-- "modules/13-caching-redis/src/main/java/lab/cachingredis/patterns/RedisUseCases.java:43:51"
+--8<-- "modules/13-caching-redis/src/main/java/lab/cachingredis/patterns/RedisUseCases.java:119:126"
+--8<-- "modules/13-caching-redis/src/main/java/lab/cachingredis/patterns/RedisUseCases.java:210:215"
+```
+
+### Why it works
+
+1. Conditional `SET` makes the absence decision and creation one server operation.
+2. Its duration installs the ten-second TTL in that same operation, removing the separate-expiry crash window.
+3. The Lua release script checks the UUID owner token and deletes only on a match, without interleaving.
+
+A successful caller performs bounded refresh work and releases its lease in `finally`.
+A caller receiving an empty result does not start work as an owner. A timeout leaves the
+outcome uncertain and must not be treated as proof that acquisition failed on the server.
+
+### Trade-offs and verification
+
+Lease expiry and failover still allow overlapping external work; this is not a safety-critical
+storage lock. Token-checked release prevents deleting another owner's key, not stale writes.
+Use authoritative storage constraints or appropriate fencing for business invariants.
+
+`RedisUseCasesIntegrationTest` forces the broken check/write ordering, inspects the separate
+expiry gap, races eight real Redis contenders against the fixed acquisition, and verifies
+that an old owner cannot release a replacement token.
+
+[Race walkthrough and Broken/Correct comparison](concepts.md#redis-check-then-act-atomic-commands-do-not-make-a-workflow-atomic) ·
+[Review target](code-review.md#check-then-act-refresh-lease)
+
+## Related
+
+- [Concepts](concepts.md)
+- [Code review](code-review.md)
