@@ -165,15 +165,25 @@ nav:
           - Tests: topics/testing/tests.md
           - Production: topics/testing/production.md
           - Exercises: topics/testing/exercises.md
-      - Caching and Redis:
-          - Overview: topics/caching-redis/index.md
-          - Concepts: topics/caching-redis/concepts.md
-          - Interview Questions: topics/caching-redis/questions.md
-          - Code Review: topics/caching-redis/code-review.md
-          - Solutions: topics/caching-redis/solutions.md
-          - Tests: topics/caching-redis/tests.md
-          - Production: topics/caching-redis/production.md
-          - Exercises: topics/caching-redis/exercises.md
+      - Caching:
+          - Overview: topics/caching/index.md
+          - Concepts: topics/caching/concepts.md
+          - Interview Questions: topics/caching/questions.md
+          - Code Review: topics/caching/code-review.md
+          - Solutions: topics/caching/solutions.md
+          - Tests: topics/caching/tests.md
+          - Production: topics/caching/production.md
+          - Exercises: topics/caching/exercises.md
+      - Redis:
+          - Overview: topics/redis/index.md
+          - Concepts: topics/redis/concepts.md
+          - Lua Scripting: topics/redis/lua-scripts.md
+          - Interview Questions: topics/redis/questions.md
+          - Code Review: topics/redis/code-review.md
+          - Solutions: topics/redis/solutions.md
+          - Tests: topics/redis/tests.md
+          - Production: topics/redis/production.md
+          - Exercises: topics/redis/exercises.md
       - Kafka:
           - Overview: topics/kafka/index.md
           - Concepts: topics/kafka/concepts.md
@@ -460,7 +470,8 @@ nav:
       - REST API: questions/rest-api.md
       - Spring Security: questions/spring-security.md
       - Testing: questions/testing.md
-      - Caching and Redis: questions/caching-redis.md
+      - Caching: questions/caching.md
+      - Redis: questions/redis.md
       - Kafka: questions/kafka.md
       - RabbitMQ: questions/rabbitmq.md
       - AWS Messaging: questions/aws-messaging.md

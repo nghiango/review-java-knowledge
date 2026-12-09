@@ -418,7 +418,7 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
 
     **Follow-up Questions:**
     - How does the Transactional Outbox Pattern ensure atomic payment state and event publishing? See [Spring Transactions: Transactional Outbox](/topics/spring-transactions/questions.md#how-does-the-transactional-outbox-pattern-guarantee-atomic-event-emission-and-what-are-the-trade-offs-of-cdc-vs-polling)
-    - How do distributed Redis locks (`SET NX PX`) prevent race conditions between simultaneous retries? See [Caching / Redis: Distributed Locks](/topics/caching-redis/questions.md)
+    - How do distributed Redis locks (`SET NX PX`) prevent race conditions between simultaneous retries? See [Redis: Distributed Locks](/topics/redis/questions.md)
 
     ??? example "Example"
 

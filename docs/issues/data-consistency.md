@@ -46,7 +46,7 @@ one immutable result per input and join in the documented order.
 
 Modifying or deleting an entity in persistent storage without invalidating or updating the corresponding cache entry (`@CacheEvict`) leaves stale data in the cache until TTL expiration or causes zombie reads of deleted records. Evict the cache key upon successful database mutation with `beforeInvocation = false`.
 
-**Appears in:** `modules/13-caching-redis/broken-examples/stale-cache-after-update`
+**Appears in:** `modules/13-caching/broken-examples/stale-cache-after-update`
 
 ### Dirty Cache Writes on Database Transaction Rollback
 
@@ -54,7 +54,7 @@ Modifying or deleting an entity in persistent storage without invalidating or up
 
 Mutating external Redis caches synchronously inside an active relational database transaction leaves phantom, uncommitted data in Redis if the database transaction rolls back. External caches cannot be rolled back by Spring's `PlatformTransactionManager`. Defer cache evictions to `TransactionSynchronization.afterCommit()`.
 
-**Appears in:** `modules/13-caching-redis/broken-examples/dual-write-consistency-ordering`
+**Appears in:** `modules/13-caching/broken-examples/dual-write-consistency-ordering`
 
 ---
 

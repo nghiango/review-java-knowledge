@@ -24,7 +24,7 @@ The slug is used verbatim for `modules/NN-<slug>`, Gradle project `:modules:NN-<
 | 10 | rest-api | code | `lab.restapi` |
 | 11 | spring-security | code | `lab.springsecurity` |
 | 12 | testing | code | `lab.testing` |
-| 13 | caching-redis | code | `lab.cachingredis` |
+| 13 | caching | code | `lab.caching` |
 | 14 | kafka | code | `lab.kafka` |
 | 15 | rabbitmq | code | `lab.rabbitmq` |
 | 16 | aws-messaging | doc (optional LocalStack code) | `lab.awsmessaging` |
@@ -42,6 +42,7 @@ The slug is used verbatim for `modules/NN-<slug>`, Gradle project `:modules:NN-<
 | 28 | architecture | code | `lab.architecture` |
 | 29 | design-patterns | code | `lab.designpatterns` |
 | 30 | senior-engineering | doc | — |
+| 31 | redis | code | `lab.redis` |
 
 Implementation order: bootstrap → 01…12 fully → 13…30. Module 07 is the anchor example used
 across all specs; prove the conventions on it early.
@@ -215,12 +216,12 @@ contracts concepts.
 integration · shared mutable fixtures · `Thread.sleep` for async · H2 hiding PostgreSQL
 behaviour · test order dependency.
 
-## 13 — Caching / Redis
+## 13 — Caching
 
 **Cover:** cache-aside, read-through, write-through, write-behind; local (Caffeine) vs distributed
 (Redis); Spring Cache abstraction (`@Cacheable`, `@CacheEvict`, keys, conditions); TTL,
-invalidation, consistency; stampede, penetration, hot keys; distributed locks (Redisson concepts,
-pitfalls); eviction policies; Redis data structures; serialization.
+invalidation, consistency; stampede, penetration, avalanche, hot keys; two-tier L1/L2 design;
+dual-write DB/cache ordering.
 
 **Broken examples (≥ 4):** stale cache after update · stampede on expiry · caching `null` /
 exceptions wrongly · missing tenant/user in key · infinite TTL · dual-write DB/cache ordering.
@@ -387,6 +388,18 @@ stakeholder communication, handling junior mistakes, delivery vs quality trade-o
 review comments — to rewrite.
 
 ---
+
+## 31 — Redis
+
+**Cover:** Redis data structures and usage matrix; serialization; TTL/key expiration; atomicity
+and check-then-act (conditional `SET`, Lua, `WATCH`/`MULTI`); real-world use cases (rate limiting,
+deduplication, leases, leaderboards, presence, Pub/Sub, Streams, geospatial); eviction policies
+(`maxmemory-policy`); pipelining vs transactions; cluster hash slots; persistence (RDB/AOF);
+Sentinel; replication; distributed locks (Redlock, fencing); client drivers (Lettuce vs Jedis);
+RESP3 client-side caching; performance engineering (pipelining, encodings, slow commands, hot keys, tail latency); memory internals.
+
+**Broken examples (≥ 1, growing):** check-then-act refresh lease (non-atomic acquire, separate
+expiry, owner-blind release).
 
 ## Final goal
 

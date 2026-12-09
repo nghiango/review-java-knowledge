@@ -4,6 +4,55 @@
 
 ## Documentation follow-up
 
+Expanded the Redis Lua guide with a source-backed Spring Data Redis lease example, a
+local CLI walkthrough, and corrected guidance on Lua types, serializers, cluster keys,
+script errors, and retries.
+
+Promoted the Lua basics subsection into a dedicated Redis Lua Scripting reference page
+(execute wiring, KEYS/ARGV contract, return-type mapping, EVALSHA caching, atomicity
+boundaries, Lua vs WATCH decision matrix, anti-patterns), with a pointer left in concepts
+and the page added to nav.
+
+
+Added a "Lua basics for Java developers" subsection covering the execute -> EVAL wiring,
+KEYS vs ARGV rules (counts independent; keys for slot checking), List-vs-varargs mistakes,
+return-type mapping and the Lua-false-nil gotcha.
+
+
+Annotated all four Lua scripts in RedisUseCases with -- comments explaining the
+KEYS[n]/ARGV[n] mapping (execute keys/args wiring) and the per-line intent, so the
+embedded snippets teach the Java-to-Lua parameter contract. Updated all line-range
+snippet includes after the shift.
+
+
+Added a "Reading the four Lua scripts" walkthrough to the Redis check-then-act section —
+line-by-line explanations of CART (capacity-guarded insert + TTL renewal), INCREMENT
+(first-use TTL), RELEASE (compare-and-delete), and SCORE (write + expiry inseparable), plus
+the KEYS-in-Lua anti-pattern and Lua mechanics (redis.call, KEYS/ARGV, return values). Also
+annotated the sliding-window rate limiter script on the Redis exercises page.
+
+
+Added a slow-Redis-operations review exercise (KEYS scan, per-key round trips, synchronous
+DEL, SMEMBERS on large sets, KEYS inside Lua) with the `SessionOps` correct implementation
+(SCAN, MGET batches, UNLINK, SSCAN streaming, pipelined ZADD), five performance-catalogue
+entries, and three real-Redis integration tests proving the fixes.
+
+
+Added a Redis Performance Engineering section (throughput/RTT amortization, encodings and
+memory overhead, slow-command hazards, hot-key strategies, tail-latency causes with INFO
+evidence) plus three Q&As (Q31 pipelining benchmark, Q32 OBJECT ENCODING demo, Q33 INFO/SLOWLOG
+triage) with dedicated compilable examples. Cleaned duplicate snippet markers left in the
+split questions pages. Curriculum cover line updated.
+
+
+Split the combined Caching/Redis topic into two modules and two docs topics:
+`13-caching` (package `lab.caching`) keeps cache patterns, Spring Cache, failure modes,
+dual-write, and six review exercises; new `31-redis` (package `lab.redis`) takes data
+structures, 11 use cases, check-then-act lease review exercise, internals, and Redis-native
+questions (15 of 30 Qs + 1 practice item). Split `docs/topics/` pages, `docs/questions/`,
+nav, issue catalogue links, and curriculum rows. Verified both module builds, all
+integration tests, broken-example/example compilation, and `mkdocs build --strict`.
+
 Fixed the distributed-data dual-write Mermaid diagram by quoting the edge label containing
 kafkaTemplate.send() parentheses. Reproduced the syntax failure with Mermaid 11.4.1 before
 the change and confirmed all five diagrams on the concepts page parse afterward.
@@ -234,7 +283,8 @@ verification remains pending.
 | 10 | REST API | code | ✅ ([design guide](topics/rest-api/design-guide.md)) | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 11 | Spring Security | code | ✅ ([code and OAuth examples](topics/spring-security/concepts.md)) | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 12 | Testing | code | ✅ | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
-| 13 | Caching / Redis | code | ✅ ([Single-JVM and distributed caching examples](topics/caching-redis/concepts.md#spring-examples-by-deployment-model)) | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 13 | Caching | code | ✅ ([Single-JVM and distributed caching examples](topics/caching/concepts.md)) | ✅ (15) | ✅ | ✅ | ✅ | ✅ | ✅ |
+| 31 | Redis | code | ✅ ([Redis use cases and check-then-act](topics/redis/concepts.md)) | ✅ (16) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 14 | Kafka | code | ✅ | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 15 | RabbitMQ | code | ✅ | ✅ (30) | ✅ | ✅ | ✅ | ✅ | ✅ |
 | 16 | AWS Messaging | doc | ✅ | ✅ (30) | ✅ | ✅ | — | ✅ | ✅ |

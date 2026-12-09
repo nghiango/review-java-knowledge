@@ -230,7 +230,7 @@ services that are modelled explicitly.
 
 Writing high-cardinality keys (such as user session tokens or search queries) without an expiration TTL causes unbounded memory growth in Redis. Under the default `noeviction` policy, Redis rejects all mutating writes once `maxmemory` is reached. Under `volatile-lru`, immortal keys without TTL are exempt from eviction, causing the eviction of unrelated TTL-protected caches. Enforce mandatory TTLs on all writes.
 
-**Appears in:** `modules/13-caching-redis/broken-examples/infinite-ttl-memory-leak`
+**Appears in:** `modules/13-caching/broken-examples/infinite-ttl-memory-leak`
 
 ### Cache Penetration on Non-Existent Keys
 
@@ -238,7 +238,7 @@ Writing high-cardinality keys (such as user session tokens or search queries) wi
 
 When an entity is not found in persistent storage, returning `null` without caching a sentinel value causes repeated requests for invalid or malicious IDs to bypass the caching layer entirely and query the primary database every time, exposing the database to denial of service. Cache a sentinel null object with a short TTL or filter with an in-memory Bloom filter.
 
-**Appears in:** `modules/13-caching-redis/broken-examples/caching-null-and-exceptions`
+**Appears in:** `modules/13-caching/broken-examples/caching-null-and-exceptions`
 
 ---
 
@@ -536,9 +536,9 @@ Under JEP 498, calling off-heap memory allocation and access methods on `sun.mis
 
 ### Separate Redis value and expiry writes
 
---8<-- "modules/13-caching-redis/broken-examples/check-then-act-refresh-lease/SOLUTION.md:expiry"
+--8<-- "modules/31-redis/broken-examples/check-then-act-refresh-lease/SOLUTION.md:expiry"
 
-**Appears in:** [Redis — Check-then-act refresh lease](../topics/caching-redis/code-review.md#check-then-act-refresh-lease)
+**Appears in:** [Redis — Check-then-act refresh lease](../topics/redis/code-review.md#check-then-act-refresh-lease)
 
 ## Related
 

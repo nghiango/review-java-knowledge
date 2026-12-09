@@ -111,7 +111,7 @@ Querying and returning full collections without bounds causes JVM `OutOfMemoryEr
 
 When a high-traffic cached resource expires, all concurrent incoming requests observe a cache miss simultaneously. Hundreds of application threads bypass the cache and run expensive database joins concurrently, exhausting database connection pools and causing system-wide timeouts. Implement single-flight mutex locking (distributed lock via `SET key token NX PX`) or probabilistic early refresh (XFetch).
 
-**Appears in:** `modules/13-caching-redis/broken-examples/cache-stampede-on-expiry`
+**Appears in:** `modules/13-caching/broken-examples/cache-stampede-on-expiry`
 
 ---
 
@@ -287,6 +287,59 @@ Using raw pointer arithmetic without validating indices allows reads and writes 
 Allocating native off-heap memory without binding it to a deterministic owner or `AutoCloseable` lifecycle causes native memory to leak for the life of the OS process if an exception escapes before manual deallocation or if a caller forgets to invoke cleanup. Because off-heap memory is invisible to JVM garbage collection pauses, the process eventually exhausts host RAM and is killed by the OS Out-Of-Memory (OOM) killer. Use `Arena.ofConfined()` within `try-with-resources`.
 
 **Appears in:** [Java 25 / Boot 4 What's New — Unsafe Off-Heap Buffer](../tracks/java25-boot4/whats-new/code-review.md#review-target-1-unsafe-off-heap-buffer)
+
+### Full keyspace scan with KEYS
+
+**Type:** Performance issue · **Severity:** High · **Difficulty:** Intermediate
+
+`KEYS pattern` walks the entire keyspace inside one event-loop command; every other client
+stalls and the server buffers a giant result set. Replace with incremental `SCAN` cursors
+(not a snapshot — acceptable for maintenance jobs).
+
+**Detection:** `SLOWLOG` shows `KEYS`; latency spikes align with maintenance windows.
+
+**Appears in:** [Redis — slow Redis operations](../topics/redis/code-review.md#slow-redis-operations)
+
+### One round trip per key in a loop
+
+**Type:** Performance issue · **Severity:** High · **Difficulty:** Intermediate
+
+A `GET` per key costs N network round trips; at 0.5 ms RTT ten thousand keys cost ~5 s of
+pure latency. Batch with `MGET` (`multiGet`) or pipeline the batch.
+
+**Detection:** `INFO commandstats` shows GET counts proportional to the iteration size.
+
+**Appears in:** [Redis — slow Redis operations](../topics/redis/code-review.md#slow-redis-operations)
+
+### Synchronous DEL on large keys
+
+**Type:** Performance issue · **Severity:** Medium · **Difficulty:** Intermediate
+
+`DEL` frees the value on the event loop; reclaiming a large structure stalls all clients.
+`UNLINK` defers reclamation to a background thread (same semantics, moved cost).
+
+**Appears in:** [Redis — slow Redis operations](../topics/redis/code-review.md#slow-redis-operations)
+
+### SMEMBERS materializing a large set
+
+**Type:** Performance issue · **Severity:** High · **Difficulty:** Intermediate
+
+`SMEMBERS`/`HGETALL`/`ZRANGE 0 -1` return whole collections in one O(N) command plus a giant
+reply buffer. Stream with `SSCAN`/`HSCAN` or paged reads instead.
+
+**Appears in:** [Redis — slow Redis operations](../topics/redis/code-review.md#slow-redis-operations)
+
+### KEYS inside a Lua script
+
+**Type:** Performance issue · **Severity:** High · **Difficulty:** Senior
+
+A `KEYS` scan inside a Lua script runs the worst blocking pattern inside the atomic script
+window, and fails outright in Redis Cluster (`CROSSSLOT`). Page keys client-side with `SCAN`
+and batch writes via pipelining; if strict atomicity is needed, restructure the data.
+
+**Detection:** `SLOWLOG` shows a single long `EVALSHA`; cluster deployments throw `CROSSSLOT`.
+
+**Appears in:** [Redis — slow Redis operations](../topics/redis/code-review.md#slow-redis-operations)
 
 ## Related
 
