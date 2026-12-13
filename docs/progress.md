@@ -78,6 +78,33 @@ security/resilience/reliability/maintainability/performance, and the
 code-review/solutions pages updated from "planned" to the real target.
 `compileBrokenExamples` + module build pass.
 
+Registered a third docs-first discipline track — `ai-augmented-dev` — for the
+*developer-workflow* angle the user flagged (distinct from `ai-apps`'s
+build-AI-features focus): 12 topics covering prompting for code, task
+decomposition/delegation, agent context (AGENTS.md/rules/skills), agentic
+workflows, supervising autonomy, reviewing/testing AI-generated code,
+AI-assisted debugging & review, agent security & secrets, measuring
+effectiveness, and team practices. Skeleton + registry/curriculum/nav wired.
+
+Filled all 12 `ai-augmented-dev` topics with the standard 8-page set. Content
+grounds in real Codex CLI behavior (`codex exec -s read-only|workspace-write|
+danger-full-access`, `--json` event traces, `--worktree` isolation, `codex
+resume`, `codex review`) rather than generic AI prose: prompting-for-code (goal/
+constraints/pointers/verification prompt anatomy), task-decomposition (the
+verifiable/reversible delegation matrix + parallel-safe units), agent-context
+(rules vs skills vs hooks — guidance vs enforcement), agentic-workflows
+(headless exec, worktrees, parallel fan-out, CI), supervising-autonomy (sandbox
+levels, approval granularity, blast-radius-driven gating), reviewing-ai-code
+(AI-specific failure distribution: confident systemic wrongness, scope creep,
+hallucinated API, tests that can't fail), testing-ai-code (impl↔test collusion,
+test-first, fails-when-wrong), ai-assisted-debugging (agents do legwork, humans
+do causal reasoning; fix-spray trap), ai-assisted-review (machine first-pass
+filter, human owns verdict), agent-security-secrets (threat model: untrusted
+input × capabilities × side effects; injection via repo content; egress),
+measuring-effectiveness (net throughput per task class, not vanity metrics), and
+team-ai-practices (shared AGENTS.md/skills/prompt library/norms/measurement).
+Nav expanded to full 8-page-per-topic shape.
+
 Completed the `ai-apps` track: all 12 topics now have full page sets. Final
 three — `ai-design-patterns` (names the recurring structures the modules show:
 Model Port, Mock-as-Contract, Tool Registry, Grounded Prompt, Bounded Loop,

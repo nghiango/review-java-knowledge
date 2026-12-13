@@ -14,8 +14,9 @@ learn what changes between versions and languages while the baseline stays stabl
 | `kotlin-boot4` (later) | `kotlinboot4` | Kotlin 2.x | JDK 25 | Spring Boot 4.0.x | Combined delta | `tracks/kotlin-boot4/` |
 | `ai-apps` | — (docs-first) | — | — | — | Discipline track: building AI-powered software as a Java developer | `tracks/ai-apps/` |
 | `ai-engineering` | — (docs-first) | — | — | — | Discipline track: AI Software Engineer / Architect path | `tracks/ai-engineering/` |
+| `ai-augmented-dev` | — (docs-first) | — | — | — | Discipline track: developer workflow with AI coding tools/agents | `tracks/ai-augmented-dev/` |
 
-The two `ai-*` tracks are **discipline tracks**, not stack deltas: they cover a new domain
+The three `ai-*` tracks are **discipline tracks**, not stack deltas: they cover a new domain
 (building with and engineering AI systems) rather than a version/language variant. They are
 currently docs-only — module code is wired when a Java AI stack is chosen.
 

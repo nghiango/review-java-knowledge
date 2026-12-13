@@ -417,6 +417,13 @@ Two docs-first discipline tracks live outside the 01–30 baseline numbering (tr
 `function-calling-mcp` · `agents-workflows` · `fine-tuning-optimization` · `ai-evaluation` ·
 `ai-security-llmops` · `ai-system-design-business`
 
+### `ai-augmented-dev` — AI-Augmented Developer (using AI tools to develop software)
+
+`prompting-for-code` · `task-decomposition` · `agent-context` · `agentic-workflows` ·
+`supervising-autonomy` · `reviewing-ai-code` · `testing-ai-code` · `ai-assisted-debugging` ·
+`ai-assisted-review` · `agent-security-secrets` · `measuring-effectiveness` ·
+`team-ai-practices`
+
 Docs at `docs/tracks/<track-id>/<slug>/`; modules under `tracks/<track-id>/modules/` once the
 Java AI stack is decided.
 

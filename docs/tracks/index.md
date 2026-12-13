@@ -14,26 +14,28 @@ flowchart LR
     B --> T2["kotlin<br/>Kotlin 2.x · Boot 3.5.x"]
     B --> T3["ai-apps<br/>AI-powered dev (docs-first)"]
     B --> T4["ai-engineering<br/>AI SWE / architect path (docs-first)"]
+    B --> T5["ai-augmented-dev<br/>AI-augmented developer workflow (docs-first)"]
     T1 -. "delta only" .-> B
     T2 -. "delta only" .-> B
     T3 -. "discipline, not delta" .-> B
     T4 -. "discipline, not delta" .-> B
+    T5 -. "discipline, not delta" .-> B
 ```
 
 ## Comparison matrix
 
 | Dimension | Baseline | `java25-boot4` | `kotlin` | `ai-apps` | `ai-engineering` |
 |---|---|---|---|---|---|
-| Language | Java 21 | Java 25 LTS | Kotlin 2.x | — (docs-first) | — (docs-first) |
-| Runtime | JDK 21 | JDK 25 | JDK 21 (baseline JDK) | — | — |
-| Framework | Spring Boot 3.5.x | Spring Boot 4.0.x / Spring Framework 7 | Spring Boot 3.5.x | — | — |
-| Package root | `lab.<topic>` | `lab.java25boot4.<topic>` | `lab.kotlin.<topic>` | — | — |
-| Location | `modules/` | `tracks/java25-boot4/` | `tracks/kotlin/` | `tracks/ai-apps/` | `tracks/ai-engineering/` |
-| Build command | `./gradlew build` | `./gradlew buildTrack-java25-boot4` | `./gradlew buildTrack-kotlin` | docs-only | docs-only |
-| Primary question | reference implementation | what breaks when you upgrade? | what changes when you switch language? | how do you build AI features as a Java dev? | how do you grow into an AI SWE/architect? |
-| Status | 30 modules complete | `01-core-java` delta | not started | skeleton (12 topics) | skeleton (11 topics) |
+| Language | Java 21 | Java 25 LTS | Kotlin 2.x | — (docs-first) | — (docs-first) | — (docs-first) |
+| Runtime | JDK 21 | JDK 25 | JDK 21 (baseline JDK) | — | — | — |
+| Framework | Spring Boot 3.5.x | Spring Boot 4.0.x / Spring Framework 7 | Spring Boot 3.5.x | — | — | — |
+| Package root | `lab.<topic>` | `lab.java25boot4.<topic>` | `lab.kotlin.<topic>` | — | — | — |
+| Location | `modules/` | `tracks/java25-boot4/` | `tracks/kotlin/` | `tracks/ai-apps/` | `tracks/ai-engineering/` | `tracks/ai-augmented-dev/` |
+| Build command | `./gradlew build` | `./gradlew buildTrack-java25-boot4` | `./gradlew buildTrack-kotlin` | docs-only | docs-only | docs-only |
+| Primary question | reference implementation | what breaks when you upgrade? | what changes when you switch language? | how do you build AI features as a Java dev? | how do you grow into an AI SWE/architect? | how do you work *with* AI tools effectively? |
+| Status | 30 modules complete | `01-core-java` delta | not started | 12 topics filled | skeleton (11 topics) | skeleton (12 topics) |
 
-> **Note:** `ai-apps` and `ai-engineering` are **discipline tracks**, not version deltas — they
+> **Note:** `ai-apps`, `ai-engineering`, and `ai-augmented-dev` are **discipline tracks**, not version deltas — they
 > teach a new domain on top of the Java/Spring baseline rather than an alternative stack. They
 > are docs-first and currently contain topic skeletons only.
 
