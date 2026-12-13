@@ -6,6 +6,7 @@ per-prompt instructions into durable team conventions an agent follows every tim
 !!! info "Discipline track (`ai-augmented-dev`)"
 
 - [Concepts](concepts.md) — the context hierarchy, AGENTS.md anatomy, rules/skills/hooks
+- [Agent Evaluation](agent-evaluation.md) — behavioral evaluation, ablation testing, harness + lab
 - [Interview questions](questions.md)
 - [Code review](code-review.md) · [Solutions](solutions.md)
 - [Tests](tests.md) · [Production](production.md) · [Exercises](exercises.md)

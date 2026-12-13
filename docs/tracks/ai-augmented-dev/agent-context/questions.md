@@ -19,15 +19,17 @@
 
 ??? answer "Reveal"
 
-    - **Rules/context** — passive standing instructions; shape judgment; can be ignored by
-      the model.
-    - **Skills** — on-demand capability docs the agent invokes when a task matches (e.g.
-      "how to write a broken example").
-    - **Hooks** — deterministic shell commands on events; they *run* — enforcement, not
-      advice.
+    - **Rules/context** — advisory standing instructions; guide behavior; can be ignored.
+    - **Skills** — reusable procedures the agent invokes when a task matches (e.g. "how to
+      write a broken example"); advisory.
+    - **Hooks** — automated event-driven actions; *conditional* — they run, but can be
+      bypassed (`git commit --no-verify`) and don't by themselves *enforce*.
+    - **Tools** — executable capabilities; permission-dependent.
+    - **Enforcement** lives in permissions, sandbox, and *required* CI gates + human approval —
+      not in "the check ran."
 
-    Use hooks for hard constraints (never commit a `.env`, always lint), rules for soft
-    guidance (style, conventions), skills for procedure ("here's how we do X").
+    Use rules for guidance, skills for procedure, hooks to automate checks — and required
+    gates/permissions for actual boundaries.
 
 ## Q3. A teammate's agent keeps committing code that violates conventions — what's the durable fix?
 
@@ -37,13 +39,14 @@
 
     Not a better prompt — a better **steering layer**:
 
-    1. Put the convention in `AGENTS.md` so it's in every session (soft).
-    2. If it's *enforcing* that matters, add a **hook**/pre-commit check (hard — can't be
-       ignored).
-    3. If it's recurring procedure, a **skill**.
+    1. Put the convention in `AGENTS.md` so it's in every session (advisory).
+    2. If it's recurring procedure, a **skill**.
+    3. If it must *not slip*, a **required gate** — a CI check that's required to merge, or
+       sandbox/permissions, not just a local hook (`--no-verify` bypasses it).
 
-    The escalation rule: prompt fixes the task, AGENTS.md fixes the convention, a hook fixes
-    the violation that keeps slipping through.
+    The escalation rule: prompt fixes the task, AGENTS.md fixes the convention — but a
+    *boundary* needs enforcement, and enforcement is required gates and permissions, not an
+    advisory or a bypassable check.
 
 ## Q4. Where should a rule live — user config, AGENTS.md, or a scoped rules file?
 
@@ -51,7 +54,7 @@
 
 ??? answer "Reveal"
 
-    By blast radius:
+    By **scope** — where the rule should apply, which is also its blast radius:
 
     - **Repo-wide, team-shared** → `AGENTS.md` (versioned, reviewed).
     - **Personal preference across repos** → user config (`~/.config/…`).
@@ -60,6 +63,9 @@
 
     Wrong scope is the bug: a personal habit in AGENTS.md becomes a team constraint; a team
     convention in user config reaches nobody else.
+
+    Note this is a *scope* question, not a *precedence* one — where a rule applies ≠ which
+    instruction wins on conflict (system policy can outrank a prompt regardless of scope).
 
 ## Q5. Your AGENTS.md grew to 500 lines of detailed instructions and agent behavior got *worse*. Why?
 

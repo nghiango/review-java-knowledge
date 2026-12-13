@@ -574,6 +574,7 @@ nav:
           - Agent Context:
               - Overview: tracks/ai-augmented-dev/agent-context/index.md
               - Concepts: tracks/ai-augmented-dev/agent-context/concepts.md
+              - Agent Evaluation: tracks/ai-augmented-dev/agent-context/agent-evaluation.md
               - Interview Questions: tracks/ai-augmented-dev/agent-context/questions.md
               - Code Review: tracks/ai-augmented-dev/agent-context/code-review.md
               - Solutions: tracks/ai-augmented-dev/agent-context/solutions.md
