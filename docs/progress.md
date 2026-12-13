@@ -4,6 +4,108 @@
 
 ## Documentation follow-up
 
+Registered two docs-first AI discipline tracks — `ai-apps` (12 topics: LLM integration
+through AI system design, for Java developers building AI-powered software) and
+`ai-engineering` (11 topics: ML/DL through AI system design & business applications, for
+the AI SWE/architect path) — with track skeletons, curriculum entries, registry rows,
+nav, and per-topic index stubs. Content and Java examples pending a stack decision.
+
+Started `ai-apps` content: `llm-integration` is now a real Gradle track
+(`tracks/ai-apps/` included build with its own build-logic, catalog pinning
+Spring AI 1.1.2 + LangChain4j 1.23.0, and test-support) plus module
+`40-llm-integration` — a hexagonal `LlmPort` with Spring AI, LangChain4j, and
+scripted mock adapters, property-driven selection (`lab.ai.provider`, default
+`mock`), and unit tests proving the port contract and adapter wiring with no
+API keys or network. Full docs page set for the topic (concepts with
+port/adapters diagram + SDK comparison + reliability guidance, 5 Q&As, tests,
+production, exercises) and expanded nav.
+
+Filled the second `ai-apps` topic — `prompt-engineering` — as a docs page set
+grounded in the `40-llm-integration` module: prompt anatomy (system/context/
+user layers), technique table (role+contract, delimiters, few-shot, structured
+output, CoT, decomposition), structured-output pipeline diagram, prompts-as-code
+discipline, and prompt-injection mitigations; 5 Q&As (basic→scenario), tests
+(assert the constructed prompt via the mock `calls()` log), production concerns,
+and 4 exercises runnable against the mock adapter. Nav updated.
+
+Filled the third `ai-apps` topic — `context-engineering`: context-budget diagram
+and lost-in-the-middle guidance, source trust levels, the four strategies
+(selection/compression/memory/isolation), memory shapes (window/summary/hybrid),
+token accounting, and failure modes; 5 Q&As incl. a support-bot design scenario;
+tests framed around asserting assembled context via the mock `calls()` log.
+Nav updated.
+
+Filled the fourth `ai-apps` topic — `embeddings` — with a runnable module
+`41-embeddings`: `EmbeddingPort` (embed/embedAll), Spring AI, LangChain4j, and a
+deterministic word-hash mock adapter that preserves ranking semantics (shared
+words → higher cosine), `Similarity.cosine` domain math, a `SemanticSearch`
+domain service, property-driven selection, and unit tests proving ranking and
+adapter wiring. Full docs page set (cosine geometry, batching, chunking,
+vector-store rules, model-version invalidation scenario). Nav updated.
+
+Filled the fifth `ai-apps` topic — `rag` — with module `42-rag`, the capstone of
+the hexagonal pattern: `RagService` composes `EmbeddingPort`/`SemanticSearch`
+(module 41) with `LlmPort` (module 40) — retrieve top-K, ground via delimited
+numbered sources + only-from-context contract, generate at temperature 0, return
+`Answer(content, sources)`. Tests run the full pipeline on both mock adapters.
+Docs page set: pipeline diagram, the five real failure stages, tuning knobs in
+leverage order, eval/observability guidance; 5 Q&As incl. a docs-assistant
+design scenario. Nav updated.
+
+Filled the eighth `ai-apps` topic — `ai-workflows` (docs-first): the
+workflow-vs-agent line (who controls the loop), the five patterns with Mermaid
+diagrams (chaining, routing, parallelization, orchestrator-workers,
+evaluator-optimizer), design rules (code owns control flow, gates, per-step
+retry, programmatic evaluators, bounded loops), and a support-ticket design
+scenario; tests framed as scripted-mock integration tests asserting call
+sequences. Nav updated.
+
+Filled the ninth `ai-apps` topic — `ai-agents` (docs-first, using Codex CLI as
+the concrete running example): observe-think-act loop, autonomy spectrum mapped
+to Codex's `-s` sandbox flags, planning/memory/stop conditions, guardrails, and
+a `ProcessBuilder` recipe for driving `codex exec --json` from Java with
+timeouts and structured output. 5 Q&As incl. a Java→Codex delegation scenario.
+Nav updated.
+
+Added the first ai-apps broken example (drafted via `codex exec`, then reviewed
+and wired in): `40-llm-integration/broken-examples/naive-chat-client/` — a
+plausible junior-dev service with 9 issues (hardcoded+logged API key, SDK
+`ChatClient` in domain code, field injection, duplicated prompt, unbounded
+`while(true)` retry, no timeouts, broad catch, per-call client construction),
+REVIEW.md + SOLUTION.md, correct `RefactoredAssistantService` under
+`src/main/java/.../naive` with tests, catalogue entries in
+security/resilience/reliability/maintainability/performance, and the
+code-review/solutions pages updated from "planned" to the real target.
+`compileBrokenExamples` + module build pass.
+
+Completed the `ai-apps` track: all 12 topics now have full page sets. Final
+three — `ai-design-patterns` (names the recurring structures the modules show:
+Model Port, Mock-as-Contract, Tool Registry, Grounded Prompt, Bounded Loop,
+Pipeline/Gate, Evaluator-Optimizer, Agent facade), `production-ai` (cost/
+latency/evals/versioning/security/observability + go-live checklist), and
+`ai-system-design` (capstone: six-question framework + two worked examples —
+docs Q&A vs incident triage — showing where each prior topic plugs in). Nav
+updated for all three.
+
+Filled the sixth `ai-apps` topic — `tool-calling` — with module
+`43-tool-calling`: `Tool` records (name/description/handler) and a
+`ToolCallingService` loop on `LlmPort` where the model's tool request is a JSON
+reply — unknown tools feed errors back instead of crashing, `maxRounds` bounds
+runaway loops, `trace` audits every call. Tests drive the whole loop on scripted
+`MockLlmAdapter` replies. Docs cover the JSON-vs-native-function-calling
+transport trade-off and args-as-untrusted-input. Nav updated.
+
+Filled the seventh `ai-apps` topic — `mcp` — docs-first (a real client needs a
+live server): protocol anatomy (tools/resources/prompts, initialize → tools/list
+→ tools/call), stdio vs HTTP transports and their trust models, the
+confused-deputy / sampling / scope-escape security surface, and MCP vs direct
+tool-calling guidance; 5 Q&As incl. an internal-tool-server design scenario.
+Nav updated.
+
+Added a Mermaid sequence diagram to each of the 11 Redis use-case examples in
+`topics/redis/concepts.md`, showing the application flow and interactions with Redis,
+PostgreSQL, other replicas, and external actors (webhooks, driver apps, dashboards).
+
 Expanded the Redis Lua guide with a source-backed Spring Data Redis lease example, a
 local CLI walkthrough, and corrected guidance on Lua types, serializers, cluster keys,
 script errors, and retries.

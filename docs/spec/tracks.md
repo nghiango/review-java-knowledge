@@ -12,6 +12,12 @@ learn what changes between versions and languages while the baseline stays stabl
 | `java25-boot4` | `java25boot4` | Java 25 | JDK 25 | Spring Boot 4.0.x | Newer-version delta track | `tracks/java25-boot4/` |
 | `kotlin` | `kotlin` | Kotlin 2.x | JDK 21 (baseline JDK) | Spring Boot 3.5.x | Language delta track | `tracks/kotlin/` |
 | `kotlin-boot4` (later) | `kotlinboot4` | Kotlin 2.x | JDK 25 | Spring Boot 4.0.x | Combined delta | `tracks/kotlin-boot4/` |
+| `ai-apps` | — (docs-first) | — | — | — | Discipline track: building AI-powered software as a Java developer | `tracks/ai-apps/` |
+| `ai-engineering` | — (docs-first) | — | — | — | Discipline track: AI Software Engineer / Architect path | `tracks/ai-engineering/` |
+
+The two `ai-*` tracks are **discipline tracks**, not stack deltas: they cover a new domain
+(building with and engineering AI systems) rather than a version/language variant. They are
+currently docs-only — module code is wired when a Java AI stack is chosen.
 
 The **package segment** is the track id with dashes removed and is used verbatim as the second
 package element: `lab.<segment>.<topic>[.broken].<example>`

@@ -441,6 +441,129 @@ nav:
               - Tests: tracks/java25-boot4/whats-new/tests.md
               - Production: tracks/java25-boot4/whats-new/production.md
               - Exercises: tracks/java25-boot4/whats-new/exercises.md
+      - AI-Powered Dev:
+          - Overview: tracks/ai-apps/index.md
+          - LLM Integration:
+              - Overview: tracks/ai-apps/llm-integration/index.md
+              - Concepts: tracks/ai-apps/llm-integration/concepts.md
+              - Interview Questions: tracks/ai-apps/llm-integration/questions.md
+              - Code Review: tracks/ai-apps/llm-integration/code-review.md
+              - Solutions: tracks/ai-apps/llm-integration/solutions.md
+              - Tests: tracks/ai-apps/llm-integration/tests.md
+              - Production: tracks/ai-apps/llm-integration/production.md
+              - Exercises: tracks/ai-apps/llm-integration/exercises.md
+          - Prompt Engineering:
+              - Overview: tracks/ai-apps/prompt-engineering/index.md
+              - Concepts: tracks/ai-apps/prompt-engineering/concepts.md
+              - Interview Questions: tracks/ai-apps/prompt-engineering/questions.md
+              - Code Review: tracks/ai-apps/prompt-engineering/code-review.md
+              - Solutions: tracks/ai-apps/prompt-engineering/solutions.md
+              - Tests: tracks/ai-apps/prompt-engineering/tests.md
+              - Production: tracks/ai-apps/prompt-engineering/production.md
+              - Exercises: tracks/ai-apps/prompt-engineering/exercises.md
+          - Context Engineering:
+              - Overview: tracks/ai-apps/context-engineering/index.md
+              - Concepts: tracks/ai-apps/context-engineering/concepts.md
+              - Interview Questions: tracks/ai-apps/context-engineering/questions.md
+              - Code Review: tracks/ai-apps/context-engineering/code-review.md
+              - Solutions: tracks/ai-apps/context-engineering/solutions.md
+              - Tests: tracks/ai-apps/context-engineering/tests.md
+              - Production: tracks/ai-apps/context-engineering/production.md
+              - Exercises: tracks/ai-apps/context-engineering/exercises.md
+          - Embeddings:
+              - Overview: tracks/ai-apps/embeddings/index.md
+              - Concepts: tracks/ai-apps/embeddings/concepts.md
+              - Interview Questions: tracks/ai-apps/embeddings/questions.md
+              - Code Review: tracks/ai-apps/embeddings/code-review.md
+              - Solutions: tracks/ai-apps/embeddings/solutions.md
+              - Tests: tracks/ai-apps/embeddings/tests.md
+              - Production: tracks/ai-apps/embeddings/production.md
+              - Exercises: tracks/ai-apps/embeddings/exercises.md
+          - RAG:
+              - Overview: tracks/ai-apps/rag/index.md
+              - Concepts: tracks/ai-apps/rag/concepts.md
+              - Interview Questions: tracks/ai-apps/rag/questions.md
+              - Code Review: tracks/ai-apps/rag/code-review.md
+              - Solutions: tracks/ai-apps/rag/solutions.md
+              - Tests: tracks/ai-apps/rag/tests.md
+              - Production: tracks/ai-apps/rag/production.md
+              - Exercises: tracks/ai-apps/rag/exercises.md
+          - Tool Calling:
+              - Overview: tracks/ai-apps/tool-calling/index.md
+              - Concepts: tracks/ai-apps/tool-calling/concepts.md
+              - Interview Questions: tracks/ai-apps/tool-calling/questions.md
+              - Code Review: tracks/ai-apps/tool-calling/code-review.md
+              - Solutions: tracks/ai-apps/tool-calling/solutions.md
+              - Tests: tracks/ai-apps/tool-calling/tests.md
+              - Production: tracks/ai-apps/tool-calling/production.md
+              - Exercises: tracks/ai-apps/tool-calling/exercises.md
+          - MCP:
+              - Overview: tracks/ai-apps/mcp/index.md
+              - Concepts: tracks/ai-apps/mcp/concepts.md
+              - Interview Questions: tracks/ai-apps/mcp/questions.md
+              - Code Review: tracks/ai-apps/mcp/code-review.md
+              - Solutions: tracks/ai-apps/mcp/solutions.md
+              - Tests: tracks/ai-apps/mcp/tests.md
+              - Production: tracks/ai-apps/mcp/production.md
+              - Exercises: tracks/ai-apps/mcp/exercises.md
+          - AI Workflows:
+              - Overview: tracks/ai-apps/ai-workflows/index.md
+              - Concepts: tracks/ai-apps/ai-workflows/concepts.md
+              - Interview Questions: tracks/ai-apps/ai-workflows/questions.md
+              - Code Review: tracks/ai-apps/ai-workflows/code-review.md
+              - Solutions: tracks/ai-apps/ai-workflows/solutions.md
+              - Tests: tracks/ai-apps/ai-workflows/tests.md
+              - Production: tracks/ai-apps/ai-workflows/production.md
+              - Exercises: tracks/ai-apps/ai-workflows/exercises.md
+          - AI Agents:
+              - Overview: tracks/ai-apps/ai-agents/index.md
+              - Concepts: tracks/ai-apps/ai-agents/concepts.md
+              - Interview Questions: tracks/ai-apps/ai-agents/questions.md
+              - Code Review: tracks/ai-apps/ai-agents/code-review.md
+              - Solutions: tracks/ai-apps/ai-agents/solutions.md
+              - Tests: tracks/ai-apps/ai-agents/tests.md
+              - Production: tracks/ai-apps/ai-agents/production.md
+              - Exercises: tracks/ai-apps/ai-agents/exercises.md
+          - AI Design Patterns:
+              - Overview: tracks/ai-apps/ai-design-patterns/index.md
+              - Concepts: tracks/ai-apps/ai-design-patterns/concepts.md
+              - Interview Questions: tracks/ai-apps/ai-design-patterns/questions.md
+              - Code Review: tracks/ai-apps/ai-design-patterns/code-review.md
+              - Solutions: tracks/ai-apps/ai-design-patterns/solutions.md
+              - Tests: tracks/ai-apps/ai-design-patterns/tests.md
+              - Production: tracks/ai-apps/ai-design-patterns/production.md
+              - Exercises: tracks/ai-apps/ai-design-patterns/exercises.md
+          - Production AI:
+              - Overview: tracks/ai-apps/production-ai/index.md
+              - Concepts: tracks/ai-apps/production-ai/concepts.md
+              - Interview Questions: tracks/ai-apps/production-ai/questions.md
+              - Code Review: tracks/ai-apps/production-ai/code-review.md
+              - Solutions: tracks/ai-apps/production-ai/solutions.md
+              - Tests: tracks/ai-apps/production-ai/tests.md
+              - Production: tracks/ai-apps/production-ai/production.md
+              - Exercises: tracks/ai-apps/production-ai/exercises.md
+          - AI System Design:
+              - Overview: tracks/ai-apps/ai-system-design/index.md
+              - Concepts: tracks/ai-apps/ai-system-design/concepts.md
+              - Interview Questions: tracks/ai-apps/ai-system-design/questions.md
+              - Code Review: tracks/ai-apps/ai-system-design/code-review.md
+              - Solutions: tracks/ai-apps/ai-system-design/solutions.md
+              - Tests: tracks/ai-apps/ai-system-design/tests.md
+              - Production: tracks/ai-apps/ai-system-design/production.md
+              - Exercises: tracks/ai-apps/ai-system-design/exercises.md
+      - AI Engineering:
+          - Overview: tracks/ai-engineering/index.md
+          - ML & Deep Learning: tracks/ai-engineering/ml-deep-learning/index.md
+          - LLMs: tracks/ai-engineering/llms/index.md
+          - Prompt Eng & Structured Outputs: tracks/ai-engineering/prompt-engineering/index.md
+          - Embeddings & Vector DBs: tracks/ai-engineering/embeddings-vector-db/index.md
+          - RAG: tracks/ai-engineering/rag/index.md
+          - Function Calling & MCP: tracks/ai-engineering/function-calling-mcp/index.md
+          - Agents & Workflows: tracks/ai-engineering/agents-workflows/index.md
+          - Fine-tuning & Optimization: tracks/ai-engineering/fine-tuning-optimization/index.md
+          - AI Evaluation: tracks/ai-engineering/ai-evaluation/index.md
+          - Security & LLMOps: tracks/ai-engineering/ai-security-llmops/index.md
+          - AI System Design & Business: tracks/ai-engineering/ai-system-design-business/index.md
   - Issues:
       - Catalogue: issues/index.md
       - Security: issues/security.md

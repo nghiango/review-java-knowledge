@@ -540,6 +540,20 @@ Under JEP 498, calling off-heap memory allocation and access methods on `sun.mis
 
 **Appears in:** [Redis — Check-then-act refresh lease](../topics/redis/code-review.md#check-then-act-refresh-lease)
 
+### No Timeouts on an External Model Call
+
+**Type:** Reliability issue · **Severity:** High · **Difficulty:** Intermediate
+
+**Track:** `ai-apps` · **Technology:** LLM client timeouts · **Interview frequency:** High · **Production impact:** High
+
+An LLM call can hang for tens of seconds; without explicit connect/read timeouts it parks a
+request thread indefinitely — a provider stall becomes your thread-pool exhaustion. Every
+external call gets a timeout; LLM calls especially.
+
+**Appears in:** [LLM Integration — Naive ChatClient service](../tracks/ai-apps/llm-integration/code-review.md#review-target-1-naive-chatclient-service)
+
+
+
 ## Related
 
 - [Issue catalogue](index.md)

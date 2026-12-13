@@ -216,6 +216,28 @@ Before choosing it, ask: **Can this data be rebuilt? What happens if Redis is un
 loses a recent write, or evicts the key?** Persistence and replication reduce some risks;
 they do not automatically provide zero data loss or a transaction with your business database.
 
+Only one example below is a *cache strategy* in the classic sense. Cache-aside assumes
+**miss-tolerance**: the data has an authoritative home, so an eviction or outage merely
+costs a reload. Most of these examples use Redis as the **primary store, coordinator, or
+broker** — there is no database behind the value to reload from. Applying cache-aside's
+"evict whatever is cold" mental model to those keys produces silent data loss: an evicted
+cart empties, an evicted rate-limit counter resets quotas, an evicted dedup marker replays
+a payment.
+
+| Use case | Pattern | What a Redis miss means |
+|---|---|---|
+| 1. Product caching | Cache-aside | Recoverable: reload from PostgreSQL |
+| 2. Cart / session | Primary store | Data loss — nothing behind it |
+| 3. Rate limiting | Primary store | Quota resets |
+| 4. Receipt dedup | Cache-aside over a DB dedup boundary | Miss is safe only because PostgreSQL enforces the operation ID |
+| 5. Lease | Coordination | Another worker may claim the lease — intended, but not a reload |
+| 6. Leaderboard | Serving projection | Lost unless score events are retained elsewhere |
+| 7. Counters | Primary store | Counts lost unless events are retained elsewhere |
+| 8. Presence | Primary store (ephemeral by design) | Client appears offline — acceptable staleness, not corruption |
+| 9. Pub/Sub | Messaging | Message is gone — no storage semantics at all |
+| 10. Streams write-behind | Write-behind | Pending entries may be lost before the database sink persists them |
+| 11. Geo index | Primary index / projection | Stale or missing candidates; authoritative assignment still in PostgreSQL |
+
 ### Spring setup shared by the use-case examples
 
 The examples below use the existing Spring Data Redis and Lettuce dependencies. Import
@@ -228,7 +250,9 @@ least-privilege Redis credentials for non-local deployments.
 Set `lab.redis.namespace` per application/environment. Inject the resulting `RedisUseCases`
 bean into your application service. Its `Clock` is UTC; keep replica clocks synchronized for
 fixed-window limits. These backend examples assume the caller has authenticated the request
-and authorized access to the cart, user, product, or operation ID. UUIDs are not authorization.
+and authorized access to the cart, user, product, or operation ID. UUIDs are not
+authorization — see [cache security and ownership](../caching/concepts.md#cache-security-and-ownership)
+for which layer enforces ownership and which only protects the store.
 
 ```java
 --8<-- "modules/31-redis/src/main/java/lab/redis/usecases/RedisUseCaseConfiguration.java"
@@ -260,6 +284,25 @@ silently treating failures as misses. The product cache and Streams worker retai
     [product cache configuration](../caching/concepts.md#redis-configuration-shared-by-the-product-examples); the
     annotation alone does not select Redis. The repository remains the source of truth.
 
+    ```mermaid
+    sequenceDiagram
+        participant C as Client
+        participant A as App replica
+        participant R as Redis (cache)
+        participant P as PostgreSQL
+        C->>A: GET /products/1
+        A->>R: GET product:1
+        alt cache hit
+            R-->>A: cached product
+        else miss
+            R-->>A: nil
+            A->>P: SELECT product
+            P-->>A: row
+            A->>R: SET product:1 + TTL
+        end
+        A-->>C: product (checkout still revalidates in PG)
+    ```
+
     ```java
     --8<-- "modules/13-caching/src/main/java/lab/caching/stalecache/SafeProductService.java:20:25"
     ```
@@ -280,6 +323,21 @@ silently treating failures as misses. The product cache and Streams worker retai
     implementation. For servlet login sessions, evaluate Spring Session Data Redis separately;
     it is not an added dependency of this module.
 
+    ```mermaid
+    sequenceDiagram
+        participant C as Client
+        participant A as Replica A
+        participant B as Replica B
+        participant R as Redis
+        C->>A: add item (cartId, productId, qty)
+        A->>R: EVAL cart script: capacity check + HSET + EXPIRE
+        Note over R: hash cart:{id}, TTL 30m — renewed on each write
+        C->>B: view cart (different replica)
+        B->>R: HGETALL cart:{id}
+        R-->>B: item fields
+        B-->>C: cart contents
+    ```
+
     ```java
     --8<-- "modules/31-redis/src/main/java/lab/redis/usecases/RedisUseCases.java:24:37"
     --8<-- "modules/31-redis/src/main/java/lab/redis/usecases/RedisUseCases.java:87:102"
@@ -299,6 +357,23 @@ silently treating failures as misses. The product cache and Streams worker retai
     of the key; old buckets expire after 120 seconds. Increment and initial expiry run in
     one script, so a process crash cannot occur between those two client calls. Fixed windows
     still allow boundary bursts; Redis failure throws rather than silently admitting traffic.
+
+    ```mermaid
+    sequenceDiagram
+        participant C as API client
+        participant A as Any replica
+        participant R as Redis
+        C->>A: request
+        A->>R: EVAL: INCR limit:{client}:{minute}, EXPIRE if new
+        alt within limit
+            R-->>A: n under limit
+            A-->>C: 200 response
+        else over limit
+            R-->>A: n = 101
+            A-->>C: 429 Too Many Requests
+        end
+        Note over R: all replicas share the same counter key
+    ```
 
     ```java
     --8<-- "modules/31-redis/src/main/java/lab/redis/usecases/RedisUseCases.java:38:48"
@@ -322,6 +397,26 @@ silently treating failures as misses. The product cache and Streams worker retai
     these two Redis methods make the operation exactly-once. Authorize receipt access and
     bind operation IDs to the authenticated principal in the authoritative service.
 
+    ```mermaid
+    sequenceDiagram
+        participant W as Webhook (may retry)
+        participant A as Handler
+        participant R as Redis
+        participant P as PostgreSQL (authoritative)
+        W->>A: event with operationId
+        A->>R: GET receipt:{opId}
+        alt receipt found
+            R-->>A: stored receipt
+            A-->>W: previous result (no rework)
+        else miss
+            R-->>A: nil
+            A->>P: tx: idempotency-key constraint + business write
+            P-->>A: committed (unique violation → retry returns prior result)
+            A->>R: SET receipt:{opId} EX 3600
+            A-->>W: result
+        end
+    ```
+
     ```java
     --8<-- "modules/31-redis/src/main/java/lab/redis/usecases/RedisUseCases.java:110:118"
     ```
@@ -341,6 +436,22 @@ silently treating failures as misses. The product cache and Streams worker retai
     ten-second lease is not extended automatically. The release script cannot delete a new
     owner's token after the old lease expired, but it cannot stop the old worker from doing
     work. This is duplicate-work suppression, not a fencing or transaction guarantee.
+
+    ```mermaid
+    sequenceDiagram
+        participant A as Worker A
+        participant B as Worker B
+        participant R as Redis
+        participant P as PostgreSQL
+        A->>R: SET refresh:{id} tokenA NX PX 10000
+        R-->>A: OK — A owns the lease
+        B->>R: SET refresh:{id} tokenB NX PX 10000
+        R-->>B: nil — rejected, B serves existing value
+        A->>P: load fresh product data
+        A->>R: refresh cache entry
+        A->>R: EVAL: DEL only if value still equals tokenA
+        R-->>A: 1 — released (a new owner's token is safe)
+    ```
 
     ```java
     --8<-- "modules/31-redis/src/main/java/lab/redis/usecases/RedisUseCases.java:49:60"
@@ -364,6 +475,19 @@ silently treating failures as misses. The product cache and Streams worker retai
     member ordering; it is not an achievement timestamp. The top-20 result is bounded, but
     leaderboard cardinality still needs an operational capacity limit.
 
+    ```mermaid
+    sequenceDiagram
+        participant G as Game server
+        participant A as App
+        participant R as Redis (ZSET)
+        G->>A: player finished with score
+        A->>R: EVAL: ZADD leaderboard:{week} + EXPIRE 15d
+        G->>A: request top players
+        A->>R: ZREVRANGE leaderboard:{week} 0 19
+        R-->>A: top-20 ordered by score
+        Note over R: weekly key per UTC Monday — authoritative match events live elsewhere
+    ```
+
     ```java
     --8<-- "modules/31-redis/src/main/java/lab/redis/usecases/RedisUseCases.java:61:72"
     --8<-- "modules/31-redis/src/main/java/lab/redis/usecases/RedisUseCases.java:140:149"
@@ -385,6 +509,20 @@ silently treating failures as misses. The product cache and Streams worker retai
     variant of analytics; HyperLogLog would deliberately change the requirement to an
     approximate unique count.
 
+    ```mermaid
+    sequenceDiagram
+        participant V as Visitor
+        participant A as Any app replica
+        participant R as Redis
+        participant D as Dashboard / report job
+        V->>A: page view
+        A->>R: EVAL: INCR views:{utc-date}:{page}, EXPIRE 2d if new
+        R-->>A: running total n
+        D->>R: GET views:{utc-date}:{page}
+        R-->>D: today's count so far
+        Note over R: the UTC date inside the key defines the counting window
+    ```
+
     ```java
     --8<-- "modules/31-redis/src/main/java/lab/redis/usecases/RedisUseCases.java:38:48"
     --8<-- "modules/31-redis/src/main/java/lab/redis/usecases/RedisUseCases.java:151:159"
@@ -405,6 +543,21 @@ silently treating failures as misses. The product cache and Streams worker retai
     connectivity themselves. Treat false as "no recent heartbeat," not proof of a dead user
     or a signal to cancel an irreversible business operation.
 
+    ```mermaid
+    sequenceDiagram
+        participant C as Chat client
+        participant A as App replica
+        participant R as Redis
+        participant O as Other replica (reader)
+        loop every ~20s on activity
+            C->>A: activity / heartbeat
+            A->>R: SET online:{user} online EX 60
+        end
+        O->>R: EXISTS online:{user}
+        R-->>O: 1 — recent heartbeat seen
+        Note over R: 60s without renewal → key expires → readers see offline
+    ```
+
     ```java
     --8<-- "modules/31-redis/src/main/java/lab/redis/usecases/RedisUseCases.java:161:167"
     ```
@@ -424,6 +577,24 @@ silently treating failures as misses. The product cache and Streams worker retai
     count reports Redis subscribers, **not completed processing**. A publish failure after
     commit still needs reconciliation or a later refresh; this is not a transactional outbox.
     Keep callbacks short or hand off to a bounded executor. Spring owns the container lifecycle.
+
+    ```mermaid
+    sequenceDiagram
+        participant A as App A (writer)
+        participant P as PostgreSQL
+        participant R as Redis channel ns:dashboard
+        participant B as Replica B (listener)
+        participant D as Replica C (listener)
+        A->>P: commit dashboard-affecting change
+        A->>R: PUBLISH productId
+        par fan-out to connected subscribers
+            R-->>B: message
+            B->>B: refresh view / invalidate L1
+            R-->>D: message
+            D->>D: refresh view / invalidate L1
+        end
+        Note over R: no retention — a disconnected replica misses it and relies on TTL/refresh
+    ```
 
     ```java
     --8<-- "modules/31-redis/src/main/java/lab/redis/usecases/RedisUseCases.java:169:171"
@@ -446,6 +617,21 @@ silently treating failures as misses. The product cache and Streams worker retai
     remain important. It retries its stable consumer's pending records, not arbitrary dead
     consumers' records; multi-worker recovery requires an explicit claim/reassignment design.
 
+    ```mermaid
+    sequenceDiagram
+        participant A as App (writer)
+        participant R as Redis Stream (price updates)
+        participant W as Worker (consumer group)
+        participant P as PostgreSQL (sink)
+        A->>R: XADD prices entry
+        W->>R: XREADGROUP — read new/pending entries
+        R-->>W: entry id
+        W->>P: idempotent batch upsert
+        P-->>W: committed
+        W->>R: XACK entry id
+        Note over R: unacknowledged entries stay pending for reclaim after a worker crash
+    ```
+
     ```java
     --8<-- "modules/13-caching/src/main/java/lab/caching/patterns/WriteBehindPrices.java"
     ```
@@ -466,6 +652,20 @@ silently treating failures as misses. The product cache and Streams worker retai
     policy for crashed clients: this shared index has no per-member expiry. Bound its active
     membership operationally. Results are candidates, not proof of freshness or a reservation;
     revalidate eligibility and assign a driver in the authoritative workflow.
+
+    ```mermaid
+    sequenceDiagram
+        participant D as Driver app
+        participant A as Dispatch service
+        participant R as Redis geo index
+        participant P as PostgreSQL (authoritative)
+        D->>A: location update (lng, lat)
+        A->>R: GEOADD drivers lng lat driverId
+        A->>R: GEOSEARCH drivers within 5 km, nearest 20
+        R-->>A: candidate driver IDs
+        A->>P: validate availability + assign in transaction
+        Note over R: index has no per-member TTL — removeDriver / reconciliation handles stale drivers
+    ```
 
     ```java
     --8<-- "modules/31-redis/src/main/java/lab/redis/usecases/RedisUseCases.java:173:201"

@@ -146,6 +146,21 @@ Instantiating declarative HTTP interface clients via `RestClient.builder()` with
 
 **Appears in:** [Java 25 / Boot 4 REST API — Declarative HTTP Client Leaks](../tracks/java25-boot4/rest-api/code-review.md#review-target-2-declarative-http-interface-proxy-configuration-leaks)
 
+### Unbounded Retry Loop on a Rate-Limited LLM Call
+
+**Type:** Resilience issue · **Severity:** High · **Difficulty:** Intermediate
+
+**Track:** `ai-apps` · **Technology:** Retries, rate limits · **Interview frequency:** High · **Production impact:** High
+
+`while (true)` around a metered provider call retries forever on 429s and outages — no cap, no
+backoff, no jitter, no escape for the caller. A hung dependency becomes a retry storm that
+amplifies the bill and never surfaces failure. Bound attempts, back off with jitter, and put
+real retry policy in the resilience layer.
+
+**Appears in:** [LLM Integration — Naive ChatClient service](../tracks/ai-apps/llm-integration/code-review.md#review-target-1-naive-chatclient-service)
+
+
+
 ## Related
 
 - [Issue catalogue](index.md)

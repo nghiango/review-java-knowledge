@@ -22,7 +22,7 @@ flowchart LR
     Consumer1["Worker Instance 1"]
     Consumer2["Worker Instance 2"]
 
-    Publisher -->|publish(exchange, routingKey)| Exchange
+    Publisher -->|"publish(exchange, routingKey)"| Exchange
     Exchange -->|Binding Key 1| Queue1
     Exchange -->|Binding Key 2| Queue2
     Queue1 -->|basic.deliver| Consumer1

@@ -80,9 +80,9 @@ quadrantChart
     title Technical Debt Prioritization Matrix
     x-axis Low Effort --> High Effort
     y-axis Low Risk & Impact --> High Risk & Impact
-    quadrant-1 Strategic Modernization (Schedule as dedicated epic)
-    quadrant-2 Quick Wins (Pay down in current sprint)
-    quadrant-3 Deprioritize (Leave alone)
+    quadrant-1 Strategic Modernization - Schedule as dedicated epic
+    quadrant-2 Quick Wins - Pay down in current sprint
+    quadrant-3 Deprioritize - Leave alone
     quadrant-4 Re-architect or Contain
     "HikariCP Timeout & Query Limits": [0.25, 0.85]
     "Extract Modulith Payment Domain": [0.80, 0.80]

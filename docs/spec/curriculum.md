@@ -401,6 +401,25 @@ RESP3 client-side caching; performance engineering (pipelining, encodings, slow 
 **Broken examples (≥ 1, growing):** check-then-act refresh lease (non-atomic acquire, separate
 expiry, owner-blind release).
 
+## AI tracks
+
+Two docs-first discipline tracks live outside the 01–30 baseline numbering (track modules ≥ 40):
+
+### `ai-apps` — AI-Powered Development (for Java developers building AI software)
+
+`llm-integration` · `prompt-engineering` · `context-engineering` · `embeddings` · `rag` ·
+`tool-calling` · `mcp` · `ai-workflows` · `ai-agents` · `ai-design-patterns` ·
+`production-ai` · `ai-system-design`
+
+### `ai-engineering` — AI Software Engineer / Architect path
+
+`ml-deep-learning` · `llms` · `prompt-engineering` · `embeddings-vector-db` · `rag` ·
+`function-calling-mcp` · `agents-workflows` · `fine-tuning-optimization` · `ai-evaluation` ·
+`ai-security-llmops` · `ai-system-design-business`
+
+Docs at `docs/tracks/<track-id>/<slug>/`; modules under `tracks/<track-id>/modules/` once the
+Java AI stack is decided.
+
 ## Final goal
 
 After completing this repository a developer can: answer senior Java/Spring interview questions;

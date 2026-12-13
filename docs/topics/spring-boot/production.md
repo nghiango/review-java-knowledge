@@ -22,12 +22,12 @@ Never conflate Kubernetes **Liveness** with **Readiness**:
 
 ```mermaid
 flowchart TD
-    subgraph LivenessProbe [/actuator/health/liveness]
+    subgraph LivenessProbe ["/actuator/health/liveness"]
         LiveState[Liveness State] --> Ping[Ping Indicator]
         LiveState --> JVM[JVM Alive & Non-Deadlocked]
     end
 
-    subgraph ReadinessProbe [/actuator/health/readiness]
+    subgraph ReadinessProbe ["/actuator/health/readiness"]
         ReadyState[Readiness State] --> Ping2[Ping]
         ReadyState --> DB[(Database Connectivity)]
         ReadyState --> Redis[(Redis Cache)]

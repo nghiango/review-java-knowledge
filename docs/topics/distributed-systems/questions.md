@@ -36,8 +36,8 @@ Core interview questions covering distributed systems theory, consistency models
             subgraph DC2["Data Center 2 (Minority)"]
                 N3["Node 3 (Follower)"]
             end
-            DC1 -.-x|Network Partition| DC2
-            Note over N3: In a CP system: N3 rejects writes!<br/>In an AP system: N3 accepts writes (Stale/Divergent)!
+            DC1 -.-x|"Network Partition"| DC2
+            N3 -.->|"CP: rejects writes<br/>AP: accepts writes (stale/divergent)"| N3Note["Minority-side behavior"]
         ```
 
 ### What is the PACELC theorem, and how does it expand upon CAP during normal operation?

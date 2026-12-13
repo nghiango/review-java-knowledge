@@ -20,8 +20,8 @@ flowchart TD
 
     Client --> AppNode
     AppNode -->|1. Check L1| L1Cache
-    L1Cache -- Miss -->|2. Check L2| L2Cache
-    L2Cache -- Miss -->|3. Query Primary| DB
+    L1Cache -->|"Miss — 2. Check L2"| L2Cache
+    L2Cache -->|"Miss — 3. Query Primary"| DB
     DB -.->|4. Populate L2 and L1| AppNode
 ```
 

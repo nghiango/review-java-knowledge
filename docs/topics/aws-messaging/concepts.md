@@ -134,6 +134,7 @@ Amazon EventBridge is a serverless, schema-aware event bus designed for event-dr
 1. **Event Bus**: The ingestion endpoint. AWS provides a `default` bus (for AWS service events like S3, EC2), custom event buses (for application domain events), and partner event buses (e.g. Datadog, Stripe).
 2. **Rules**: Evaluate incoming event JSON against pattern filters.
 3. **Targets**: Over 30 AWS destinations (SQS, SNS, Step Functions, Lambda, Kinesis, ECS tasks, API Destinations for external HTTP APIs).
+4. **Scheduler**: A separate capability for time-based triggers — one-time (`at(…)`), `rate()`, or `cron()` schedules delivering a payload to any AWS target. See [delayed and scheduled delivery](#4-delayed-and-scheduled-delivery).
 
 ### EventBridge Pattern Matching
 
@@ -155,7 +156,122 @@ EventBridge rules match event fields using declarative JSON patterns:
 
 ---
 
-## 4. Comprehensive Comparison Matrix
+## 4. Delayed and Scheduled Delivery
+
+"Trigger this event at a fixed later time" has three native mechanisms, chosen by the
+length and shape of the delay.
+
+### SQS `DelaySeconds` — delays up to 15 minutes
+
+| Scope | Mechanism | Range | Caveat |
+|---|---|---|---|
+| Queue-wide | `DelaySeconds` queue attribute | 0–900 s | Every message stays hidden that long after `SendMessage` |
+| Per-message | `DelaySeconds` on the `SendMessage` call | 0–900 s | Overrides the queue default — the "delay this one event" case |
+| In-flight | `ChangeMessageVisibility` on a received message | 0–43,200 s (12 h) | Re-hides an in-flight message — backoff, not initial scheduling |
+
+Semantics: a delayed message **is stored in the queue but invisible** — `ReceiveMessage`
+does not return it until the delay elapses. It still counts against quotas, and in FIFO
+a delayed message can block later messages in the same `MessageGroupId`.
+
+!!! warning "FIFO limitation"
+    SQS FIFO queues do **not** support per-message delay. `DelaySeconds` can only be set
+    at the queue level and applies to every message. Per-event delays require a Standard
+    queue or EventBridge Scheduler.
+
+### EventBridge Scheduler — delays beyond 15 minutes or wall-clock times
+
+`aws scheduler create-schedule` supports `at(2026-12-10T15:30:00)` one-time schedules,
+`rate(5 minutes)`, and `cron()` expressions, delivering a payload to ~270 AWS targets
+(Lambda, SQS, SNS, Step Functions, and others). This is the tool for:
+
+- "Send this reminder in 3 days" or "run the billing job at 9am tomorrow"
+- Delays longer than the 15-minute SQS ceiling
+- Per-event schedules created dynamically — `CreateSchedule` when the event occurs,
+  `DeleteSchedule` (or `ScheduleExpression` auto-deletion) after it fires
+
+### SNS has no delay primitive
+
+SNS publishes are immediate. Route the delay through a downstream service:
+**SNS → SQS with `DelaySeconds` → consumer**, or **SNS → EventBridge Scheduler → target**.
+The delay lives in the queue or the schedule, never in the topic.
+
+### Chained delayed triggers — "run task B two hours after task A"
+
+When the delayed action is *part of* a larger operation — not just a message delivered
+late — Step Functions' `Wait` state is the intended primitive. The wait lives inside the
+workflow execution, so A → wait → B is one traceable unit with retries, timeouts, and
+`Catch` on both sides:
+
+```json
+{
+  "RunTaskA": {
+    "Type": "Task",
+    "Resource": "arn:aws:states:::sqs:sendMessage",
+    "Parameters": { "QueueUrl": "…", "MessageBody.$": "$" },
+    "Next": "WaitTwoHours"
+  },
+  "WaitTwoHours": {
+    "Type": "Wait",
+    "Seconds": 7200,
+    "Next": "RunTaskB"
+  },
+  "RunTaskB": {
+    "Type": "Task",
+    "Resource": "arn:aws:states:::sqs:sendMessage",
+    "Parameters": { "QueueUrl": "…", "MessageBody.$": "$" },
+    "End": true
+  }
+}
+```
+
+- `Seconds` / `SecondsPath` — fixed duration, or a duration read from the event input
+  (`$.detail.delay`) when the wait varies per execution.
+- `Timestamp` / `TimestampPath` — wait until a wall-clock time carried in the event.
+- `.waitForTaskToken` on a `Task` — pauses until an external system calls
+  `SendTaskSuccess`, covering human-approval or async-callback waits that no timer
+  can express.
+
+Two constraints: Standard workflows only (Express caps total execution at 5 minutes,
+so it can never hold a 2-hour wait), and billing is per state transition — a `Wait`
+itself is nearly free, but avoid it inside hot loops.
+
+The lighter alternative is EventBridge Scheduler per event: the code that launches task A
+calls `CreateSchedule(at(now + 2h))` targeting task B, with `ActionAfterCompletion: DELETE`.
+That works when B is a genuinely separate event — but A and B share no execution, so
+correlation is the application's job (propagate an ID through the payload). Choose Step
+Functions when the chain *is* the business operation; choose Scheduler when only the
+timing is shared.
+
+### Choosing a delay mechanism
+
+| Requirement | Mechanism |
+|---|---|
+| Delay one message ≤ 15 min (Standard queue) | Per-message `DelaySeconds` |
+| Delay everything uniformly ≤ 15 min | Queue `DelaySeconds` |
+| Delay > 15 min, or a specific wall-clock time | EventBridge Scheduler `at()` |
+| Re-delay an in-flight message (backoff) | `ChangeMessageVisibility` |
+| FIFO with per-event delay | Not supported — queue-level delay, or Scheduler → FIFO queue |
+| Task A → wait N hours → task B, one traceable operation | Step Functions `Wait` (Standard) |
+| Wait for external completion (approval, callback) | Step Functions `.waitForTaskToken` |
+| Delay because the consumer is busy | Wrong tool — use visibility timeout + backoff, not scheduled redelivery |
+
+```mermaid
+flowchart TD
+    E["Event occurs now,<br/>must trigger later"] --> D{How much later?}
+    D -->|"≤ 15 min"| S{Standard or FIFO?}
+    S -->|Standard| PM["SendMessage<br/>DelaySeconds=N<br/>(per-message)"]
+    S -->|FIFO| QD["Queue DelaySeconds=N<br/>(applies to all messages)"]
+    D -->|"> 15 min or a clock time"| EB["EventBridge Scheduler<br/>at(…)/cron() → target"]
+    D -->|"next step in a workflow"| SF["Step Functions Wait<br/>Task A → Wait → Task B"]
+    PM --> R["Consumer receives after delay"]
+    QD --> R
+    EB --> R
+    SF --> R
+```
+
+---
+
+## 5. Comprehensive Comparison Matrix
 
 When should an architect select Kafka, RabbitMQ, SQS, SNS, or EventBridge?
 

@@ -265,6 +265,30 @@ Defaulting to allow access when a security component is missing (`if (securityMa
 
 **Appears in:** [Java 25 / Boot 4 What's New — SecurityManager-Based Authorization](../tracks/java25-boot4/whats-new/code-review.md#review-target-2-securitymanager-based-authorization)
 
+### Hard-Coded LLM API Key in Service Source
+
+**Type:** Security issue · **Severity:** Critical · **Difficulty:** Basic
+
+**Track:** `ai-apps` · **Technology:** LLM provider credentials · **Interview frequency:** High · **Production impact:** Critical
+
+An API key stored as a string literal in a Spring service is committed to git history, shipped
+in artifacts, and exposed in decompiled output — rotation requires a redeploy and the leak is
+permanent. Provider keys belong in environment/config, exactly like database credentials.
+
+**Appears in:** [LLM Integration — Naive ChatClient service](../tracks/ai-apps/llm-integration/code-review.md#review-target-1-naive-chatclient-service)
+
+### Logging the Raw API Key at Startup
+
+**Type:** Security issue · **Severity:** High · **Difficulty:** Basic
+
+**Track:** `ai-apps` · **Technology:** Secret handling · **Interview frequency:** Medium · **Production impact:** High
+
+Printing or logging a provider key at construction pushes a live credential into log
+aggregators, CI output, and crash reports. Secrets never appear in logs — log the fact a
+client was configured, not its material.
+
+**Appears in:** [LLM Integration — Naive ChatClient service](../tracks/ai-apps/llm-integration/code-review.md#review-target-1-naive-chatclient-service)
+
 ## Related
 
 - [Issue catalogue](index.md)

@@ -42,7 +42,7 @@ flowchart TD
         CW["Amazon CloudWatch<br/>(Logs & Metric Alarms)"]
     end
 
-    Fargate1 -.->|Task Role (IRSA)| SecMgr
+    Fargate1 -.->|"Task Role (IRSA)"| SecMgr
     Fargate1 -.->|Decrypt Data| KMS
     Fargate1 -.->|awslogs Driver| CW
     SecMgr -.->|Uses CMK| KMS

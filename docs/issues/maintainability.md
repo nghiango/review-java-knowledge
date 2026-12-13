@@ -516,6 +516,33 @@ Reflectively modifying the accessibility of private JDK fields like `sun.misc.Un
 
 **Appears in:** [Java 25 / Boot 4 What's New — Unsafe Off-Heap Buffer](../tracks/java25-boot4/whats-new/code-review.md#review-target-1-unsafe-off-heap-buffer)
 
+### LLM Calls Depend on the Vendor SDK, Not a Port
+
+**Type:** Architecture issue · **Severity:** High · **Difficulty:** Intermediate
+
+**Track:** `ai-apps` · **Technology:** Hexagonal architecture, Spring AI · **Interview frequency:** High · **Production impact:** High
+
+Injecting `ChatClient` (or any SDK type) into a service couples business logic to a churning
+vendor API: tests need the SDK mocked or a live key, and a provider/model swap is a refactor
+instead of a property change. The domain should depend on a minimal port (`LlmPort`); adapters
+translate.
+
+**Appears in:** [LLM Integration — Naive ChatClient service](../tracks/ai-apps/llm-integration/code-review.md#review-target-1-naive-chatclient-service)
+
+### System Prompt Duplicated as Inline Literals
+
+**Type:** Maintainability issue · **Severity:** Medium · **Difficulty:** Basic
+
+**Track:** `ai-apps` · **Technology:** Prompt management · **Interview frequency:** Medium · **Production impact:** Medium
+
+The same prompt string inlined in multiple methods drifts on the next edit — the two endpoints
+silently adopt different personas/contracts. A prompt is a versioned artifact: one named
+constant (or template file), changed through review.
+
+**Appears in:** [LLM Integration — Naive ChatClient service](../tracks/ai-apps/llm-integration/code-review.md#review-target-1-naive-chatclient-service)
+
+
+
 ## Related
 
 - [Issue catalogue](index.md)

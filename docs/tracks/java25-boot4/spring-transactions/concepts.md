@@ -91,8 +91,8 @@ When calling `StructuredTaskScope.open()` inside a `@Transactional` block:
 ```mermaid
 graph TD
     ParentTx["Parent Request Thread<br/>Transaction Active = true<br/>ConnectionHolder = Conn #1"]
-    ParentTx -->|scope.fork()| Child1["Child Virtual Thread 1<br/>ThreadLocal empty!"]
-    ParentTx -->|scope.fork()| Child2["Child Virtual Thread 2<br/>ThreadLocal empty!"]
+    ParentTx -->|"scope.fork()"| Child1["Child Virtual Thread 1<br/>ThreadLocal empty!"]
+    ParentTx -->|"scope.fork()"| Child2["Child Virtual Thread 2<br/>ThreadLocal empty!"]
     Child1 -->|Acquires Conn #2| DB[(PostgreSQL)]
     Child2 -->|Acquires Conn #3| DB
 ```

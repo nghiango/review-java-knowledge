@@ -631,6 +631,53 @@ hit rates after recovery.
 
 ---
 
+## Cache Security and Ownership
+
+Who may read a cached value? That question has two layers with different jobs:
+**ownership is enforced at the application/API level; Redis-level controls protect the
+store, not the users.**
+
+### Application level — where ownership lives
+
+- **Authorize before touching the cache.** Derive the owner/tenant from the authenticated
+  principal (JWT, security context) — never from caller-supplied key parts. A controller
+  verifies the caller owns `cartId` before the service reads `cart:{cartId}`.
+- **Bind keys to identity.** Include the tenant or user component derived from the
+  session: `cache:{tenantId}:report:{id}`. See the
+  [cross-tenant cache leakage exercise](code-review.md#cross-tenant-cache-leakage) —
+  omitting or trusting caller-provided tenant names leaks data across tenants.
+- **Namespaced keys are not authorization.** A prefix prevents accidental collisions;
+  a caller who can name a key can still guess another user's. Authorization gates the
+  *operation*, not the key.
+- **UUIDs are not capabilities.** `cart:9f2c-…` is an identifier, not a permission —
+  UUIDs leak through logs, referrers, and screenshots. The lab's Redis examples state
+  this contract explicitly in their shared setup.
+
+### Redis level — protecting the store
+
+- **ACLs (Redis 6+):** per-service credentials restricted by command and key pattern —
+  the cache service gets `GET|SET|DEL` on `cache:*`, sessions get `session:*`. Contains
+  blast radius when one service is compromised. Redis cannot express "user A can't read
+  user B's entry" — it doesn't know your users.
+- **TLS + AUTH + network isolation:** mandatory outside localhost; Redis traffic is
+  plaintext by default.
+- **Minimize sensitive payload:** strip PII you don't need, encrypt sensitive cached
+  values where warranted, and use TTLs to bound exposure windows.
+- **Separate instances/policies per trust level:** the same isolation argument as
+  eviction policy — disposable cache, sessions, and pending work have different
+  sensitivity and shouldn't share an eviction domain.
+
+| Layer | Threat it handles |
+|---|---|
+| API/service authorization | User A reads user B's data — the actual ownership question |
+| Tenant-bound key derivation | Accidental cross-tenant collision and pollution |
+| Redis ACL / TLS / network | A compromised service attacking other services' keys; sniffed or open ports |
+
+The anti-pattern is **security through key secrecy** — assuming an unguessable key makes
+the value safe. Keys leak; authorization doesn't have to be guessable to be missing.
+
+---
+
 ## Internals
 
 ### 1. Spring CacheInterceptor & AOP Proxy Mechanics

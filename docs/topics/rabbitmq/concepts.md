@@ -21,7 +21,7 @@ flowchart LR
     ConsumerA["Consumer A"]
     ConsumerB["Consumer B"]
 
-    Producer -->|Publish(Exchange, RoutingKey)| Ex
+    Producer -->|"Publish(Exchange, RoutingKey)"| Ex
     Ex -->|Matches Key| B1 --> Q1
     Ex -->|Matches Pattern| B2 --> Q2
     Q1 -->|Deliver| ConsumerA
@@ -85,10 +85,10 @@ sequenceDiagram
     alt Processing Succeeded
         Consumer->>Broker: basic.ack(101, multiple: false)
         Note over Broker: Message purged from queue
-    alt Business / Validation Failure (Deterministic Poison Pill)
+    else Business / Validation Failure (Deterministic Poison Pill)
         Consumer->>Broker: basic.nack(101, multiple: false, requeue: false)
         Note over Broker: Routed to Dead Letter Exchange (DLX)
-    alt Transient Network Timeout
+    else Transient Network Timeout
         Consumer->>Broker: basic.nack(101, multiple: false, requeue: true)
         Note over Broker: Reinserted at head of queue
     end
@@ -110,8 +110,8 @@ flowchart LR
     DLX{"Dead Letter Exchange<br/>(dlx.orders)"}
     DLQ[("Dead Letter Queue<br/>(dlq.orders)")]
 
-    Queue -->|1. TTL Expiration (60s)| DLX
-    Queue -->|2. basic.nack(requeue=false)| DLX
+    Queue -->|"1. TTL Expiration (60s)"| DLX
+    Queue -->|"2. basic.nack(requeue=false)"| DLX
     Queue -->|3. x-max-length overflow| DLX
     DLX -->|Routing Key: deadletter| DLQ
 ```
@@ -237,8 +237,7 @@ flowchart TD
     Leader -.->|Raft AppendEntries RPC| Follower1
     Leader -.->|Raft AppendEntries RPC| Follower2
     Follower1 -- Ack --> Leader
-    Note over Leader: Quorum reached (2/3 replicas committed)
-    Leader -- basic.ack (Publisher Confirm) --> Publisher
+    Leader -- "basic.ack (Publisher Confirm)<br/>quorum reached: 2/3 replicas committed" --> Publisher
 ```
 
 - **Write-Ahead Log (WAL)**: All incoming messages and state transitions are appended to an on-disk Raft segment log before acknowledging.
@@ -267,7 +266,7 @@ flowchart TD
     end
 
     Alarms -->|Alarm Tripped| SocketReader
-    Note over SocketReader: Stops reading TCP socket (TCP zero-window)<br/>Publishers freeze on socket write
+    SocketReader -.->|"stops recv(), TCP zero-window"| Freeze["Publishers freeze<br/>on socket write"]
 ```
 
 1. **Internal Credit-Based Flow Control**: Each Erlang process in the message chain grants credit tokens to upstream processes. When a queue process becomes congested, it stops granting credit to the channel process, which stops granting credit to the socket reader.

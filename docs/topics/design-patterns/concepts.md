@@ -17,9 +17,9 @@ In Spring Boot, strategies register as `@Component` beans. The coordinator injec
 flowchart TD
     Client["Client / PaymentService"] --> Factory["PaymentStrategyFactory"]
     Factory -->|"Resolves Strategy"| Strategy["PaymentStrategy (Interface)"]
-    Strategy <|.. Card["CreditCardPaymentStrategy"]
-    Strategy <|.. PayPal["PayPalPaymentStrategy"]
-    Strategy <|.. Crypto["CryptoPaymentStrategy"]
+    Card["CreditCardPaymentStrategy"] -.->|implements| Strategy
+    PayPal["PayPalPaymentStrategy"] -.->|implements| Strategy
+    Crypto["CryptoPaymentStrategy"] -.->|implements| Strategy
 ```
 
 ### Trade-offs & When NOT to use
@@ -97,7 +97,7 @@ The **Adapter Pattern** wraps the foreign adaptee class and implements the targe
 ```mermaid
 flowchart LR
     Domain["Domain Service"] -->|"Calls Port"| Port["PaymentGatewayPort<br/>(pay(accountId, amount))"]
-    Port <|.. Adapter["LegacyVendorAdapter"]
+    Adapter["LegacyVendorAdapter"] -.->|implements| Port
     Adapter -->|"Translates & Calls"| Vendor["VendorSDKClient<br/>(makeDirectDebit(acct, cents))"]
 ```
 
@@ -130,6 +130,10 @@ flowchart TD
 | **Creation** | Composed dynamically by the caller/factory; wraps other decorators recursively. | Usually creates or manages the real instance internally; transparent to caller. |
 | **Spring Analogy** | Custom query caching wrappers, custom IO filter streams. | Spring AOP `@Transactional`, `@Async`, and `@PreAuthorize` dynamic proxies. |
 
+### When NOT to use
+- **Decorator**: when the wrapper order affects correctness (security must wrap caching, not vice versa) or when only one fixed behavior exists — a plain subclass or a cross-cutting AOP concern is simpler. See the [decorator order bug](code-review.md#3-decorator-order-bug-authorization-leak) exercise.
+- **Proxy**: when the indirection hides real behavior — proxies that swallow exceptions, add latency, or conceal that a call is remote make debugging harder. If the caller *should* know it is crossing a boundary, make the boundary explicit instead.
+
 ---
 
 ## 6. Chain of Responsibility Pattern
@@ -149,9 +153,52 @@ flowchart LR
     H2 -.->|"Fail: Short-circuit"| Exit
 ```
 
+### Trade-offs & When NOT to use
+- **Pros**: Each rule is independently testable and reorderable; adding a check is a new class, not an edit to a monolith.
+- **Cons**: Ordering becomes a correctness concern — a cheap check placed after an expensive one wastes work, and a skipped handler can silently bypass a required validation. The chain must be assembled deliberately (a registry/`@Order` contract, not ad-hoc wiring).
+- **When NOT to use**: If every step must always run and collect all violations (e.g. bean validation), use a composite validator that accumulates errors instead of a short-circuiting chain. Two or three stable `if` statements do not justify a pipeline abstraction.
+
 ---
 
-## 7. State Pattern
+## 7. Repository Pattern
+
+### Problem & Naive Approach
+Persistence mechanics — `EntityManager` calls, criteria construction, transaction-scoped
+queries — scattered across service classes couple business logic to the storage engine.
+The naive approach makes every service know *how* data is fetched, so swapping the store
+(another schema, a different database, an in-memory fake in tests) means editing every
+service, and query logic gets duplicated between callers.
+
+### Pattern Solution & Spring Implementation
+The **Repository Pattern** hides persistence behind a collection-like interface: the domain
+asks for `findByEmail(...)`, `save(order)`, `findAll(spec)` as if working with an in-memory
+set, while the repository translates that into JPA, SQL, or any other mechanism. In Spring
+Data JPA the interface *is* the implementation — `interface OrderRepository extends
+JpaRepository<Order, Long>` — the container generates the class at startup; for complex
+queries, [Specifications](#9-specification-pattern) or `@Query` methods plug into the same
+seam.
+
+```mermaid
+flowchart LR
+    Service["Domain Service"] -->|"findByEmail / save"| Repo["OrderRepository (interface)"]
+    Repo -.->|implemented by| SDJ["Spring Data generated proxy"]
+    SDJ -->|"JPQL / Criteria"| EM["EntityManager"]
+    EM --> DB[("PostgreSQL")]
+```
+
+### Trade-offs & When NOT to use
+- **Pros**: Business logic is storage-agnostic and unit-testable against the interface;
+  query logic lives in one place; schema/store migrations touch one layer.
+- **Cons**: An extra indirection; generic `findAll`/`save` abstractions can hide expensive
+  operations (N+1, unbounded loads) behind innocent-looking calls.
+- **When NOT to use**: Do not create anemic pass-through interfaces that just forward every
+  `EntityManager` call one-to-one — that adds a layer without encapsulating anything. And do
+  not leak JPA types (`Entity`, `Pageable`, criteria objects) through the repository boundary
+  into the domain; at that point the repository is an interface in name only.
+
+---
+
+## 8. State Pattern
 
 ### Problem & Naive Approach
 Complex lifecycles (e.g. `Order: DRAFT -> PAID -> SHIPPED -> CANCELLED`) governed by nested flags (`boolean isPaid, boolean isShipped, boolean isCancelled`) result in error-prone conditional logic:
@@ -174,9 +221,14 @@ stateDiagram-v2
     CANCELLED --> [*]
 ```
 
+### Trade-offs & When NOT to use
+- **Pros**: Illegal transitions become compile-visible — each state's class only exposes its legal exits; adding a state means adding a class and one transition edge, not editing every lifecycle method.
+- **Cons**: State objects must coordinate through the context, which can obscure where transitions happen; transitions needing data from multiple states get awkward (the context becomes a data bag).
+- **When NOT to use**: Two or three states with rare transitions are fine as an `enum` + guarded methods — a state hierarchy earns its cost only when the transition matrix is large or growing. If transitions must be enforced for *external* callers (a real order workflow), also persist and validate the state in the database — the pattern governs in-memory behavior, not storage integrity.
+
 ---
 
-## 8. Specification Pattern
+## 9. Specification Pattern
 
 ### Problem & Naive Approach
 Domain filtering criteria (e.g. "Customer is adult, has active subscription, and no overdue balances") become duplicated across UI controllers, database queries, and batch jobs.
@@ -189,9 +241,14 @@ boolean eligible = activePremium.isSatisfiedBy(product);
 ```
 In Spring Data JPA, `org.springframework.data.jpa.domain.Specification` leverages this pattern to construct dynamic Hibernate Criteria queries without SQL injection risk.
 
+### Trade-offs & When NOT to use
+- **Pros**: Each rule is a named, unit-testable object; composing `and`/`or`/`not` builds new criteria without new code; the same rule can drive in-memory filtering and JPA queries.
+- **Cons**: One class per rule explodes class count; deeply composed specs produce queries whose generated SQL is hard to predict and tune; specs that only ever run one combination pay abstraction cost for flexibility they never use.
+- **When NOT to use**: A single fixed predicate is clearer as a method (`isEligible()`) or a named JPA query. Do not build a specification framework for two criteria applied once — and do not use JPA `Specification` for queries that must be audited or hand-tuned SQL; that abstraction trades control for convenience.
+
 ---
 
-## 9. Template Method Pattern
+## 10. Template Method Pattern
 
 ### Problem & Naive Approach
 Multiple algorithms share identical operational skeletons (e.g. initialize transaction $\to$ execute operation $\to$ commit $\to$ log metrics) with only minor variations in the execution step. Duplicating the boilerplate leads to forgotten log lines or mismatched transaction commit calls.
@@ -212,6 +269,35 @@ public abstract class DataMigrator {
 }
 ```
 *Contrast with Strategy*: Template Method uses **inheritance** (fixed compile-time skeleton), whereas Strategy uses **composition** (interchangeable runtime behaviors).
+
+### Trade-offs & When NOT to use
+- **Pros**: The invariant skeleton (ordering, transaction boundaries, resource cleanup) is written once and enforced; subclasses cannot accidentally reorder or skip steps.
+- **Cons**: Inheritance is rigid — a subclass gets exactly the base's contract and nothing else; behavioral variance that crosses method boundaries cannot be expressed; deep hierarchies become hard to refactor.
+- **When NOT to use**: If the variable step needs to change at runtime or be combined differently per caller, use Strategy/composition — Spring's own `JdbcTemplate`/`RestTemplate` style (callback interfaces passed in, not subclassed) is the more flexible direction for most cases. Prefer composition unless the skeleton itself is the reusable asset.
+
+---
+
+## 11. Observer Pattern
+
+### Problem & Naive Approach
+One component must notify many others that something happened — an order placed triggers email, audit, analytics, and cache invalidation. The naive approach hard-codes every call inside the publisher (`orderService.email(); orderService.audit(); ...`), so each new reaction edits the publisher and couples it to every subscriber's interface.
+
+### Pattern Solution
+The **Observer Pattern** inverts the wiring: the publisher emits an event and interested observers subscribe independently. Spring implements it with `ApplicationEventPublisher` / `@EventListener` — see [Internals](#3-the-observer-pattern-applicationeventmulticaster) for the dispatch mechanics.
+
+```java
+// Publisher knows nothing about its subscribers
+publisher.publishEvent(new OrderPlacedEvent(orderId));
+
+// Each reaction is an independent subscriber
+@EventListener
+public void sendConfirmation(OrderPlacedEvent e) { ... }
+```
+
+### Trade-offs & When NOT to use
+- **Pros**: Publisher/subscriber are fully decoupled; adding a reaction is a new listener, not an edit; subscribers can be `@Async` or `@TransactionalEventListener`-scoped independently.
+- **Cons**: Event flow becomes implicit — you cannot read the call chain top-to-bottom, debugging requires tracing listener registration, and event ordering between listeners is not guaranteed.
+- **When NOT to use**: If there is exactly one reaction that must run in the same transaction and is part of the operation's correctness, call it directly — an event adds indirection without buying decoupling. Avoid events for request/response needs (`@EventListener` has no return value) and for anything where losing the event silently breaks a business invariant — events are fire-and-forget by default.
 
 
 ## Internals
@@ -328,3 +414,13 @@ flowchart LR
 
 1. **Servlet Filter Chain (`FilterChain`)**: Low-level HTTP envelope handling (security headers, CORS, TLS termination).
 2. **Spring MVC HandlerInterceptor (`preHandle`, `postHandle`, `afterCompletion`)**: Application-level cross-cutting logic with full access to the resolved handler method metadata (`HandlerMethod`).
+
+## Related
+
+- [Design Patterns module overview](index.md)
+- [Interview questions](questions.md)
+- [Code review exercises](code-review.md)
+- [Solutions](solutions.md)
+- [Tests](tests.md)
+- [Production scenarios](production.md)
+- [Exercises](exercises.md)

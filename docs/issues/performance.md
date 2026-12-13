@@ -341,6 +341,20 @@ and batch writes via pipelining; if strict atomicity is needed, restructure the 
 
 **Appears in:** [Redis — slow Redis operations](../topics/redis/code-review.md#slow-redis-operations)
 
+### New LLM Client Constructed per Request
+
+**Type:** Resource leak issue · **Severity:** Medium · **Difficulty:** Intermediate
+
+**Track:** `ai-apps` · **Technology:** HTTP client lifecycle · **Interview frequency:** Medium · **Production impact:** Medium
+
+Building a `ChatClient`/`OpenAiChatModel` inside a request path allocates HTTP machinery per
+call — connection pools, buffers, and TLS setup paid on every request. Model clients are
+expensive and thread-safe; build once, inject, reuse.
+
+**Appears in:** [LLM Integration — Naive ChatClient service](../tracks/ai-apps/llm-integration/code-review.md#review-target-1-naive-chatclient-service)
+
+
+
 ## Related
 
 - [Issue catalogue](index.md)
