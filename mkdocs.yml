@@ -551,6 +551,116 @@ nav:
               - Tests: tracks/ai-apps/ai-system-design/tests.md
               - Production: tracks/ai-apps/ai-system-design/production.md
               - Exercises: tracks/ai-apps/ai-system-design/exercises.md
+      - AI-Augmented Dev:
+          - Overview: tracks/ai-augmented-dev/index.md
+          - Prompting for Code:
+              - Overview: tracks/ai-augmented-dev/prompting-for-code/index.md
+              - Concepts: tracks/ai-augmented-dev/prompting-for-code/concepts.md
+              - Interview Questions: tracks/ai-augmented-dev/prompting-for-code/questions.md
+              - Code Review: tracks/ai-augmented-dev/prompting-for-code/code-review.md
+              - Solutions: tracks/ai-augmented-dev/prompting-for-code/solutions.md
+              - Tests: tracks/ai-augmented-dev/prompting-for-code/tests.md
+              - Production: tracks/ai-augmented-dev/prompting-for-code/production.md
+              - Exercises: tracks/ai-augmented-dev/prompting-for-code/exercises.md
+          - Task Decomposition:
+              - Overview: tracks/ai-augmented-dev/task-decomposition/index.md
+              - Concepts: tracks/ai-augmented-dev/task-decomposition/concepts.md
+              - Interview Questions: tracks/ai-augmented-dev/task-decomposition/questions.md
+              - Code Review: tracks/ai-augmented-dev/task-decomposition/code-review.md
+              - Solutions: tracks/ai-augmented-dev/task-decomposition/solutions.md
+              - Tests: tracks/ai-augmented-dev/task-decomposition/tests.md
+              - Production: tracks/ai-augmented-dev/task-decomposition/production.md
+              - Exercises: tracks/ai-augmented-dev/task-decomposition/exercises.md
+          - Agent Context:
+              - Overview: tracks/ai-augmented-dev/agent-context/index.md
+              - Concepts: tracks/ai-augmented-dev/agent-context/concepts.md
+              - Interview Questions: tracks/ai-augmented-dev/agent-context/questions.md
+              - Code Review: tracks/ai-augmented-dev/agent-context/code-review.md
+              - Solutions: tracks/ai-augmented-dev/agent-context/solutions.md
+              - Tests: tracks/ai-augmented-dev/agent-context/tests.md
+              - Production: tracks/ai-augmented-dev/agent-context/production.md
+              - Exercises: tracks/ai-augmented-dev/agent-context/exercises.md
+          - Agentic Workflows:
+              - Overview: tracks/ai-augmented-dev/agentic-workflows/index.md
+              - Concepts: tracks/ai-augmented-dev/agentic-workflows/concepts.md
+              - Interview Questions: tracks/ai-augmented-dev/agentic-workflows/questions.md
+              - Code Review: tracks/ai-augmented-dev/agentic-workflows/code-review.md
+              - Solutions: tracks/ai-augmented-dev/agentic-workflows/solutions.md
+              - Tests: tracks/ai-augmented-dev/agentic-workflows/tests.md
+              - Production: tracks/ai-augmented-dev/agentic-workflows/production.md
+              - Exercises: tracks/ai-augmented-dev/agentic-workflows/exercises.md
+          - Supervising Autonomy:
+              - Overview: tracks/ai-augmented-dev/supervising-autonomy/index.md
+              - Concepts: tracks/ai-augmented-dev/supervising-autonomy/concepts.md
+              - Interview Questions: tracks/ai-augmented-dev/supervising-autonomy/questions.md
+              - Code Review: tracks/ai-augmented-dev/supervising-autonomy/code-review.md
+              - Solutions: tracks/ai-augmented-dev/supervising-autonomy/solutions.md
+              - Tests: tracks/ai-augmented-dev/supervising-autonomy/tests.md
+              - Production: tracks/ai-augmented-dev/supervising-autonomy/production.md
+              - Exercises: tracks/ai-augmented-dev/supervising-autonomy/exercises.md
+          - Reviewing AI Code:
+              - Overview: tracks/ai-augmented-dev/reviewing-ai-code/index.md
+              - Concepts: tracks/ai-augmented-dev/reviewing-ai-code/concepts.md
+              - Interview Questions: tracks/ai-augmented-dev/reviewing-ai-code/questions.md
+              - Code Review: tracks/ai-augmented-dev/reviewing-ai-code/code-review.md
+              - Solutions: tracks/ai-augmented-dev/reviewing-ai-code/solutions.md
+              - Tests: tracks/ai-augmented-dev/reviewing-ai-code/tests.md
+              - Production: tracks/ai-augmented-dev/reviewing-ai-code/production.md
+              - Exercises: tracks/ai-augmented-dev/reviewing-ai-code/exercises.md
+          - Testing AI Code:
+              - Overview: tracks/ai-augmented-dev/testing-ai-code/index.md
+              - Concepts: tracks/ai-augmented-dev/testing-ai-code/concepts.md
+              - Interview Questions: tracks/ai-augmented-dev/testing-ai-code/questions.md
+              - Code Review: tracks/ai-augmented-dev/testing-ai-code/code-review.md
+              - Solutions: tracks/ai-augmented-dev/testing-ai-code/solutions.md
+              - Tests: tracks/ai-augmented-dev/testing-ai-code/tests.md
+              - Production: tracks/ai-augmented-dev/testing-ai-code/production.md
+              - Exercises: tracks/ai-augmented-dev/testing-ai-code/exercises.md
+          - AI-Assisted Debugging:
+              - Overview: tracks/ai-augmented-dev/ai-assisted-debugging/index.md
+              - Concepts: tracks/ai-augmented-dev/ai-assisted-debugging/concepts.md
+              - Interview Questions: tracks/ai-augmented-dev/ai-assisted-debugging/questions.md
+              - Code Review: tracks/ai-augmented-dev/ai-assisted-debugging/code-review.md
+              - Solutions: tracks/ai-augmented-dev/ai-assisted-debugging/solutions.md
+              - Tests: tracks/ai-augmented-dev/ai-assisted-debugging/tests.md
+              - Production: tracks/ai-augmented-dev/ai-assisted-debugging/production.md
+              - Exercises: tracks/ai-augmented-dev/ai-assisted-debugging/exercises.md
+          - AI-Assisted Review:
+              - Overview: tracks/ai-augmented-dev/ai-assisted-review/index.md
+              - Concepts: tracks/ai-augmented-dev/ai-assisted-review/concepts.md
+              - Interview Questions: tracks/ai-augmented-dev/ai-assisted-review/questions.md
+              - Code Review: tracks/ai-augmented-dev/ai-assisted-review/code-review.md
+              - Solutions: tracks/ai-augmented-dev/ai-assisted-review/solutions.md
+              - Tests: tracks/ai-augmented-dev/ai-assisted-review/tests.md
+              - Production: tracks/ai-augmented-dev/ai-assisted-review/production.md
+              - Exercises: tracks/ai-augmented-dev/ai-assisted-review/exercises.md
+          - Agent Security & Secrets:
+              - Overview: tracks/ai-augmented-dev/agent-security-secrets/index.md
+              - Concepts: tracks/ai-augmented-dev/agent-security-secrets/concepts.md
+              - Interview Questions: tracks/ai-augmented-dev/agent-security-secrets/questions.md
+              - Code Review: tracks/ai-augmented-dev/agent-security-secrets/code-review.md
+              - Solutions: tracks/ai-augmented-dev/agent-security-secrets/solutions.md
+              - Tests: tracks/ai-augmented-dev/agent-security-secrets/tests.md
+              - Production: tracks/ai-augmented-dev/agent-security-secrets/production.md
+              - Exercises: tracks/ai-augmented-dev/agent-security-secrets/exercises.md
+          - Measuring Effectiveness:
+              - Overview: tracks/ai-augmented-dev/measuring-effectiveness/index.md
+              - Concepts: tracks/ai-augmented-dev/measuring-effectiveness/concepts.md
+              - Interview Questions: tracks/ai-augmented-dev/measuring-effectiveness/questions.md
+              - Code Review: tracks/ai-augmented-dev/measuring-effectiveness/code-review.md
+              - Solutions: tracks/ai-augmented-dev/measuring-effectiveness/solutions.md
+              - Tests: tracks/ai-augmented-dev/measuring-effectiveness/tests.md
+              - Production: tracks/ai-augmented-dev/measuring-effectiveness/production.md
+              - Exercises: tracks/ai-augmented-dev/measuring-effectiveness/exercises.md
+          - Team AI Practices:
+              - Overview: tracks/ai-augmented-dev/team-ai-practices/index.md
+              - Concepts: tracks/ai-augmented-dev/team-ai-practices/concepts.md
+              - Interview Questions: tracks/ai-augmented-dev/team-ai-practices/questions.md
+              - Code Review: tracks/ai-augmented-dev/team-ai-practices/code-review.md
+              - Solutions: tracks/ai-augmented-dev/team-ai-practices/solutions.md
+              - Tests: tracks/ai-augmented-dev/team-ai-practices/tests.md
+              - Production: tracks/ai-augmented-dev/team-ai-practices/production.md
+              - Exercises: tracks/ai-augmented-dev/team-ai-practices/exercises.md
       - AI Engineering:
           - Overview: tracks/ai-engineering/index.md
           - ML & Deep Learning: tracks/ai-engineering/ml-deep-learning/index.md
