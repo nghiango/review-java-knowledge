@@ -6,4 +6,9 @@ site/
 .idea/
 .vscode/
 *.iml
+**/build-logic/build/
+**/build-logic/bin/
+**/build-logic/.gradle/
+**/*.class
 .DS_Store
+**/bin/
