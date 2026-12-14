@@ -4,6 +4,18 @@
 
 ## Documentation follow-up
 
+Expanded concurrency interview coverage with a 22-heading before/current matrix and eight
+focused Q&As (Q31–Q38), each with a dedicated executable example: coordination failure lifecycles,
+queue admission, future failure/deadline policy, AQS conditions, liveness/fairness, virtual-thread
+admission, per-key metrics consistency, and monitor contracts. Clarified related answers on JMM,
+CAS/hardware, future composition, preview API scope, and true versus false sharing. Existing global
+question snippets include the additions automatically; study checklist updated. Verified JDK 21
+example compilation and execution of all eight new classes, module unit-test task, broken-example
+compilation, and strict MkDocs build. Integration-test task has no sources. Existing older-demo
+formatting blockers listed below remain; full-repository and track verification were not run.
+Examples assert API outcomes, not scheduler fairness, preview API execution, hardware layout,
+or benchmark speedups.
+
 Expanded concurrency exercises from two to eleven with a 22-heading current-coverage matrix.
 Moved the pasted SPSC buffer and token-bucket answers into compiled source, validated their
 contracts, and added 29 fast reference tests for ordering/refill, publication/process isolation,

@@ -2,6 +2,46 @@
 
 Four levels of interview questions covering memory consistency, synchronization primitives, thread pools, asynchronous pipelines, deadlock prevention, and modern Java 21 virtual threads.
 
+## Concept coverage map
+
+All **22 mapped substantive concept headings** are now **Covered** at interview level.
+Eight focused additions ([Q31](#q31)–[Q38](#q38)) fill mechanism gaps and strengthen operational
+reasoning. Related headings may share a question; this does not certify every API overload or
+personal study progress. Structural headings inherit their topic's mapping.
+
+**Covered** = a focused question addresses the concept; **Partial** = only a broad answer,
+follow-up, or incomplete mechanism; **Missing** = no focused treatment. **Before** records the
+pre-expansion question audit; **Current status** reflects the linked questions now. Practice Q&A
+remains supplementary; its legacy formatting is not certified by this map. Preview APIs and
+hardware/scheduler internals are explained with explicit limits, not claimed as executed proofs.
+
+??? note "Expand the concept-to-question matrix"
+
+    | Concept subsection | Before | Current status | Question to study now |
+    |---|---|---|---|
+    | [Processes vs Threads](concepts.md#1-processes-vs-threads) | Covered | Covered | [Process/thread isolation](#what-is-the-difference-between-a-process-and-a-thread-in-java) |
+    | [Core Concurrency Hazards](concepts.md#2-core-concurrency-hazards) | Covered | Covered | [Race/data-race/atomicity](#what-is-the-difference-between-a-race-condition-a-data-race-and-an-atomicity-violation) |
+    | [JMM & Happens-Before](concepts.md#3-java-memory-model-jmm-happens-before) | Covered | Covered | [Happens-before rules](#what-is-the-java-memory-model-jmm-happens-before-relationship-and-what-are-its-primary-rules) |
+    | [Synchronization & Lock-Free Primitives](concepts.md#4-synchronization-lock-free-primitives) | Covered | Covered | [Atomics/ABA](#how-do-atomic-variables-and-compare-and-swap-cas-work-and-how-is-the-aba-problem-prevented), [optimistic reads](#how-does-stampedlock-improve-read-performance-over-reentrantreadwritelock), [condition protocol](#q34) |
+    | [Deadlock, Livelock & Starvation](concepts.md#5-deadlock-livelock-starvation) | Partial | Covered | [Liveness diagnosis and bounded outcomes](#q35) |
+    | [Deadlock — problem and fix](concepts.md#deadlock-problem-and-fix) | Covered | Covered | [Coffman conditions](#what-are-the-four-coffman-conditions-for-deadlock-and-how-are-they-prevented) |
+    | [Livelock — problem and fix](concepts.md#livelock-problem-and-fix) | Partial | Covered | [Retry symmetry and progress](#q35) |
+    | [Starvation — problem and fix](concepts.md#starvation-problem-and-fix) | Partial | Covered | [Fairness versus scheduling](#q35) |
+    | [Coordination Utilities](concepts.md#6-coordination-utilities) | Partial | Covered | [Barrier/phaser/exchanger lifecycle](#q31) and [resource permits](#q36) |
+    | [Thread Pools & Executors](concepts.md#7-thread-pools-executors) | Covered | Covered | [Executor parameters/rejection](#what-are-the-core-parameters-of-threadpoolexecutor-and-how-do-its-4-rejection-policies-work), [admission](#q36) |
+    | [Rejection Policies](concepts.md#rejection-policies) | Covered | Covered | [Four policies](#what-are-the-core-parameters-of-threadpoolexecutor-and-how-do-its-4-rejection-policies-work) and [saturation](#q32) |
+    | [BlockingQueue flavors](concepts.md#blockingqueue-flavors-the-queue-choice-changes-pool-semantics) | Missing | Covered | [Queue/pool interaction](#q32) |
+    | [Asynchronous Pipelines](concepts.md#8-asynchronous-pipelines-with-completablefuture) | Covered | Covered | [Composition](#how-do-thenapply-thencompose-and-thencombine-differ-in-completablefuture) and [failure/deadline policy](#q33) |
+    | [Error handling](concepts.md#error-handling-required-by-curriculum-frequently-forgotten) | Partial | Covered | [Recovery versus observation](#q33) |
+    | [Virtual Threads & Structured Concurrency](concepts.md#9-virtual-threads-structured-concurrency-java-21) | Covered | Covered | [Virtual execution/pinning](#how-do-java-21-virtual-threads-work-and-what-causes-carrier-thread-pinning), [structured ownership](#what-is-structured-concurrency-and-how-does-it-prevent-thread-leaks-during-subtask-failure), [admission](#q36) |
+    | [Bounded vs Unbounded Concurrency](concepts.md#10-bounded-vs-unbounded-concurrency-senior-view) | Partial | Covered | [Finite admission versus active-call permits](#q36) |
+    | [Intrinsic Monitors & Object Headers](concepts.md#1-intrinsic-monitors-object-headers) | Partial | Covered | [Monitor ownership and implementation limits](#q38) |
+    | [AQS Architecture](concepts.md#2-abstractqueuedsynchronizer-aqs-architecture) | Missing | Covered | [State, condition queues, and parking](#q34) |
+    | [Lock-Free CAS & Hardware Primitives](concepts.md#3-lock-free-cas-hardware-primitives) | Covered | Covered | [CAS/ABA](#how-do-atomic-variables-and-compare-and-swap-cas-work-and-how-is-the-aba-problem-prevented) and [contention versus false sharing](#why-does-longadder-outperform-atomiclong-under-high-write-contention-across-multiple-cpu-sockets) |
+    | [ConcurrentHashMap Internals](concepts.md#4-concurrenthashmap-internals) | Covered | Covered | [Map internals](#how-is-concurrenthashmap-implemented-internally-in-modern-java) and [per-key consistency](#q37) |
+    | [ForkJoinPool & Work-Stealing](concepts.md#5-forkjoinpool-work-stealing) | Covered | Covered | [Work-stealing versus executor queues](#how-does-forkjoinpool-work-stealing-differ-from-standard-threadpoolexecutor-task-scheduling) |
+    | [VT Scheduler & Continuations](concepts.md#6-java-21-virtual-thread-scheduler-continuation-mechanism) | Covered | Covered | [Carriers and unmounting](#how-do-java-21-virtual-threads-work-and-what-causes-carrier-thread-pinning) and [resource limits](#q36) |
+
 <!-- --8<-- [start:basic] -->
 ## Basic
 
@@ -48,7 +88,7 @@ Four levels of interview questions covering memory consistency, synchronization 
 ### What does the `volatile` keyword guarantee in Java, and what does it NOT guarantee?
 
 ??? question "Reveal answer"
-    - **Guaranteed**: Visibility and memory ordering. Writes to a `volatile` variable are immediately flushed to main memory and establish a happens-before relationship with subsequent reads by other threads. The compiler and CPU are prevented from reordering volatile accesses across memory barriers.
+    - **Guaranteed**: Visibility and ordering defined by the JMM: a volatile write happens-before subsequent reads of that variable. Earlier payload writes are published through that edge; this is not a portable promise to flush all CPU caches to RAM.
     - **NOT Guaranteed**: Atomicity for compound operations (such as `count++`, `i = i + 1`, or check-then-act sequences).
 
     ??? example "Example"
@@ -133,9 +173,9 @@ Four levels of interview questions covering memory consistency, synchronization 
 ### How do atomic variables and Compare-And-Swap (CAS) work, and how is the ABA problem prevented?
 
 ??? question "Reveal answer"
-    Atomic classes (`AtomicInteger`, `AtomicReference`) rely on CPU-level atomic instructions (`CMPXCHG`) to update memory without locking. The CPU compares the current memory value with an expected value; if equal, it swaps in the new value atomically.
-    
-    The **ABA problem** occurs when value $A$ changes to $B$ and back to $A$, causing a naive CAS check to succeed despite intermediate state changes. In Java, `AtomicStampedReference` solves this by pairing the reference with an integer version stamp.
+    Atomic classes expose compare-and-set: update only if the observed value/reference still matches the expectation. Generated instructions depend on the CPU/JVM; x86 CMPXCHG is not a portable Java requirement.
+
+    The **ABA problem** matters when $A \to B \to A$ invalidates a protocol despite matching identity. `AtomicStampedReference` compares a reference and version together; correct version management is required, and a finite stamp can wrap. Retrying CAS does not guarantee per-thread fairness.
 
     ??? example "Example"
         ```java
@@ -148,7 +188,7 @@ Four levels of interview questions covering memory consistency, synchronization 
     `ReentrantLock` provides advanced synchronization capabilities:
     1. **Timed and Polled Acquisition**: `tryLock(timeout, unit)` prevents indefinite deadlock waiting.
     2. **Interruptible Locking**: `lockInterruptibly()` responds immediately to interruption while waiting.
-    3. **Fairness**: Can enforce FIFO ordering for waiting threads.
+    3. **Fairness**: A fair lock favors queued waiters under its contract; untimed tryLock can barge and OS scheduling is not guaranteed.
     4. **Multiple Condition Variables**: Supports multiple `Condition` objects (`await()` / `signal()`) per lock rather than a single wait set.
 
     ??? example "Example"
@@ -214,9 +254,9 @@ Four levels of interview questions covering memory consistency, synchronization 
 ### How do `thenApply`, `thenCompose`, and `thenCombine` differ in `CompletableFuture`?
 
 ??? question "Reveal answer"
-    - `thenApply(fn)`: Synchronous mapping transformation ($T \to U$).
-    - `thenCompose(fn)`: Asynchronous monadic flattening ($T \to CompletableFuture<U>$), preventing nested `CompletableFuture<CompletableFuture<U>>`.
-    - `thenCombine(other, biFn)`: Runs two independent futures in parallel and combines their results ($T, U \to V$).
+    - `thenApply(fn)`: Maps a successful result ($T \to U$); a non-async continuation may run on a completing/calling thread.
+    - `thenCompose(fn)`: Flattens a dependent stage ($T \to CompletableFuture<U>$); it does not itself promise a new thread or parallel execution.
+    - `thenCombine(other, biFn)`: Combines two successful results ($T, U \to V$); the operations must already have been started to overlap. Async variants use their executor/default execution facility.
 
     ??? example "Example"
         ```java
@@ -227,11 +267,11 @@ Four levels of interview questions covering memory consistency, synchronization 
 
 ??? question "Reveal answer"
 
-    **Short Answer:** Structured concurrency treats concurrent tasks executed in different threads as a single atomic unit of work, ensuring subtask lifetimes are strictly bounded by lexical code blocks and cancelling orphan sibling tasks when any subtask fails.
+    **Short Answer:** Structured concurrency gives related subtasks an owner and a nested lifetime, with an explicit join/failure policy. It is not an atomic business transaction and does not roll back side effects.
 
-    **Internal Mechanism:** With structured task scopes (e.g. `StructuredTaskScope.ShutdownOnFailure`), failure of a child task automatically triggers cancellation (interruption) of all other concurrent children in the scope, ensuring no rogue background threads outlive the enclosing method.
+    **Internal Mechanism:** Java 21's preview `StructuredTaskScope.ShutdownOnFailure` requests sibling shutdown on a failed child. Joining/closing the owned scope coordinates lifetimes, but cancellation is cooperative: a child that ignores interruption can delay exit. The owner still needs a deadline, failure propagation, and client timeouts. API shape changes across JDK previews.
 
-    **Common Mistake:** Spawning unbounded uncoordinated threads using `CompletableFuture.runAsync` or `executor.submit` without cancellation handles, leaving orphaned threads running and leaking database connections or CPU cycles after a request times out. [Concepts](/topics/concurrency/concepts.md#7-java-21-virtual-threads-structured-concurrency)
+    **Common Mistake:** Treating `CompletableFuture.allOf` or `thenCombine` as an automatic fail-fast sibling-cancellation scope. The existing example below demonstrates successful future composition using stable APIs; it does **not** execute StructuredTaskScope or test cancellation. [The lifecycle exercise](/topics/concurrency/exercises.md#exercise-9) provides tested stable-API cancellation plus an explicitly unexecuted preview migration design. [Concepts](/topics/concurrency/concepts.md#9-virtual-threads-structured-concurrency-java-21).
 
     ??? example "Example"
 
@@ -243,17 +283,273 @@ Four levels of interview questions covering memory consistency, synchronization 
 
 ??? question "Reveal answer"
 
-    **Short Answer:** `VarHandle` offers fine-grained control over hardware memory barriers: `plain` has no memory fences; `opaque` guarantees coherence without ordering; `acquire/release` enforces one-way ordering; `volatile` enforces bidirectional global memory fences.
+    **Short Answer:** VarHandle exposes memory-ordering semantics, not portable machine-instruction recipes. Plain follows ordinary-field rules; opaque adds coherent access ordering for that variable; acquire/release supports directional publication; volatile adds the stronger volatile ordering contract.
 
-    **Internal Mechanism:** `setRelease` prevents prior memory writes from being reordered after the store; `getAcquire` prevents subsequent memory reads from being reordered before the load. This allows lock-free message passing with significantly fewer CPU pipeline stalls than full volatile barriers.
+    **Internal Mechanism:** A release store orders earlier actions before publication; a matching acquire read that observes it orders later actions after observation. Correct publication needs both sides and the appropriate observed value. Exact barriers and performance depend on the JVM/architecture.
 
-    **Common Mistake:** Using full volatile reads and writes when only unidirectional one-way release/acquire synchronization is required, incurring unnecessary memory bus invalidation on ARM/x86 architectures. [Concepts](/topics/concurrency/concepts.md#3-java-memory-model-jmm-happens-before)
+    **Common Mistake:** Weakening access modes without a complete ownership/publication argument, or assuming release/acquire is always faster. Start with a correct volatile/atomic protocol and measure before optimizing. [Concepts](/topics/concurrency/concepts.md#3-java-memory-model-jmm-happens-before).
 
     ??? example "Example"
 
         ```java
         --8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/questions/Q25VarHandleAccessModesExample.java"
         ```
+
+### A batch worker disappears between rounds: how do latch, barrier, phaser, and exchanger failure rules differ? { #q31 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** CountDownLatch counts one-shot events; CyclicBarrier rendezvous has fixed
+    parties per generation; Phaser tracks phases with dynamic registration; Exchanger swaps values
+    between two partners. A missing participant needs an explicit timeout/cancellation policy.
+
+    **Internal Mechanism:** A latch does not reset after zero. A barrier action runs once per
+    completed generation; interrupt, timeout, or reset can break a generation for other waiters.
+    A worker exception outside await does **not** by itself notify the barrier. Phaser workers must
+    arrive/deregister on their owned lifecycle paths; use arrive plus awaitAdvanceInterruptibly
+    for deadline-aware waits, and forceTermination when the owner abandons the group. Exchanger
+    transfers partner values at a rendezvous; a timed-out exchange does not silently hand off data.
+    Semaphore is different: it counts resource slots and requires release only after acquisition.
+
+    **Common Mistake:** Treating every synchronizer as a resettable latch, losing a phaser party
+    during failure, or relying on a vanished worker to break a barrier. Always bound waits and
+    propagate worker exceptions to the owner. Resetting live participants without a generation
+    protocol can mix unrelated batches. The example asserts two barrier rounds, worker deregistration,
+    a two-party exchange, and explicit missing-party outcomes; it does not prove scheduler fairness.
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/questions/Q31CoordinationLifecycleExample.java"
+        ```
+
+    **Links:** [Coordination concepts](/topics/concurrency/concepts.md#6-coordination-utilities) ·
+    [Rendezvous exercises](/topics/concurrency/exercises.md#exercise-6) · [Permit admission](#q36).
+
+### Why can changing only an executor's queue change worker growth, rejection, and memory use? { #q32 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** ThreadPoolExecutor grows to core size, then tries to enqueue, then grows
+    toward max only when enqueue fails, then rejects. Queue choice is therefore part of capacity
+    and overload policy, not just an implementation detail.
+
+    **Internal Mechanism:** An effectively unbounded LinkedBlockingQueue normally prevents growth
+    past core and turns overload into retained work/latency. ArrayBlockingQueue has finite capacity.
+    SynchronousQueue holds no tasks and needs a direct handoff, often forcing growth/rejection sooner.
+    PriorityBlockingQueue orders waiting work but is unbounded by default; lower-priority work can
+    starve. ScheduledThreadPoolExecutor has a delayed queue; cancel removal needs an explicit policy.
+    Priority does not preempt already-running tasks. The example holds one admitted task behind a
+    latch, fills a bounded slot, forces rejection, then drains and removes a cancelled delayed task.
+
+    **Common Mistake:** Assuming maxPoolSize caps the total queued work or that CallerRuns always
+    guarantees delivery. CallerRuns can block an event loop or run while the caller holds a lock;
+    after shutdown its standard handler discards. Discard/DiscardOldest can leave a submitted Future
+    incomplete forever unless the application explicitly completes/cancels dropped work. Choose a
+    documented rejection response and observe queue wait, depth, expired work, and rejection rate.
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/questions/Q32QueueAdmissionExample.java"
+        ```
+
+    **Links:** [Queue flavors](/topics/concurrency/concepts.md#blockingqueue-flavors-the-queue-choice-changes-pool-semantics) ·
+    [Unbounded-thread review](/topics/concurrency/code-review.md#unbounded-thread-creation) ·
+    [Bounded executor fix](/topics/concurrency/solutions.md#bounded-executor-job-processor).
+
+### When should a CompletableFuture pipeline recover, observe, time out, or cancel its underlying work? { #q33 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** exceptionally recovers failures; handle transforms either outcome;
+    whenComplete observes an outcome and normally preserves it. A future deadline controls what
+    the caller waits for, not whether a supplier, socket, or database operation has stopped.
+
+    **Internal Mechanism:** Exceptions thrown by stages are captured in dependent futures. join
+    surfaces CompletionException; get commonly wraps failures in ExecutionException. Inspect causes
+    and cancellation separately rather than assuming every callback sees identical wrappers.
+    An observer that throws can fail its dependent stage, so whenComplete is not a harmless recovery
+    stage. orTimeout and completeOnTimeout complete the target future; use copy when callers need
+    separate deadline views. The example times out a copy, then completes the original successfully,
+    demonstrating lifecycle separation without starting any real I/O.
+
+    **Common Mistake:** Assuming allOf cancels siblings or fails fast as soon as one dependency
+    fails, or assuming CompletableFuture.cancel(true) interrupts its supplier. Configure transport
+    timeouts and pass the remaining end-to-end budget to clients. Own task handles and cooperative
+    cancellation when necessary; late results must not mutate abandoned request state. Typed
+    unavailable results may be safer than fabricated zero prices. Recovery changes business meaning,
+    so classify eligible failures rather than swallowing all exceptions.
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/questions/Q33FutureFailureExample.java"
+        ```
+
+    **Links:** [Failure APIs](/topics/concurrency/concepts.md#error-handling-required-by-curriculum-frequently-forgotten) ·
+    [Unhandled-join review](/topics/concurrency/code-review.md#completablefuture-unhandled-join) ·
+    [Service solutions](/topics/concurrency/solutions.md) · [Deadline exercise](/topics/concurrency/exercises.md#exercise-8).
+
+### How does AQS coordinate state, parked waiters, and Condition signalling without granting a lock immediately? { #q34 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** AbstractQueuedSynchronizer separates a synchronizer's state policy from
+    queued waiting. A Condition has its own wait protocol: await releases the associated lock;
+    signal makes a waiter eligible to compete again; await returns only after lock reacquisition.
+
+    **Internal Mechanism:** AQS subclasses define exclusive/shared state acquisition and release.
+    ReentrantLock uses state for hold count/ownership; semaphore state represents permits; latch
+    state counts remaining events. Contended acquisition uses queued waiters and parking/unparking,
+    with state rechecks because a wake-up is not ownership. Condition waiting releases the full
+    reentrant hold and reacquires it before returning/throwing as specified. Signalled waiters move
+    toward synchronization-queue acquisition while the signalling thread still owns the lock.
+    Exact queue-node fields and wake-up mechanics are JDK implementation details, not API promises.
+
+    **Common Mistake:** Using if instead of while around a predicate, signalling without holding
+    the associated lock, or assuming park cannot return spuriously. Protect both predicate and
+    payload with the same protocol, use interruptible/deadline-aware waits, and unlock in finally.
+    The example coordinates entry into await and checks publication/reacquisition; it cannot inspect
+    or prove internal AQS node layout, FIFO scheduling, or absence of every possible starvation case.
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/questions/Q34ConditionProtocolExample.java"
+        ```
+
+    **Links:** [AQS architecture](/topics/concurrency/concepts.md#2-abstractqueuedsynchronizer-aqs-architecture) ·
+    [Lock protocols](/topics/concurrency/exercises.md#exercise-5) · [Monitor contract](#q38).
+
+### Threads are active but requests do not finish: how do you distinguish livelock, starvation, and deadlock? { #q35 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Deadlock is a dependency cycle preventing progress; livelock is repeated
+    state changes/retries without useful completion; starvation denies one participant progress
+    while others may continue. CPU utilization alone cannot reliably distinguish them.
+
+    **Internal Mechanism:** Correlate completed work, retry counts, queue waits, owners, and repeated
+    stack samples. JVM deadlock detection covers some monitor/ownable-synchronizer cycles, not every
+    executor, database, or distributed dependency. Global ordering breaks circular wait for ordered
+    resources. Retrying symmetric tryLock failures can create livelock; bound attempts/deadlines,
+    release partial acquisitions, use jitter or a coordinator, and define a terminal failure response.
+    Fair ReentrantLock reduces barging under its contract, but untimed tryLock can barge and the OS
+    still controls scheduling. Fairness is not an unconditional deadline or throughput guarantee.
+
+    **Common Mistake:** Raising pool size, assigning thread priorities, or adding infinite jittered
+    retries instead of changing the dependency graph. A timeout must not leave partially applied
+    effects or leaked locks. The example forces another thread's timed acquisition to fail while
+    the owner holds the lock, then verifies cleanup; it deliberately does not create a permanent
+    deadlock or pretend one finite run proves universal starvation freedom.
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/questions/Q35BoundedLockAttemptExample.java"
+        ```
+
+    **Links:** [Liveness failures](/topics/concurrency/concepts.md#5-deadlock-livelock-starvation) ·
+    [Lock-order review](/topics/concurrency/code-review.md#lock-ordering-deadlock) ·
+    [Ordered-transfer fix](/topics/concurrency/solutions.md#deadlock-free-account-transfer).
+
+### If virtual threads are cheap, why bound admission separately from downstream concurrency? { #q36 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Virtual threads make many supported blocking waits cheaper; they do not
+    create database connections, CPU, memory, or API quota. A semaphore limits active resource users,
+    while admission limits total accepted work, including waiters and retained request payloads.
+
+    **Internal Mechanism:** Use one virtual thread per finite task and a timed semaphore around
+    scarce work; release only after acquisition and in finally. With an unbounded incoming stream,
+    two permits can coexist with 100,000 waiting tasks, so also bound the input queue/admission and
+    end-to-end lifetime. In a stable system Little's law relates average in-flight work to throughput
+    times average latency; it is a sizing check, not proof that downstream capacity is sufficient.
+    CPU-bound work still needs core/CPU-quota-aware parallelism. Spring's virtual-thread property
+    does not automatically impose those application resource limits or replace custom executors.
+
+    **Common Mistake:** Pooling virtual threads, treating a semaphore as a rate limiter, or assuming
+    Future cancellation proves the body has stopped. Use real client deadlines and cooperative
+    cancellation, then verify owned workers terminate. The finite example asserts virtual execution,
+    active-call limits, and permit restoration; it measures neither carrier migration nor a pinning
+    speedup. Java 21 pinning behavior must not be generalized to JDK 24+.
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/questions/Q36VirtualAdmissionExample.java"
+        ```
+
+    **Links:** [Bounds](/topics/concurrency/concepts.md#10-bounded-vs-unbounded-concurrency-senior-view) ·
+    [Lifecycle/cancellation exercise](/topics/concurrency/exercises.md#exercise-9) ·
+    [Unbounded executor review](/topics/concurrency/code-review.md#unbounded-thread-creation) ·
+    [Bounded fix](/topics/concurrency/solutions.md#bounded-executor-job-processor).
+
+### Does ConcurrentHashMap make a mutable value, a check-then-act workflow, or a multi-key snapshot atomic? { #q37 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** No. ConcurrentHashMap provides concurrent per-key operations and publication,
+    not arbitrary workflow transactions or automatic thread safety of stored mutable objects.
+    compute/merge can protect the per-key map update, not an unrelated later mutation.
+
+    **Internal Mechanism:** computeIfAbsent installs a safely published value; that value still
+    needs its own concurrency contract. The example uses LongAdder, not ArrayList, for shared updates.
+    Mapping functions should be short and non-blocking: colliding updates can coordinate on a bin,
+    and recursive/side-effectful map mutation can fail. Iteration and size observations under updates
+    are not a point-in-time multi-key snapshot. Modern OpenJDK combines CAS, bin coordination, and
+    cooperative resize; these details do not make every operation universally lock-free.
+
+    **Common Mistake:** Enforcing quotas with LongAdder.sum, calling remote services inside compute,
+    or racing clear/removal with exact accounting: writers may increment detached counters. Observe
+    exact totals after quiescence, use epochs/lifecycle exclusion for reset, and publish a single
+    immutable aggregate or use a shared lock/transaction for cross-key invariants. The example's
+    final total is exact only after all worker futures complete.
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/questions/Q37PerKeyMetricsExample.java"
+        ```
+
+    **Links:** [Map internals](/topics/concurrency/concepts.md#4-concurrenthashmap-internals) ·
+    [Lost-update review](/topics/concurrency/code-review.md#lost-update-on-shared-counter) ·
+    [Metrics fix](/topics/concurrency/solutions.md#lock-free-hit-counter-and-metrics).
+
+### Which monitor behaviors can bytecode and ownership checks prove, and which object-header claims are VM-specific? { #q38 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Instance synchronized methods lock this; static synchronized methods lock
+    the declaring Class object; blocks lock the evaluated object. Mutual exclusion, reentrancy,
+    monitor ownership, and unlock/lock visibility are contracts; Mark Word layouts are not.
+
+    **Internal Mechanism:** javap shows ACC_SYNCHRONIZED for synchronized methods and
+    monitorenter/monitorexit for blocks. The runtime releases the monitor on normal or exceptional
+    exit. wait temporarily releases the specified monitor and must reacquire it; it does not release
+    every other lock held by the thread. HotSpot may use different lightweight/inflated locking
+    representations depending on JDK/options/contention, so fixed header bits or stack-pointer
+    layouts cannot be inferred from Java source. AQS locks use a different Java-level protocol.
+
+    **Common Mistake:** Synchronizing related state on different objects, exposing this as a public
+    lock, or claiming synchronized always means an OS mutex transition. The example asserts ownership
+    and release, not header inflation or generated native instructions. Use runtime-specific profiling
+    for performance claims and keep slow calls outside critical sections when possible.
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/questions/Q38MonitorOwnershipExample.java"
+        ```
+
+        ```bash
+        javap -c -v -p -classpath modules/03-concurrency/build/classes/java/examples lab.concurrency.questions.Q38MonitorOwnershipExample
+        ```
+
+    **Links:** [Monitor internals](/topics/concurrency/concepts.md#1-intrinsic-monitors-object-headers) ·
+    [Condition protocol](#q34) · [Lock-order fix](/topics/concurrency/solutions.md#deadlock-free-account-transfer).
 
 <!-- --8<-- [end:intermediate] -->
 
@@ -269,7 +565,7 @@ Four levels of interview questions covering memory consistency, synchronization 
     3. **No Preemption**: Resources cannot be forcibly taken away.
     4. **Circular Wait**: A closed chain of threads exists where each waits for a resource held by the next.
 
-    Prevention strategies include enforcing a **strict canonical global lock order** across all resources (breaking Circular Wait) or using timed `tryLock` with exponential backoff (breaking Hold and Wait).
+    A **strict canonical global lock order** breaks circular wait for resources obeying that order. Timed tryLock needs release of partial acquisitions, bounded retries/deadlines, and safe failure handling; timeouts alone do not prove progress and symmetric retries can livelock. See [liveness diagnosis](#q35).
 
     ??? example "Example"
         ```java
@@ -305,7 +601,7 @@ Four levels of interview questions covering memory consistency, synchronization 
 ??? question "Reveal answer"
     In pooled thread environments, `ThreadLocal` values persist across reused tasks, leading to memory leaks and cross-request security pollution unless explicitly cleaned with `remove()`. With millions of virtual threads, `ThreadLocal` memory overhead scales poorly.
     
-    `ScopedValue` (introduced in modern Java) provides immutable, bounded context propagation that is strictly bound to the lexical execution scope of a method and cleaned up automatically upon exit.
+    `ScopedValue` is preview in Java 21 and finalized in Java 25. It binds a value for a dynamic scope, with structured-child inheritance under the API's rules; the bound object is not automatically deeply immutable. The example below demonstrates ThreadLocal cleanup only, not an executed ScopedValue binding. Prefer immutable context values and explain the target JDK's API explicitly.
 
     ??? example "Example"
         ```java
@@ -320,7 +616,7 @@ Four levels of interview questions covering memory consistency, synchronization 
     Safe publication techniques:
     1. Initializing reference in a static initializer block.
     2. Storing the reference in a `volatile` field or `AtomicReference`.
-    3. Making all fields `final` inside a properly constructed object (where `this` does not escape the constructor).
+    3. Proper construction of final fields provides special initialization safety when this does not escape; it is not a general publication edge for later mutable state.
     4. Storing the reference in a thread-safe collection (such as `ConcurrentHashMap` or `BlockingQueue`).
 
     ??? example "Example"
@@ -364,7 +660,7 @@ Four levels of interview questions covering memory consistency, synchronization 
 
     **Internal Mechanism:** When `LockSupport.park()` is called on a virtual thread, HotSpot captures its call frame into the heap continuation and unmounts it from the `ForkJoinPool` carrier thread, freeing the carrier to execute other virtual threads.
 
-    **Example:** [Virtual thread carrier pinning](/topics/concurrency/concepts.md#7-java-21-virtual-threads-structured-concurrency).
+    **Example:** [Virtual thread carrier pinning](/topics/concurrency/concepts.md#9-virtual-threads-structured-concurrency-java-21).
 
     **Common Mistake:** Migrating an I/O-intensive legacy codebase to virtual threads without replacing `synchronized` database connection blocks or JDBC driver internal monitors.
 
@@ -384,11 +680,11 @@ Four levels of interview questions covering memory consistency, synchronization 
 
 ??? question "Reveal answer"
 
-    **Short Answer:** `AtomicLong` forces all threads to CAS-update a single 64-bit memory address, causing CPU cache-line bouncing (false sharing). `LongAdder` maintains a dynamically scaled array of cache-line padded `Cell`s, distributing updates across distinct cores.
+    **Short Answer:** A shared AtomicLong counter has **true contention**: writers update the same logical value. LongAdder distributes updates across a base and striped cells, often improving write throughput under contention; this is workload-dependent, not a guaranteed speedup.
 
-    **Deep Explanation:** On multi-core SMP/NUMA systems, when a core modifies a shared volatile address, hardware MESI cache coherency protocols invalidate the L1/L2 cache lines of all other cores. With dozens of threads incrementing an `AtomicLong`, CPU cycles are wasted spinning and refetching cache lines over the bus.
+    **Deep Explanation:** True sharing is distinct from false sharing, where independent variables occupy a shared cache line. Cache-line ownership transfers can cost throughput in both cases. Exact coherence protocols, line sizes, padding, and emitted atomic instructions depend on the hardware/JVM; Java does not require every volatile access to flush all caches to RAM.
 
-    **Internal Mechanism:** `LongAdder` extends `Striped64`. Each thread hashes its thread ID to a separate `Cell` slot. Under thread contention, the array resizes up to the number of CPU cores, ensuring zero false sharing.
+    **Internal Mechanism:** OpenJDK's Striped64 uses per-thread probes to select/update cells and adapts under contention, with padding intended to reduce false sharing. It does not assign one permanent cell per CPU/thread or guarantee zero interference. Sum combines cells and is not an atomic snapshot while writers run.
 
     **Example:** [LongAdder striped contention](/topics/concurrency/concepts.md#4-synchronization-lock-free-primitives).
 

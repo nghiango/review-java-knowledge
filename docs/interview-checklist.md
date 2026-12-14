@@ -45,6 +45,11 @@
 
 ## Concurrency
 
+- [ ] Audit the [concept-to-question matrix](topics/concurrency/questions.md#concept-coverage-map) and answer focused Q31–Q38
+- [ ] Explain [coordination failure lifecycles](topics/concurrency/questions.md#q31), [queue-driven overload](topics/concurrency/questions.md#q32), and [future recovery/deadline semantics](topics/concurrency/questions.md#q33)
+- [ ] Trace [AQS/Condition handoff](topics/concurrency/questions.md#q34), distinguish [liveness failures](topics/concurrency/questions.md#q35), and defend [finite admission](topics/concurrency/questions.md#q36)
+- [ ] Separate [per-key map safety](topics/concurrency/questions.md#q37) and [monitor contracts](topics/concurrency/questions.md#q38) from implementation/performance assumptions
+
 - [ ] Complete the [22-topic exercise coverage matrix](topics/concurrency/exercises.md#concept-coverage-matrix), including the tested SPSC and atomic token-bucket solutions
 - [ ] Explain the proof limits of [concurrency stress tests](topics/concurrency/exercises.md#exercise-3), [liveness checks](topics/concurrency/exercises.md#exercise-5), and [hardware experiments](topics/concurrency/exercises.md#exercise-10)
 - [ ] Demonstrate [coordination failure paths](topics/concurrency/exercises.md#exercise-6), [bounded overload](topics/concurrency/exercises.md#exercise-7), and [virtual-thread cancellation/context cleanup](topics/concurrency/exercises.md#exercise-9)
