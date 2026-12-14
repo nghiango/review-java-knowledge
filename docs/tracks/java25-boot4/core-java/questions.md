@@ -3,14 +3,42 @@
 !!! info "Delta from baseline"
     Unchanged: Java 21 core questions → [baseline Core Java questions](../../../topics/core-java/questions.md)
     Changed: virtual-thread locking guidance
-    New: gatherers, flexible constructor bodies, unnamed variables, primitive patterns, scoped values
+    New: gatherers (built-in, `mapConcurrent`, custom), flexible constructor bodies, unnamed
+    variables, primitive patterns, scoped values
 
 Answers are collapsed. Reason from prose first, then open the example.
+
+## Concept coverage map
+
+This maps each substantive heading in [concepts.md](concepts.md) to its primary interview
+question(s). It covers interview-level understanding of the **delta** only; anything the
+baseline already teaches lives in the [baseline matrix](../../../topics/core-java/questions.md#concept-coverage-map).
+
+**Before this expansion:** 11 headings were mapped. 7 were covered, 3 partial and 1 missing.
+Seven new questions (Q14–Q20), each with its own runnable example, cover the partial and missing
+rows. They also cover the gatherer migration and its failure mode.
+
+??? note "Expand the concept-to-question matrix"
+
+    | Concept subsection | Before | Question to study now |
+    |---|---|---|
+    | [Stream gatherers](concepts.md#stream-gatherers) | Partial | [What `gather` adds](#q01) · [`mapConcurrent`](#q14) · [When to use each built-in gatherer](#q05) |
+    | [Stream gatherers — tail-batch failure](concepts.md#stream-gatherers) | Missing | [Migrating batching loops](#q19) · [Missing export rows](#q20) |
+    | [Flexible constructor bodies](concepts.md#flexible-constructor-bodies) | Covered | [What flexible constructor bodies allow](#q02) |
+    | [Unnamed variables and patterns](concepts.md#unnamed-variables-and-patterns) | Covered | [What unnamed variables are for](#q03) |
+    | [Primitive types in patterns](concepts.md#primitive-types-in-patterns) | Covered | [Primitive patterns](#q04) · [Narrowing after a match](#q08) · [Safe primitive matching](#q11) |
+    | [`synchronized` no longer pins virtual threads](concepts.md#synchronized-no-longer-pins-virtual-threads) | Covered | [Pinning on Java 25](#q06) · [Retiring pinning workarounds](#q09) · [Leaked `ReentrantLock`](#q12) · [Stuck subsystem](#q13) |
+    | [Scoped values](concepts.md#scoped-values) | Covered | [Scoped values vs `ThreadLocal`](#q10) |
+    | [How a gatherer plugs into a stream](concepts.md#how-a-gatherer-plugs-into-a-stream) | Partial | [Custom gatherer and its finisher](#q16) |
+    | [How flexible constructor bodies compile](concepts.md#how-flexible-constructor-bodies-compile) | Partial | [Assigning fields before `super(...)`](#q15) |
+    | [Exact conversions in primitive patterns](concepts.md#exact-conversions-in-primitive-patterns) | Covered | [Primitive patterns and `null`](#q07) |
+    | [How `synchronized` stops pinning](concepts.md#how-synchronized-stops-pinning) | Covered | [Pinning on Java 25](#q06) |
+    | [Scoped value inheritance](concepts.md#scoped-value-inheritance) | Missing | [Nested rebinding](#q17) · [Which threads inherit a binding](#q18) |
 
 <!-- --8<-- [start:basic] -->
 ## Basic
 
-### What does `Stream::gather` add that `map` and `filter` cannot?
+### What does `Stream::gather` add that `map` and `filter` cannot? { #q01 }
 
 ??? question "Reveal answer"
 
@@ -25,7 +53,7 @@ Answers are collapsed. Reason from prose first, then open the example.
         --8<-- "tracks/java25-boot4/modules/01-core-java/src/examples/java/lab/java25boot4/corejava/questions/Q01StreamGatherersWindowFixedExample.java"
         ```
 
-### What do flexible constructor bodies allow?
+### What do flexible constructor bodies allow? { #q02 }
 
 ??? question "Reveal answer"
 
@@ -40,7 +68,7 @@ Answers are collapsed. Reason from prose first, then open the example.
         --8<-- "tracks/java25-boot4/modules/01-core-java/src/examples/java/lab/java25boot4/corejava/questions/Q02FlexibleConstructorBodiesExample.java"
         ```
 
-### What are unnamed variables for?
+### What are unnamed variables for? { #q03 }
 
 ??? question "Reveal answer"
 
@@ -55,7 +83,7 @@ Answers are collapsed. Reason from prose first, then open the example.
         --8<-- "tracks/java25-boot4/modules/01-core-java/src/examples/java/lab/java25boot4/corejava/questions/Q03UnnamedVariablesAndPatternsExample.java"
         ```
 
-### Can you pattern-match a primitive type in `instanceof` and `switch`?
+### Can you pattern-match a primitive type in `instanceof` and `switch`? { #q04 }
 
 ??? question "Reveal answer"
 
@@ -70,12 +98,29 @@ Answers are collapsed. Reason from prose first, then open the example.
         --8<-- "tracks/java25-boot4/modules/01-core-java/src/examples/java/lab/java25boot4/corejava/questions/Q04PrimitiveTypesInPatternsExample.java"
         ```
 
+### What does `Gatherers.mapConcurrent` do, and does it keep stream order? { #q14 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** It runs the mapping function on **virtual threads**, with at most `n` calls
+    in flight at once, and it **keeps encounter order**. A slow first element holds back the
+    elements after it until it finishes. Use it for bounded parallel I/O inside one stream,
+    without a hand-managed executor.
+
+    See [Stream gatherers](concepts.md#stream-gatherers) and
+    [How a gatherer plugs into a stream](concepts.md#how-a-gatherer-plugs-into-a-stream).
+
+    ??? example "Example"
+        ```java
+        --8<-- "tracks/java25-boot4/modules/01-core-java/src/examples/java/lab/java25boot4/corejava/questions/Q14MapConcurrentExample.java"
+        ```
+
 <!-- --8<-- [end:basic] -->
 
 <!-- --8<-- [start:intermediate] -->
 ## Intermediate
 
-### `windowFixed`, `windowSliding`, `scan` and `fold` — when do you use each?
+### `windowFixed`, `windowSliding`, `scan` and `fold` — when do you use each? { #q05 }
 
 ??? question "Reveal answer"
 
@@ -97,7 +142,7 @@ Answers are collapsed. Reason from prose first, then open the example.
         --8<-- "tracks/java25-boot4/modules/01-core-java/src/examples/java/lab/java25boot4/corejava/questions/Q05StreamGatherersSlidingAndScanExample.java"
         ```
 
-### Does `synchronized` still pin a carrier thread on Java 25?
+### Does `synchronized` still pin a carrier thread on Java 25? { #q06 }
 
 ??? question "Reveal answer"
 
@@ -119,7 +164,7 @@ Answers are collapsed. Reason from prose first, then open the example.
         --8<-- "tracks/java25-boot4/modules/01-core-java/src/examples/java/lab/java25boot4/corejava/questions/Q06SynchronizedVirtualThreadUnpinningExample.java"
         ```
 
-### Do primitive patterns match `null`?
+### Do primitive patterns match `null`? { #q07 }
 
 ??? question "Reveal answer"
 
@@ -139,7 +184,7 @@ Answers are collapsed. Reason from prose first, then open the example.
         --8<-- "tracks/java25-boot4/modules/01-core-java/src/examples/java/lab/java25boot4/corejava/questions/Q07PrimitivePatternNullSafetyExample.java"
         ```
 
-### What happens when a primitive pattern is followed by a narrowing cast?
+### What happens when a primitive pattern is followed by a narrowing cast? { #q08 }
 
 ??? question "Reveal answer"
 
@@ -160,12 +205,110 @@ Answers are collapsed. Reason from prose first, then open the example.
         --8<-- "tracks/java25-boot4/modules/01-core-java/src/examples/java/lab/java25boot4/corejava/questions/Q08PrimitivePatternNarrowingExample.java"
         ```
 
+### A superclass constructor calls an overridable method. Why does the subclass see `0`, and what changes on Java 25? { #q15 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Before Java 25, subclass fields were assigned only **after** `super(...)`
+    returned. An overridden method called from the parent constructor therefore read their
+    default values (`0`, `null`). Java 25 lets the constructor **assign** its own fields
+    before `super(...)`, so the override sees real values.
+
+    **Internal Mechanism:** the code before `super(...)` is the constructor *prologue*. In the
+    prologue the object is treated as uninitialised. You may compute values, throw, and assign
+    fields declared in this class that have no initializer. You may **not** read `this` or
+    call instance methods. Assignment is allowed because it cannot observe half-built state.
+    Reads are rejected at compile time.
+
+    **Common Mistake:** treating early assignment as permission to do *anything* before
+    `super(...)`. Reading a field or calling `this.describe()` in the prologue does not compile.
+    A parent constructor that calls overridable methods is still a design smell. Early
+    assignment only makes it safe for fields you set first.
+
+    See [How flexible constructor bodies compile](concepts.md#how-flexible-constructor-bodies-compile).
+
+    ??? example "Example"
+        ```java
+        --8<-- "tracks/java25-boot4/modules/01-core-java/src/examples/java/lab/java25boot4/corejava/questions/Q15EarlyFieldAssignmentExample.java"
+        ```
+
+### How do you write a custom gatherer, and why does the finisher matter? { #q16 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Build it with `Gatherer.ofSequential(initializer, integrator, finisher)`.
+    The initializer creates per-stream state, and the integrator consumes each element and may
+    push results downstream. The **finisher** runs once at end of stream. It must emit any
+    buffered state, or the last partial batch is lost.
+
+    **Internal Mechanism:** the integrator only sees elements, never the end of the stream. A
+    batch that has not reached its threshold is still sitting in the state object. The finisher
+    is the only callback that runs after the last element. `Integrator.ofGreedy` tells the
+    stream the gatherer never short-circuits, which allows some optimisations.
+
+    **Common Mistake:** omitting the finisher, or making it conditional. Test inputs whose size
+    is an exact multiple of the batch size still pass. Real inputs lose their tail without any
+    error.
+
+    See [How a gatherer plugs into a stream](concepts.md#how-a-gatherer-plugs-into-a-stream).
+
+    ??? example "Example"
+        ```java
+        --8<-- "tracks/java25-boot4/modules/01-core-java/src/examples/java/lab/java25boot4/corejava/questions/Q16CustomGathererFinisherExample.java"
+        ```
+
+### What does a callee see when a scoped value is rebound inside an existing binding? { #q17 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** The **inner** value, but only for the extent of the inner `run`/`call`.
+    When the inner scope exits, the outer binding is visible again. Outside every scope,
+    `get()` throws `NoSuchElementException`, while `orElse` and `isBound()` let you check safely.
+
+    **Internal Mechanism:** bindings form a stack that follows the code's structure.
+    `ScopedValue.where(k, v).run(op)` pushes a binding for `op` and pops it when `op` returns or
+    throws. No `set` or `remove()` exists, so a callee cannot change what its caller sees.
+
+    **Common Mistake:** expecting a nested rebinding to "update" the value for code that runs
+    later in the outer scope. That is `ThreadLocal.set` thinking. Shadowing is temporary by
+    design.
+
+    See [Scoped value inheritance](concepts.md#scoped-value-inheritance).
+
+    ??? example "Example"
+        ```java
+        --8<-- "tracks/java25-boot4/modules/01-core-java/src/examples/java/lab/java25boot4/corejava/questions/Q17NestedScopedValueRebindingExample.java"
+        ```
+
+### Does a task submitted to an executor see the caller's scoped-value binding? { #q18 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** **No.** Only forks of a `StructuredTaskScope` inherit bindings, and that
+    API is still a **preview** on Java 25. A thread or executor task started inside the scope
+    starts unbound, so you must capture the value and rebind it inside the task.
+
+    **Internal Mechanism:** inheritance is safe only when the child's lifetime is contained in
+    the parent's scope. `StructuredTaskScope` guarantees that: forks are joined before the scope
+    closes. An executor makes no such promise, because its task may outlive the binding. The
+    runtime therefore does not propagate the binding.
+
+    **Common Mistake:** migrating `ThreadLocal`/MDC context to `ScopedValue` and assuming async
+    work still sees it. Logs written from executor tasks then lose their request id.
+
+    See [Scoped value inheritance](concepts.md#scoped-value-inheritance).
+
+    ??? example "Example"
+        ```java
+        --8<-- "tracks/java25-boot4/modules/01-core-java/src/examples/java/lab/java25boot4/corejava/questions/Q18ScopedValueThreadInheritanceExample.java"
+        ```
+
 <!-- --8<-- [end:intermediate] -->
 
 <!-- --8<-- [start:senior] -->
 ## Senior
 
-### You are upgrading a Java 21 service to Java 25. How do you retire the pinning workarounds?
+### You are upgrading a Java 21 service to Java 25. How do you retire the pinning workarounds? { #q09 }
 
 ??? question "Reveal answer"
 
@@ -198,7 +341,7 @@ Answers are collapsed. Reason from prose first, then open the example.
         --8<-- "tracks/java25-boot4/modules/01-core-java/src/examples/java/lab/java25boot4/corejava/questions/Q09LockWorkaroundMigrationExample.java"
         ```
 
-### Scoped values or `ThreadLocal` for request-scoped context on virtual threads?
+### Scoped values or `ThreadLocal` for request-scoped context on virtual threads? { #q10 }
 
 ??? question "Reveal answer"
 
@@ -229,7 +372,7 @@ Answers are collapsed. Reason from prose first, then open the example.
         --8<-- "tracks/java25-boot4/modules/01-core-java/src/examples/java/lab/java25boot4/corejava/questions/Q10ScopedValuesRequestContextExample.java"
         ```
 
-### How do you make primitive pattern matching safe?
+### How do you make primitive pattern matching safe? { #q11 }
 
 ??? question "Reveal answer"
 
@@ -259,7 +402,7 @@ Answers are collapsed. Reason from prose first, then open the example.
         --8<-- "tracks/java25-boot4/modules/01-core-java/src/examples/java/lab/java25boot4/corejava/questions/Q11GuardedPrimitivePatternExample.java"
         ```
 
-### Is a hand-written `ReentrantLock` safe if an exception can be thrown while it is held?
+### Is a hand-written `ReentrantLock` safe if an exception can be thrown while it is held? { #q12 }
 
 ??? question "Reveal answer"
 
@@ -289,12 +432,48 @@ Answers are collapsed. Reason from prose first, then open the example.
         --8<-- "tracks/java25-boot4/modules/01-core-java/src/examples/java/lab/java25boot4/corejava/questions/Q12ReentrantLockLeakOnExceptionExample.java"
         ```
 
+### During the Java 25 upgrade you want to replace hand-written batching loops with `windowFixed`. How do you migrate safely? { #q19 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Treat it as a **behaviour change**, not a refactor. Pin the legacy
+    behaviour with characterization tests, including input sizes that are *not* multiples of the
+    batch size, before you switch. Then decide whether a difference is a bug fix or a contract
+    break.
+
+    **Deep Explanation:** Many legacy loops flush only when a batch is full and silently drop the
+    tail. `windowFixed` always emits the final partial window. For the same input the new code
+    can therefore write **more** rows. That is the correct fix, but it can surprise a downstream
+    system that has quietly been "correct" against the buggy output. Examples include
+    reconciliation totals and idempotency keys derived from the batch index.
+
+    **Internal Mechanism:** `windowFixed`'s finisher pushes the remaining buffered elements at
+    end of stream. The loop has no equivalent unless someone wrote a post-loop flush.
+
+    **Common Mistake:** testing only sizes that are multiples of the batch size, so old and new
+    code look identical. Another mistake is replacing the loop and the downstream consumer in
+    the same deploy, so a regression cannot be traced to either one.
+
+    **Production Consideration:** compare row counts between source and sink for one cycle
+    after the switch. Alert on any mismatch rather than on errors, because a dropped tail
+    produces none.
+
+    **Follow-up Questions:** Is `rowCount(input) == rowCount(output)` a sufficient invariant?
+    When is a hand-written loop still the better choice than a gatherer?
+
+    See [Stream gatherers](concepts.md#stream-gatherers) and [Migration guide](../migration.md).
+
+    ??? example "Example"
+        ```java
+        --8<-- "tracks/java25-boot4/modules/01-core-java/src/examples/java/lab/java25boot4/corejava/questions/Q19BatchingLoopMigrationExample.java"
+        ```
+
 <!-- --8<-- [end:senior] -->
 
 <!-- --8<-- [start:scenarios] -->
 ## Scenario
 
-### After a Java 25 upgrade, one subsystem stops responding under load. Threads are parked on a single lock. What happened?
+### After a Java 25 upgrade, one subsystem stops responding under load. Threads are parked on a single lock. What happened? { #q13 }
 
 ??? question "Reveal answer"
 
@@ -327,6 +506,43 @@ Answers are collapsed. Reason from prose first, then open the example.
     ??? example "Example"
         ```java
         --8<-- "tracks/java25-boot4/modules/01-core-java/src/examples/java/lab/java25boot4/corejava/questions/Q13PinningWorkaroundDeadlockScenarioExample.java"
+        ```
+
+### After the export job was refactored to use stream gatherers, reconciliation reports a few rows missing on some nights but not others. No errors are logged and all tests pass. What happened? { #q20 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** The refactored custom gatherer has **no finisher**. When the row count is
+    not a multiple of the batch size, the last partial batch stays in the gatherer's state and
+    is never pushed downstream. The test fixture used an exact multiple, so tests never showed
+    the problem.
+
+    **Deep Explanation:** Start from the pattern in the symptom. The loss is small, always fewer
+    rows than one batch, and it depends on the day's row count rather than on load or failures.
+    That rules out timeouts and exceptions, and points to *end-of-input handling*. Compare
+    `count(source) - count(sink)` against `count(source) % batchSize`. If they always match,
+    the tail is being dropped.
+
+    **Internal Mechanism:** the integrator pushes only when a batch is full. Without a finisher,
+    nothing runs after the last element. The leftover rows are discarded with the gatherer state
+    when the stream completes, so no exception is thrown and the stream completes normally.
+
+    **Common Mistake:** adding retries or raising timeouts because "rows went missing". Another
+    mistake is "fixing" it by choosing a batch size that divides the current data volume.
+
+    **Production Consideration:** replace the custom gatherer with `Gatherers.windowFixed`, or
+    add the finisher. Add a test with a non-multiple input size. Keep a source-vs-sink count
+    check as a monitored invariant.
+
+    **Follow-up Questions:** Why does a modulo check confirm the hypothesis so quickly? Which
+    other custom gatherers in the codebase need the same test?
+
+    See [How a gatherer plugs into a stream](concepts.md#how-a-gatherer-plugs-into-a-stream)
+    and [Custom gatherer and its finisher](#q16).
+
+    ??? example "Example"
+        ```java
+        --8<-- "tracks/java25-boot4/modules/01-core-java/src/examples/java/lab/java25boot4/corejava/questions/Q20MissingRowsScenarioExample.java"
         ```
 
 <!-- --8<-- [end:scenarios] -->

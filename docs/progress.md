@@ -4,6 +4,39 @@
 
 ## Documentation follow-up
 
+Expanded concurrency exercises from two to eleven with a 22-heading current-coverage matrix.
+Moved the pasted SPSC buffer and token-bucket answers into compiled source, validated their
+contracts, and added 29 fast reference tests for ordering/refill, publication/process isolation,
+locks/ABA, coordination, executor queues, futures, virtual-thread cancellation/context cleanup,
+and ForkJoin decomposition. Reused existing stock, metrics, transfer, and dashboard solutions.
+Exercises distinguish behavioral tests from liveness/hardware/pinning diagnosis and Java 21
+preview-API migration design; no preview flags or dependencies were added. Verified all 37
+module unit tests (29 new), example and broken-example compilation, clean formatter output scoped
+to the eight new Java files, and strict MkDocs build. The integration-test task has no sources.
+Full module build remains blocked by pre-existing formatting violations in BlockingQueueDemo,
+BoundedConcurrencyDemo, CarrierPinningDemo, CoordinationDemo, and HappensBeforeDemo; those files
+are unchanged. Full-repository/track verification and actual preview-API/pinning/performance
+experiments were not run. Existing unrelated docs anchor notices remain.
+
+Expanded the JVM question matrix with ten intermediate Q&As (Q31–Q40) and dedicated
+Java examples: stack frames/overflow, Code Cache, JIT/AOT deployment choices and startup
+alternatives, five-collector selection, reference strengths/Cleaner, safe diagnostics,
+tri-color marking/barriers, promotion, compressed oops, and specification versus HotSpot.
+All 34 mapped concept headings now have interview-level question coverage. Examples clearly
+distinguish deterministic models/API assertions from JVM observations and unexecuted native-image
+experiments. The global JVM question page includes the additions through its existing snippets;
+checklist links are updated. Corrected related concept claims about native-image compilation,
+reference processing, G1 humongous reclamation, compressed-reference thresholds, and static-field
+storage. Verified JDK 21 example/broken-example compilation, module unit-test task, execution of
+all ten additions, clean formatter output scoped to new examples, and strict MkDocs build.
+The module integration-test task has no sources. Full module build hits pre-existing formatting
+violations in MemoryLeaksDemo.java; that file is unchanged. Full-repository and track verification
+were not run; existing unrelated docs anchor notices remain.
+
+Added an explicit current-status column to the Core Java concept-to-question matrix,
+preserving the historical audit. All 143 mapped headings now show Covered at the matrix's
+interview-level scope; the summary distinguishes question coverage from personal study progress.
+
 Registered two docs-first AI discipline tracks — `ai-apps` (12 topics: LLM integration
 through AI system design, for Java developers building AI-powered software) and
 `ai-engineering` (11 topics: ML/DL through AI system design & business applications, for
@@ -528,6 +561,14 @@ Track-level pages complete: [overview](tracks/java25-boot4/index.md),
 [Java delta](tracks/java25-boot4/whats-new-java.md),
 [Boot delta](tracks/java25-boot4/whats-new-spring-boot.md),
 [migration guide](tracks/java25-boot4/migration.md).
+
+Core Java delta questions now have a concept-to-question coverage map, like the baseline's.
+Before this change, 11 concept headings were mapped: 7 covered, 3 partial and 1 missing.
+Seven new questions (Q14–Q20) fill those gaps. They cover `mapConcurrent`, assigning fields
+before `super(...)`, writing a custom gatherer and its finisher, nested scoped-value rebinding,
+which threads inherit a scoped value, migrating batching loops to `windowFixed`, and a
+missing-rows scenario. Each has a runnable example whose trailing comments match its actual
+output. Level counts are now 5/8/5/2.
 
 ## Track: kotlin
 

@@ -23,6 +23,30 @@ Testing concurrent code requires techniques that reliably reproduce race conditi
 | `BoundedJobProcessorTest` | Bounded pool execution and two-phase graceful shutdown | Queue overflow and `gracefulShutdown()` draining |
 | `AsyncCustomerDashboardServiceTest` | Non-blocking fan-out and partial failure resilience | Mocked slow clients, `CompletableFuture.get(timeout)` |
 
+## Exercise reference tests
+
+The [exercise matrix](exercises.md#concept-coverage-matrix) links requirements, source-backed
+solutions, and trade-offs. New fast tests under `lab.concurrency.practice` use fake time,
+predicate loops, bounded waits, and executor cleanup; none require Docker.
+
+| Test class | Scope |
+|---|---|
+| `SpscRingBufferTest` | Invalid arguments, full/empty, array wrap, ordered two-thread delivery |
+| `TokenBucketRateLimiterTest` | Fractional refill, capacity/overflow, nanoTime wrap, concurrent debit, invalid requests |
+| `PublicationExerciseTest` | Independent child-process state and immutable volatile publication |
+| `SynchronizationExerciseTest` | Monitor/Condition handoff, timed lock contention, read-lock downgrade, optimistic validation, stamped ABA rejection |
+| `CoordinationExerciseTest` | Latch, two barrier rounds, dynamic phaser, exchanger, missing-party timeout/termination |
+| `ExecutionPolicyExerciseTest` | Forced executor saturation, queue contracts, future recovery, virtual-thread permits/cancellation/context cleanup, ForkJoin result |
+
+```bash
+./gradlew :modules:03-concurrency:test --tests 'lab.concurrency.practice.*'
+```
+
+These are behavioral checks, not a proof over all interleavings. Fair scheduling, absence of
+all possible deadlocks, actual work stealing, carrier migration/pinning, object-header layout,
+and hardware performance require separate reasoning or the exercises' diagnostic deliverables.
+Java 21 preview StructuredTaskScope/ScopedValue migration is a design task, not executed API coverage.
+
 ## Key Test Snippets
 
 ### Proving absence of lost updates under contention

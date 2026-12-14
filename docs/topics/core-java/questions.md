@@ -17,153 +17,159 @@ expansion. Thirty new focused questions address the latter groups; related headi
 share questions rather than duplicating answers. The subsequent comparator-consistency clarification
 is also mapped below.
 
+**Current status:** all **143 mapped headings are Covered** at interview level by the linked
+questions (0 Partial, 0 Missing). **Covered** means a focused question addresses the concept;
+**Partial** means only a broad answer, follow-up, or incomplete mechanism; **Missing** means no
+focused question. The **Before** column preserves the historical audit, while **Current status**
+shows coverage after the expansion and comparator clarification—not personal study progress.
+
 ??? note "Expand the concept-to-question matrix"
 
-    | Concept subsection | Before | Question to study now |
-    |---|---|---|
-    | [JDK, JRE, and JVM](/topics/core-java/concepts.md#jdk-jre-and-jvm) | Covered | [How do the JDK, JRE, and JVM differ when building and deploying Java?](#how-do-the-jdk-jre-and-jvm-differ-when-building-and-deploying-java) |
-    | [JDK (Java Development Kit)](/topics/core-java/concepts.md#jdk-java-development-kit) | Covered | [How do the JDK, JRE, and JVM differ when building and deploying Java?](#how-do-the-jdk-jre-and-jvm-differ-when-building-and-deploying-java) |
-    | [JRE (Java Runtime Environment)](/topics/core-java/concepts.md#jre-java-runtime-environment) | Covered | [How do the JDK, JRE, and JVM differ when building and deploying Java?](#how-do-the-jdk-jre-and-jvm-differ-when-building-and-deploying-java) |
-    | [JVM (Java Virtual Machine)](/topics/core-java/concepts.md#jvm-java-virtual-machine) | Covered | [How do the JDK, JRE, and JVM differ when building and deploying Java?](#how-do-the-jdk-jre-and-jvm-differ-when-building-and-deploying-java) |
-    | [Object design and SOLID](/topics/core-java/concepts.md#object-design-and-solid) | Partial | [SRP and dependency direction](#q43) |
-    | [Object-Oriented Principles](/topics/core-java/concepts.md#object-oriented-principles) | Covered | [How do the four OOP pillars protect business invariants?](#how-do-the-four-oop-pillars-protect-business-invariants) |
-    | [SOLID Principles](/topics/core-java/concepts.md#solid-principles) | Partial | [SRP and dependency direction](#q43) |
-    | [SRP - Single Responsibility Principle](/topics/core-java/concepts.md#srp-single-responsibility-principle) | Missing | [SRP and dependency direction](#q43) |
-    | [OCP - Open/Closed Principle](/topics/core-java/concepts.md#ocp-openclosed-principle) | Missing | [OCP extension policy](#q44) |
-    | [LSP - Liskov Substitution Principle](/topics/core-java/concepts.md#lsp-liskov-substitution-principle) | Missing | [Substitutability and capabilities](#q45) |
-    | [ISP - Interface Segregation Principle](/topics/core-java/concepts.md#isp-interface-segregation-principle) | Missing | [Substitutability and capabilities](#q45) |
-    | [DIP - Dependency Inversion Principle](/topics/core-java/concepts.md#dip-dependency-inversion-principle) | Missing | [SRP and dependency direction](#q43) |
-    | [Equality, hashing and ordering](/topics/core-java/concepts.md#equality-hashing-and-ordering) | Covered | [What contract connects `equals` and `hashCode`?](#what-contract-connects-equals-and-hashcode) |
-    | [The contract between `equals` and `hashCode`](/topics/core-java/concepts.md#the-contract-between-equals-and-hashcode) | Covered | [What contract connects `equals` and `hashCode`?](#what-contract-connects-equals-and-hashcode) |
-    | [How HashMap uses equals and hashCode](/topics/core-java/concepts.md#how-hashmap-uses-equals-and-hashcode) | Covered | [How does HashMap find a key?](#how-does-hashmap-find-a-key) |
-    | [Comparator consistency with equals](/topics/core-java/concepts.md#comparator-consistency-with-equals) | Partial | [Sorted collection equivalence](#why-should-comparator-usually-agree-with-equals) |
-    | [Equality dispatch](/topics/core-java/concepts.md#equality-dispatch) | Partial | [Equality dispatch and symmetry](#q46) |
-    | [Immutability and Java 21 data types](/topics/core-java/concepts.md#immutability-and-java-21-data-types) | Partial | [Defensive record construction](#q47) |
-    | [Records, sealed classes, and pattern matching](/topics/core-java/concepts.md#records-sealed-classes-and-pattern-matching) | Covered | [How do pattern matching for switch and record patterns enhance type safety and exhaustiveness?](#how-do-pattern-matching-for-switch-and-record-patterns-enhance-type-safety-and-exhaustiveness) |
-    | [Records](/topics/core-java/concepts.md#records) | Partial | [Defensive record construction](#q47) |
-    | [Enums](/topics/core-java/concepts.md#enums) | Partial | [Enums and sealed-domain evolution](#q48) |
-    | [Sealed types](/topics/core-java/concepts.md#sealed-types) | Partial | [Enums and sealed-domain evolution](#q48) |
-    | [Pattern matching](/topics/core-java/concepts.md#pattern-matching) | Covered | [How do pattern matching for switch and record patterns enhance type safety and exhaustiveness?](#how-do-pattern-matching-for-switch-and-record-patterns-enhance-type-safety-and-exhaustiveness) |
-    | [String, String Builders, and String Buffer](/topics/core-java/concepts.md#string-string-builders-and-string-buffer) | Partial | [String identity and canonicalization](#q49) |
-    | [String - Immutable](/topics/core-java/concepts.md#string-immutable) | Partial | [String identity and canonicalization](#q49) |
-    | [Why is String immutable?](/topics/core-java/concepts.md#why-is-string-immutable) | Partial | [String identity and canonicalization](#q49) |
-    | [StringBuilder - Mutable, not thread-safe](/topics/core-java/concepts.md#stringbuilder-mutable-not-thread-safe) | Covered | [How should you reason about strings, interning, and concatenation costs?](#how-should-you-reason-about-strings-interning-and-concatenation-costs) |
-    | [StringBuffer - Mutable, thread-safe](/topics/core-java/concepts.md#stringbuffer-mutable-thread-safe) | Partial | [Compound buffer operations](#q52) |
-    | [String representation and pool](/topics/core-java/concepts.md#string-representation-and-pool) | Partial | [Canonicalization](#q49) |
-    | [Text blocks (Java 15+)](/topics/core-java/concepts.md#text-blocks-java-15) | Missing | [Text-block whitespace and binding](#q51) |
-    | [`static` and pass-by-value](/topics/core-java/concepts.md#static-and-pass-by-value) | Covered | [Why can a method mutate a supplied object but not replace the caller's reference?](#why-can-a-method-mutate-a-supplied-object-but-not-replace-the-callers-reference) |
-    | [`static` — belonging to the class, not the instance](/topics/core-java/concepts.md#static-belonging-to-the-class-not-the-instance) | Partial | [Initialization and nesting](#q53) |
-    | [Pass-by-value — the interview trap that never dies](/topics/core-java/concepts.md#pass-by-value-the-interview-trap-that-never-dies) | Covered | [Why can a method mutate a supplied object but not replace the caller's reference?](#why-can-a-method-mutate-a-supplied-object-but-not-replace-the-callers-reference) |
-    | [`var` and `java.time`](/topics/core-java/concepts.md#var-and-javatime) | Covered | [Does var mean dynamic typing, and what does `new ArrayList<>()` infer with var?](#does-var-mean-dynamic-typing-and-what-does-new-arraylist-infer-with-var) |
-    | [`var` — local type inference](/topics/core-java/concepts.md#var-local-type-inference) | Covered | [Does var mean dynamic typing, and what does `new ArrayList<>()` infer with var?](#does-var-mean-dynamic-typing-and-what-does-new-arraylist-infer-with-var) |
-    | [`java.time` (JSR-310)](/topics/core-java/concepts.md#javatime-jsr-310) | Partial | [Time types and injected Clock](#q54) |
-    | [final, finally, and finalize](/topics/core-java/concepts.md#final-finally-and-finalize) | Covered | [Can final or finally replace deterministic resource ownership?](#can-final-or-finally-replace-deterministic-resource-ownership) |
-    | [final - Restrict modification](/topics/core-java/concepts.md#final-restrict-modification) | Covered | [Can final or finally replace deterministic resource ownership?](#can-final-or-finally-replace-deterministic-resource-ownership) |
-    | [finally - Exception handling and cleanup](/topics/core-java/concepts.md#finally-exception-handling-and-cleanup) | Covered | [Can final or finally replace deterministic resource ownership?](#can-final-or-finally-replace-deterministic-resource-ownership) |
-    | [finalize - Object cleanup (deprecated)](/topics/core-java/concepts.md#finalize-object-cleanup-deprecated) | Covered | [Can final or finally replace deterministic resource ownership?](#can-final-or-finally-replace-deterministic-resource-ownership) |
-    | [Interface and Abstract Class](/topics/core-java/concepts.md#interface-and-abstract-class) | Covered | [What is the difference between an `interface` and an `abstract class` in Java? When would you choose one over the other?](#what-is-the-difference-between-an-interface-and-an-abstract-class-in-java-when-would-you-choose-one-over-the-other) |
-    | [Interface](/topics/core-java/concepts.md#interface) | Covered | [What is the difference between an `interface` and an `abstract class` in Java? When would you choose one over the other?](#what-is-the-difference-between-an-interface-and-an-abstract-class-in-java-when-would-you-choose-one-over-the-other) |
-    | [Default Methods](/topics/core-java/concepts.md#default-methods) | Missing | [Default/static/private interface methods](#q55) |
-    | [Static Methods](/topics/core-java/concepts.md#static-methods) | Missing | [Default/static/private interface methods](#q55) |
-    | [Private Methods - Java 9+](/topics/core-java/concepts.md#private-methods-java-9) | Missing | [Default/static/private interface methods](#q55) |
-    | [Abstract Class](/topics/core-java/concepts.md#abstract-class) | Covered | [What is the difference between an `interface` and an `abstract class` in Java? When would you choose one over the other?](#what-is-the-difference-between-an-interface-and-an-abstract-class-in-java-when-would-you-choose-one-over-the-other) |
-    | [Exceptions and resources](/topics/core-java/concepts.md#exceptions-and-resources) | Covered | [What happens if both the body and `close()` throw?](#what-happens-if-both-the-body-and-close-throw) |
-    | [Checked Exceptions](/topics/core-java/concepts.md#checked-exceptions) | Covered | [Checked versus unchecked exceptions?](#checked-versus-unchecked-exceptions) |
-    | [Unchecked Exceptions](/topics/core-java/concepts.md#unchecked-exceptions) | Covered | [Checked versus unchecked exceptions?](#checked-versus-unchecked-exceptions) |
-    | [Catching Specific Exceptions](/topics/core-java/concepts.md#catching-specific-exceptions) | Partial | [Exception translation and secure boundaries](#q66) |
-    | [Never Silently Swallow Exceptions](/topics/core-java/concepts.md#never-silently-swallow-exceptions) | Partial | [Exception translation and secure boundaries](#q66) |
-    | [Preserve the original cause](/topics/core-java/concepts.md#preserve-the-original-cause) | Partial | [Exception translation and secure boundaries](#q66) |
-    | [Handle exceptions at the appropriate layer](/topics/core-java/concepts.md#handle-exceptions-at-the-appropriate-layer) | Partial | [Exception translation and secure boundaries](#q66) |
-    | [Log once at the appropriate boundary](/topics/core-java/concepts.md#log-once-at-the-appropriate-boundary) | Partial | [Exception translation and secure boundaries](#q66) |
-    | [Use try-with-resources for resource cleanup](/topics/core-java/concepts.md#use-try-with-resources-for-resource-cleanup) | Covered | [What happens if both the body and `close()` throw?](#what-happens-if-both-the-body-and-close-throw) |
-    | [Handle `InterruptedException` correctly](/topics/core-java/concepts.md#handle-interruptedexception-correctly) | Covered | [A worker catches InterruptedException, logs it, and continues. How would you preserve cancellation?](#a-worker-catches-interruptedexception-logs-it-and-continues-how-would-you-preserve-cancellation) |
-    | [Don't use exceptions for normal control flow](/topics/core-java/concepts.md#dont-use-exceptions-for-normal-control-flow) | Partial | [Exception translation and secure boundaries](#q66) |
-    | [Avoid exposing sensitive information](/topics/core-java/concepts.md#avoid-exposing-sensitive-information) | Partial | [Exception translation and secure boundaries](#q66) |
-    | [Never Leak Details to the End User or Client](/topics/core-java/concepts.md#never-leak-details-to-the-end-user-or-client) | Partial | [Exception translation and secure boundaries](#q66) |
-    | [Sanitize Server Logs (Prevent Log Injection & PII Leaks)](/topics/core-java/concepts.md#sanitize-server-logs-prevent-log-injection-pii-leaks) | Partial | [Exception translation and secure boundaries](#q66) |
-    | [Mask Stack Traces in Production](/topics/core-java/concepts.md#mask-stack-traces-in-production) | Partial | [Exception translation and secure boundaries](#q66) |
-    | [Common Java Errors](/topics/core-java/concepts.md#common-java-errors) | Missing | [Initialization failures and Error diagnosis](#q67) |
-    | [OutOfMemoryError](/topics/core-java/concepts.md#outofmemoryerror) | Missing | [Initialization failures and Error diagnosis](#q67) |
-    | [StackOverflowError](/topics/core-java/concepts.md#stackoverflowerror) | Missing | [Initialization failures and Error diagnosis](#q67) |
-    | [NoClassDefFoundError](/topics/core-java/concepts.md#noclassdeffounderror) | Missing | [Initialization failures and Error diagnosis](#q67) |
-    | [What should/shouldn't catch exceptions](/topics/core-java/concepts.md#what-shouldshouldnt-catch-exceptions) | Missing | [Initialization failures and Error diagnosis](#q67) |
-    | [Try-with-resources translation](/topics/core-java/concepts.md#try-with-resources-translation) | Covered | [What happens if both the body and `close()` throw?](#what-happens-if-both-the-body-and-close-throw) |
-    | [Optional](/topics/core-java/concepts.md#optional) | Partial | [Optional composition](#q72) |
-    | [Collections](/topics/core-java/concepts.md#collections) | Covered | [List, Set or Map?](#list-set-or-map) |
-    | [Removing while iterating](/topics/core-java/concepts.md#removing-while-iterating) | Covered | [Why can removal during for-each iteration fail?](#why-can-removal-during-for-each-iteration-fail) |
-    | [List](/topics/core-java/concepts.md#list) | Covered | [List, Set or Map?](#list-set-or-map) |
-    | [ArrayList internals](/topics/core-java/concepts.md#arraylist-internals) | Covered | [What happens when ArrayList grows or inserts in the middle?](#what-happens-when-arraylist-grows-or-inserts-in-the-middle) |
-    | [ArrayList growth and iteration](/topics/core-java/concepts.md#arraylist-growth-and-iteration) | Covered | [What happens when ArrayList grows or inserts in the middle?](#what-happens-when-arraylist-grows-or-inserts-in-the-middle) |
-    | [LinkedList internals](/topics/core-java/concepts.md#linkedlist-internals) | Covered | [Why does `ArrayList` usually outperform `LinkedList`?](#why-does-arraylist-usually-outperform-linkedlist) |
-    | [ArrayList vs LinkedList performance](/topics/core-java/concepts.md#arraylist-vs-linkedlist-performance) | Covered | [What happens when ArrayList grows or inserts in the middle?](#what-happens-when-arraylist-grows-or-inserts-in-the-middle) |
-    | [sublist()](/topics/core-java/concepts.md#sublist) | Partial | [Backed range ownership](#q58) |
-    | [Mutable vs immutable vs unmodifiable lists](/topics/core-java/concepts.md#mutable-vs-immutable-vs-unmodifiable-lists) | Partial | [Factory, snapshot, and view contracts](#q59) |
-    | [Choosing the right List](/topics/core-java/concepts.md#choosing-the-right-list) | Covered | [Why does `ArrayList` usually outperform `LinkedList`?](#why-does-arraylist-usually-outperform-linkedlist) |
-    | [Set](/topics/core-java/concepts.md#set) | Partial | [Sorted identity and range navigation](#q60) |
-    | [TreeSet: Comparable vs Comparator](/topics/core-java/concepts.md#treeset-comparable-vs-comparator) | Partial | [Sorted identity and range navigation](#q60) |
-    | [Practical use cases](/topics/core-java/concepts.md#practical-use-cases) | Partial | [Sorted identity and range navigation](#q60) |
-    | [Map](/topics/core-java/concepts.md#map) | Covered | [List, Set or Map?](#list-set-or-map) |
-    | [HashMap internals](/topics/core-java/concepts.md#hashmap-internals) | Covered | [How does HashMap find a key?](#how-does-hashmap-find-a-key) |
-    | [How put() works conceptually](/topics/core-java/concepts.md#how-put-works-conceptually) | Covered | [How does HashMap find a key?](#how-does-hashmap-find-a-key) |
-    | [How get() works conceptually](/topics/core-java/concepts.md#how-get-works-conceptually) | Covered | [How does HashMap find a key?](#how-does-hashmap-find-a-key) |
-    | [HashMap lookup](/topics/core-java/concepts.md#hashmap-lookup) | Covered | [How does HashMap find a key?](#how-does-hashmap-find-a-key) |
-    | [LinkedHashMap internals](/topics/core-java/concepts.md#linkedhashmap-internals) | Covered | [How can get change a LinkedHashMap, and why does that matter for an LRU cache?](#how-can-get-change-a-linkedhashmap-and-why-does-that-matter-for-an-lru-cache) |
-    | [TreeMap internals](/topics/core-java/concepts.md#treemap-internals) | Partial | [Sorted identity and range navigation](#q60) |
-    | [Thread-Safe Collections and ConcurrentHashMap Internals](/topics/core-java/concepts.md#thread-safe-collections-and-concurrenthashmap-internals) | Partial | [Collection choice and bounded admission](#q63) |
-    | [ConcurrentHashMap internals](/topics/core-java/concepts.md#concurrenthashmap-internals) | Partial | [Atomic mapping updates](#q62) |
-    | [CAS(Compare-and-swap) vs synchronized](/topics/core-java/concepts.md#cascompare-and-swap-vs-synchronized) | Partial | [CAS versus compound locking](#q65) |
-    | [Atomic operations: compute, merge, putIfAbsent](/topics/core-java/concepts.md#atomic-operations-compute-merge-putifabsent) | Partial | [Atomic mapping updates](#q62) |
-    | [Sequenced collections (Java 21)](/topics/core-java/concepts.md#sequenced-collections-java-21) | Covered | [What contract do Sequenced Collections introduce and how do their reverse-order views work?](#what-contract-do-sequenced-collections-introduce-and-how-do-their-reverse-order-views-work) |
-    | [Fail-fast and weakly-consistent iterators](/topics/core-java/concepts.md#fail-fast-and-weakly-consistent-iterators) | Partial | [Iterator consistency contracts](#q61) |
-    | [Generics and PECS](/topics/core-java/concepts.md#generics-and-pecs) | Covered | [What do `? extends T` and `? super T` mean?](#what-do-extends-t-and-super-t-mean) |
-    | [Common naming conventions](/topics/core-java/concepts.md#common-naming-conventions) | Partial | [Bounds, invariance, and arrays](#q56) |
-    | [Bounded type parameters](/topics/core-java/concepts.md#bounded-type-parameters) | Partial | [Bounds, invariance, and arrays](#q56) |
-    | [Generic types are invariant](/topics/core-java/concepts.md#generic-types-are-invariant) | Partial | [Bounds, invariance, and arrays](#q56) |
-    | [Wildcards and PECS](/topics/core-java/concepts.md#wildcards-and-pecs) | Covered | [What do `? extends T` and `? super T` mean?](#what-do-extends-t-and-super-t-mean) |
-    | [? extends T — Upper-bounded wildcard](/topics/core-java/concepts.md#extends-t-upper-bounded-wildcard) | Covered | [What do `? extends T` and `? super T` mean?](#what-do-extends-t-and-super-t-mean) |
-    | [? super T — Lower-bounded wildcard](/topics/core-java/concepts.md#super-t-lower-bounded-wildcard) | Covered | [What do `? extends T` and `? super T` mean?](#what-do-extends-t-and-super-t-mean) |
-    | [PECS — Producer Extends, Consumer Super](/topics/core-java/concepts.md#pecs-producer-extends-consumer-super) | Covered | [What do `? extends T` and `? super T` mean?](#what-do-extends-t-and-super-t-mean) |
-    | [Unbounded wildcard `<?>`](/topics/core-java/concepts.md#unbounded-wildcard) | Covered | [Is `List<?>` the same as `List<Object>`, and what can you safely add?](#is-list-the-same-as-list-and-what-can-you-safely-add) |
-    | [`List<?>` vs ListObject](/topics/core-java/concepts.md#list-vs-listobject) | Covered | [Is `List<?>` the same as `List<Object>`, and what can you safely add?](#is-list-the-same-as-list-and-what-can-you-safely-add) |
-    | [Type Erasure](/topics/core-java/concepts.md#type-erasure) | Covered | [What does type erasure remove?](#what-does-type-erasure-remove) |
-    | [Restrictions caused by type erasure](/topics/core-java/concepts.md#restrictions-caused-by-type-erasure) | Missing | [Erased construction and heap pollution](#q57) |
-    | [Bridge methods](/topics/core-java/concepts.md#bridge-methods) | Covered | [Why can reflection find two get methods when a generic subclass declares only one?](#why-can-reflection-find-two-get-methods-when-a-generic-subclass-declares-only-one) |
-    | [JMM and Concurrency Fundamentals](/topics/core-java/concepts.md#jmm-and-concurrency-fundamentals) | Partial | [Happens-before and publication](#q64) |
-    | [Java Memory Model (JMM)](/topics/core-java/concepts.md#java-memory-model-jmm) | Partial | [Happens-before and publication](#q64) |
-    | [Heap vs Stack](/topics/core-java/concepts.md#heap-vs-stack) | Partial | [Happens-before and publication](#q64) |
-    | [Stack](/topics/core-java/concepts.md#stack) | Partial | [Happens-before and publication](#q64) |
-    | [Heap](/topics/core-java/concepts.md#heap) | Partial | [Happens-before and publication](#q64) |
-    | [What is thread visibility?](/topics/core-java/concepts.md#what-is-thread-visibility) | Partial | [Happens-before and publication](#q64) |
-    | [What is volatile?](/topics/core-java/concepts.md#what-is-volatile) | Partial | [Happens-before and publication](#q64) |
-    | [What is synchronized?](/topics/core-java/concepts.md#what-is-synchronized) | Partial | [Multi-field invariants and monitor ownership](#q65) |
-    | [How synchronized works](/topics/core-java/concepts.md#how-synchronized-works) | Partial | [Multi-field invariants and monitor ownership](#q65) |
-    | [Synchronized method vs synchronized block](/topics/core-java/concepts.md#synchronized-method-vs-synchronized-block) | Partial | [Multi-field invariants and monitor ownership](#q65) |
-    | [What is happens-before?](/topics/core-java/concepts.md#what-is-happens-before) | Partial | [Happens-before and publication](#q64) |
-    | [Memory barriers and instruction reordering](/topics/core-java/concepts.md#memory-barriers-and-instruction-reordering) | Partial | [Happens-before and publication](#q64) |
-    | [Atomic variables](/topics/core-java/concepts.md#atomic-variables) | Partial | [Multi-field invariants and monitor ownership](#q65) |
-    | [volatile vs synchronized vs AtomicInteger](/topics/core-java/concepts.md#volatile-vs-synchronized-vs-atomicinteger) | Partial | [Multi-field invariants and monitor ownership](#q65) |
-    | [Advanced example: correct bank transfer](/topics/core-java/concepts.md#advanced-example-correct-bank-transfer) | Partial | [Multi-field invariants and monitor ownership](#q65) |
-    | [Streams](/topics/core-java/concepts.md#streams) | Covered | [Intermediate versus terminal stream operation?](#intermediate-versus-terminal-stream-operation) |
-    | [Creating streams](/topics/core-java/concepts.md#creating-streams) | Partial | [Sources, prefixes, and termination](#q68) |
-    | [Intermediate vs terminal operations](/topics/core-java/concepts.md#intermediate-vs-terminal-operations) | Covered | [Intermediate versus terminal stream operation?](#intermediate-versus-terminal-stream-operation) |
-    | [Short-circuiting](/topics/core-java/concepts.md#short-circuiting) | Partial | [Sources, prefixes, and termination](#q68) |
-    | [Collectors](/topics/core-java/concepts.md#collectors) | Partial | [Reduction and collector laws](#q69) |
-    | [Encounter order](/topics/core-java/concepts.md#encounter-order) | Partial | [Ordering and primitive pipelines](#q70) |
-    | [Java 9+ additions worth knowing](/topics/core-java/concepts.md#java-9-additions-worth-knowing) | Partial | [Sources, prefixes, and termination](#q68) |
-    | [reduce vs collect](/topics/core-java/concepts.md#reduce-vs-collect) | Partial | [Reduction and collector laws](#q69) |
-    | [Primitive streams](/topics/core-java/concepts.md#primitive-streams) | Partial | [Ordering and primitive pipelines](#q70) |
-    | [Side effects and non-interference](/topics/core-java/concepts.md#side-effects-and-non-interference) | Covered | [A parallel stream calls a pricing API and throughput collapses. Redesign it.](#a-parallel-stream-calls-a-pricing-api-and-throughput-collapses-redesign-it) |
-    | [Exceptions in stream pipelines](/topics/core-java/concepts.md#exceptions-in-stream-pipelines) | Partial | [Explicit per-item failure policy](#q71) |
-    | [Checked exceptions in lambdas](/topics/core-java/concepts.md#checked-exceptions-in-lambdas) | Partial | [Explicit per-item failure policy](#q71) |
-    | [The throwing-functional-interface adapter](/topics/core-java/concepts.md#the-throwing-functional-interface-adapter) | Partial | [Explicit per-item failure policy](#q71) |
-    | [The full option space](/topics/core-java/concepts.md#the-full-option-space) | Partial | [Explicit per-item failure policy](#q71) |
-    | [Failing one element without failing the pipeline](/topics/core-java/concepts.md#failing-one-element-without-failing-the-pipeline) | Partial | [Explicit per-item failure policy](#q71) |
-    | [Skipping failed elements](/topics/core-java/concepts.md#skipping-failed-elements) | Partial | [Explicit per-item failure policy](#q71) |
-    | [Catching around the terminal](/topics/core-java/concepts.md#catching-around-the-terminal) | Partial | [Explicit per-item failure policy](#q71) |
-    | [Sneaky throws and other traps](/topics/core-java/concepts.md#sneaky-throws-and-other-traps) | Partial | [Explicit per-item failure policy](#q71) |
-    | [Closing streams](/topics/core-java/concepts.md#closing-streams) | Covered | [Why must a stream returned by Files.lines be closed when a list stream usually need not be?](#why-must-a-stream-returned-by-fileslines-be-closed-when-a-list-stream-usually-need-not-be) |
-    | [Parallel streams](/topics/core-java/concepts.md#parallel-streams) | Covered | [A parallel stream calls a pricing API and throughput collapses. Redesign it.](#a-parallel-stream-calls-a-pricing-api-and-throughput-collapses-redesign-it) |
-    | [Stream execution](/topics/core-java/concepts.md#stream-execution) | Covered | [When does a stream execute, and when is a loop the better choice?](#when-does-a-stream-execute-and-when-is-a-loop-the-better-choice) |
+    | Concept subsection | Before | Current status | Question to study now |
+    |---|---|---|---|
+    | [JDK, JRE, and JVM](/topics/core-java/concepts.md#jdk-jre-and-jvm) | Covered | Covered | [How do the JDK, JRE, and JVM differ when building and deploying Java?](#how-do-the-jdk-jre-and-jvm-differ-when-building-and-deploying-java) |
+    | [JDK (Java Development Kit)](/topics/core-java/concepts.md#jdk-java-development-kit) | Covered | Covered | [How do the JDK, JRE, and JVM differ when building and deploying Java?](#how-do-the-jdk-jre-and-jvm-differ-when-building-and-deploying-java) |
+    | [JRE (Java Runtime Environment)](/topics/core-java/concepts.md#jre-java-runtime-environment) | Covered | Covered | [How do the JDK, JRE, and JVM differ when building and deploying Java?](#how-do-the-jdk-jre-and-jvm-differ-when-building-and-deploying-java) |
+    | [JVM (Java Virtual Machine)](/topics/core-java/concepts.md#jvm-java-virtual-machine) | Covered | Covered | [How do the JDK, JRE, and JVM differ when building and deploying Java?](#how-do-the-jdk-jre-and-jvm-differ-when-building-and-deploying-java) |
+    | [Object design and SOLID](/topics/core-java/concepts.md#object-design-and-solid) | Partial | Covered | [SRP and dependency direction](#q43) |
+    | [Object-Oriented Principles](/topics/core-java/concepts.md#object-oriented-principles) | Covered | Covered | [How do the four OOP pillars protect business invariants?](#how-do-the-four-oop-pillars-protect-business-invariants) |
+    | [SOLID Principles](/topics/core-java/concepts.md#solid-principles) | Partial | Covered | [SRP and dependency direction](#q43) |
+    | [SRP - Single Responsibility Principle](/topics/core-java/concepts.md#srp-single-responsibility-principle) | Missing | Covered | [SRP and dependency direction](#q43) |
+    | [OCP - Open/Closed Principle](/topics/core-java/concepts.md#ocp-openclosed-principle) | Missing | Covered | [OCP extension policy](#q44) |
+    | [LSP - Liskov Substitution Principle](/topics/core-java/concepts.md#lsp-liskov-substitution-principle) | Missing | Covered | [Substitutability and capabilities](#q45) |
+    | [ISP - Interface Segregation Principle](/topics/core-java/concepts.md#isp-interface-segregation-principle) | Missing | Covered | [Substitutability and capabilities](#q45) |
+    | [DIP - Dependency Inversion Principle](/topics/core-java/concepts.md#dip-dependency-inversion-principle) | Missing | Covered | [SRP and dependency direction](#q43) |
+    | [Equality, hashing and ordering](/topics/core-java/concepts.md#equality-hashing-and-ordering) | Covered | Covered | [What contract connects `equals` and `hashCode`?](#what-contract-connects-equals-and-hashcode) |
+    | [The contract between `equals` and `hashCode`](/topics/core-java/concepts.md#the-contract-between-equals-and-hashcode) | Covered | Covered | [What contract connects `equals` and `hashCode`?](#what-contract-connects-equals-and-hashcode) |
+    | [How HashMap uses equals and hashCode](/topics/core-java/concepts.md#how-hashmap-uses-equals-and-hashcode) | Covered | Covered | [How does HashMap find a key?](#how-does-hashmap-find-a-key) |
+    | [Comparator consistency with equals](/topics/core-java/concepts.md#comparator-consistency-with-equals) | Partial | Covered | [Sorted collection equivalence](#why-should-comparator-usually-agree-with-equals) |
+    | [Equality dispatch](/topics/core-java/concepts.md#equality-dispatch) | Partial | Covered | [Equality dispatch and symmetry](#q46) |
+    | [Immutability and Java 21 data types](/topics/core-java/concepts.md#immutability-and-java-21-data-types) | Partial | Covered | [Defensive record construction](#q47) |
+    | [Records, sealed classes, and pattern matching](/topics/core-java/concepts.md#records-sealed-classes-and-pattern-matching) | Covered | Covered | [How do pattern matching for switch and record patterns enhance type safety and exhaustiveness?](#how-do-pattern-matching-for-switch-and-record-patterns-enhance-type-safety-and-exhaustiveness) |
+    | [Records](/topics/core-java/concepts.md#records) | Partial | Covered | [Defensive record construction](#q47) |
+    | [Enums](/topics/core-java/concepts.md#enums) | Partial | Covered | [Enums and sealed-domain evolution](#q48) |
+    | [Sealed types](/topics/core-java/concepts.md#sealed-types) | Partial | Covered | [Enums and sealed-domain evolution](#q48) |
+    | [Pattern matching](/topics/core-java/concepts.md#pattern-matching) | Covered | Covered | [How do pattern matching for switch and record patterns enhance type safety and exhaustiveness?](#how-do-pattern-matching-for-switch-and-record-patterns-enhance-type-safety-and-exhaustiveness) |
+    | [String, String Builders, and String Buffer](/topics/core-java/concepts.md#string-string-builders-and-string-buffer) | Partial | Covered | [String identity and canonicalization](#q49) |
+    | [String - Immutable](/topics/core-java/concepts.md#string-immutable) | Partial | Covered | [String identity and canonicalization](#q49) |
+    | [Why is String immutable?](/topics/core-java/concepts.md#why-is-string-immutable) | Partial | Covered | [String identity and canonicalization](#q49) |
+    | [StringBuilder - Mutable, not thread-safe](/topics/core-java/concepts.md#stringbuilder-mutable-not-thread-safe) | Covered | Covered | [How should you reason about strings, interning, and concatenation costs?](#how-should-you-reason-about-strings-interning-and-concatenation-costs) |
+    | [StringBuffer - Mutable, thread-safe](/topics/core-java/concepts.md#stringbuffer-mutable-thread-safe) | Partial | Covered | [Compound buffer operations](#q52) |
+    | [String representation and pool](/topics/core-java/concepts.md#string-representation-and-pool) | Partial | Covered | [Canonicalization](#q49) |
+    | [Text blocks (Java 15+)](/topics/core-java/concepts.md#text-blocks-java-15) | Missing | Covered | [Text-block whitespace and binding](#q51) |
+    | [`static` and pass-by-value](/topics/core-java/concepts.md#static-and-pass-by-value) | Covered | Covered | [Why can a method mutate a supplied object but not replace the caller's reference?](#why-can-a-method-mutate-a-supplied-object-but-not-replace-the-callers-reference) |
+    | [`static` — belonging to the class, not the instance](/topics/core-java/concepts.md#static-belonging-to-the-class-not-the-instance) | Partial | Covered | [Initialization and nesting](#q53) |
+    | [Pass-by-value — the interview trap that never dies](/topics/core-java/concepts.md#pass-by-value-the-interview-trap-that-never-dies) | Covered | Covered | [Why can a method mutate a supplied object but not replace the caller's reference?](#why-can-a-method-mutate-a-supplied-object-but-not-replace-the-callers-reference) |
+    | [`var` and `java.time`](/topics/core-java/concepts.md#var-and-javatime) | Covered | Covered | [Does var mean dynamic typing, and what does `new ArrayList<>()` infer with var?](#does-var-mean-dynamic-typing-and-what-does-new-arraylist-infer-with-var) |
+    | [`var` — local type inference](/topics/core-java/concepts.md#var-local-type-inference) | Covered | Covered | [Does var mean dynamic typing, and what does `new ArrayList<>()` infer with var?](#does-var-mean-dynamic-typing-and-what-does-new-arraylist-infer-with-var) |
+    | [`java.time` (JSR-310)](/topics/core-java/concepts.md#javatime-jsr-310) | Partial | Covered | [Time types and injected Clock](#q54) |
+    | [final, finally, and finalize](/topics/core-java/concepts.md#final-finally-and-finalize) | Covered | Covered | [Can final or finally replace deterministic resource ownership?](#can-final-or-finally-replace-deterministic-resource-ownership) |
+    | [final - Restrict modification](/topics/core-java/concepts.md#final-restrict-modification) | Covered | Covered | [Can final or finally replace deterministic resource ownership?](#can-final-or-finally-replace-deterministic-resource-ownership) |
+    | [finally - Exception handling and cleanup](/topics/core-java/concepts.md#finally-exception-handling-and-cleanup) | Covered | Covered | [Can final or finally replace deterministic resource ownership?](#can-final-or-finally-replace-deterministic-resource-ownership) |
+    | [finalize - Object cleanup (deprecated)](/topics/core-java/concepts.md#finalize-object-cleanup-deprecated) | Covered | Covered | [Can final or finally replace deterministic resource ownership?](#can-final-or-finally-replace-deterministic-resource-ownership) |
+    | [Interface and Abstract Class](/topics/core-java/concepts.md#interface-and-abstract-class) | Covered | Covered | [What is the difference between an `interface` and an `abstract class` in Java? When would you choose one over the other?](#what-is-the-difference-between-an-interface-and-an-abstract-class-in-java-when-would-you-choose-one-over-the-other) |
+    | [Interface](/topics/core-java/concepts.md#interface) | Covered | Covered | [What is the difference between an `interface` and an `abstract class` in Java? When would you choose one over the other?](#what-is-the-difference-between-an-interface-and-an-abstract-class-in-java-when-would-you-choose-one-over-the-other) |
+    | [Default Methods](/topics/core-java/concepts.md#default-methods) | Missing | Covered | [Default/static/private interface methods](#q55) |
+    | [Static Methods](/topics/core-java/concepts.md#static-methods) | Missing | Covered | [Default/static/private interface methods](#q55) |
+    | [Private Methods - Java 9+](/topics/core-java/concepts.md#private-methods-java-9) | Missing | Covered | [Default/static/private interface methods](#q55) |
+    | [Abstract Class](/topics/core-java/concepts.md#abstract-class) | Covered | Covered | [What is the difference between an `interface` and an `abstract class` in Java? When would you choose one over the other?](#what-is-the-difference-between-an-interface-and-an-abstract-class-in-java-when-would-you-choose-one-over-the-other) |
+    | [Exceptions and resources](/topics/core-java/concepts.md#exceptions-and-resources) | Covered | Covered | [What happens if both the body and `close()` throw?](#what-happens-if-both-the-body-and-close-throw) |
+    | [Checked Exceptions](/topics/core-java/concepts.md#checked-exceptions) | Covered | Covered | [Checked versus unchecked exceptions?](#checked-versus-unchecked-exceptions) |
+    | [Unchecked Exceptions](/topics/core-java/concepts.md#unchecked-exceptions) | Covered | Covered | [Checked versus unchecked exceptions?](#checked-versus-unchecked-exceptions) |
+    | [Catching Specific Exceptions](/topics/core-java/concepts.md#catching-specific-exceptions) | Partial | Covered | [Exception translation and secure boundaries](#q66) |
+    | [Never Silently Swallow Exceptions](/topics/core-java/concepts.md#never-silently-swallow-exceptions) | Partial | Covered | [Exception translation and secure boundaries](#q66) |
+    | [Preserve the original cause](/topics/core-java/concepts.md#preserve-the-original-cause) | Partial | Covered | [Exception translation and secure boundaries](#q66) |
+    | [Handle exceptions at the appropriate layer](/topics/core-java/concepts.md#handle-exceptions-at-the-appropriate-layer) | Partial | Covered | [Exception translation and secure boundaries](#q66) |
+    | [Log once at the appropriate boundary](/topics/core-java/concepts.md#log-once-at-the-appropriate-boundary) | Partial | Covered | [Exception translation and secure boundaries](#q66) |
+    | [Use try-with-resources for resource cleanup](/topics/core-java/concepts.md#use-try-with-resources-for-resource-cleanup) | Covered | Covered | [What happens if both the body and `close()` throw?](#what-happens-if-both-the-body-and-close-throw) |
+    | [Handle `InterruptedException` correctly](/topics/core-java/concepts.md#handle-interruptedexception-correctly) | Covered | Covered | [A worker catches InterruptedException, logs it, and continues. How would you preserve cancellation?](#a-worker-catches-interruptedexception-logs-it-and-continues-how-would-you-preserve-cancellation) |
+    | [Don't use exceptions for normal control flow](/topics/core-java/concepts.md#dont-use-exceptions-for-normal-control-flow) | Partial | Covered | [Exception translation and secure boundaries](#q66) |
+    | [Avoid exposing sensitive information](/topics/core-java/concepts.md#avoid-exposing-sensitive-information) | Partial | Covered | [Exception translation and secure boundaries](#q66) |
+    | [Never Leak Details to the End User or Client](/topics/core-java/concepts.md#never-leak-details-to-the-end-user-or-client) | Partial | Covered | [Exception translation and secure boundaries](#q66) |
+    | [Sanitize Server Logs (Prevent Log Injection & PII Leaks)](/topics/core-java/concepts.md#sanitize-server-logs-prevent-log-injection-pii-leaks) | Partial | Covered | [Exception translation and secure boundaries](#q66) |
+    | [Mask Stack Traces in Production](/topics/core-java/concepts.md#mask-stack-traces-in-production) | Partial | Covered | [Exception translation and secure boundaries](#q66) |
+    | [Common Java Errors](/topics/core-java/concepts.md#common-java-errors) | Missing | Covered | [Initialization failures and Error diagnosis](#q67) |
+    | [OutOfMemoryError](/topics/core-java/concepts.md#outofmemoryerror) | Missing | Covered | [Initialization failures and Error diagnosis](#q67) |
+    | [StackOverflowError](/topics/core-java/concepts.md#stackoverflowerror) | Missing | Covered | [Initialization failures and Error diagnosis](#q67) |
+    | [NoClassDefFoundError](/topics/core-java/concepts.md#noclassdeffounderror) | Missing | Covered | [Initialization failures and Error diagnosis](#q67) |
+    | [What should/shouldn't catch exceptions](/topics/core-java/concepts.md#what-shouldshouldnt-catch-exceptions) | Missing | Covered | [Initialization failures and Error diagnosis](#q67) |
+    | [Try-with-resources translation](/topics/core-java/concepts.md#try-with-resources-translation) | Covered | Covered | [What happens if both the body and `close()` throw?](#what-happens-if-both-the-body-and-close-throw) |
+    | [Optional](/topics/core-java/concepts.md#optional) | Partial | Covered | [Optional composition](#q72) |
+    | [Collections](/topics/core-java/concepts.md#collections) | Covered | Covered | [List, Set or Map?](#list-set-or-map) |
+    | [Removing while iterating](/topics/core-java/concepts.md#removing-while-iterating) | Covered | Covered | [Why can removal during for-each iteration fail?](#why-can-removal-during-for-each-iteration-fail) |
+    | [List](/topics/core-java/concepts.md#list) | Covered | Covered | [List, Set or Map?](#list-set-or-map) |
+    | [ArrayList internals](/topics/core-java/concepts.md#arraylist-internals) | Covered | Covered | [What happens when ArrayList grows or inserts in the middle?](#what-happens-when-arraylist-grows-or-inserts-in-the-middle) |
+    | [ArrayList growth and iteration](/topics/core-java/concepts.md#arraylist-growth-and-iteration) | Covered | Covered | [What happens when ArrayList grows or inserts in the middle?](#what-happens-when-arraylist-grows-or-inserts-in-the-middle) |
+    | [LinkedList internals](/topics/core-java/concepts.md#linkedlist-internals) | Covered | Covered | [Why does `ArrayList` usually outperform `LinkedList`?](#why-does-arraylist-usually-outperform-linkedlist) |
+    | [ArrayList vs LinkedList performance](/topics/core-java/concepts.md#arraylist-vs-linkedlist-performance) | Covered | Covered | [What happens when ArrayList grows or inserts in the middle?](#what-happens-when-arraylist-grows-or-inserts-in-the-middle) |
+    | [sublist()](/topics/core-java/concepts.md#sublist) | Partial | Covered | [Backed range ownership](#q58) |
+    | [Mutable vs immutable vs unmodifiable lists](/topics/core-java/concepts.md#mutable-vs-immutable-vs-unmodifiable-lists) | Partial | Covered | [Factory, snapshot, and view contracts](#q59) |
+    | [Choosing the right List](/topics/core-java/concepts.md#choosing-the-right-list) | Covered | Covered | [Why does `ArrayList` usually outperform `LinkedList`?](#why-does-arraylist-usually-outperform-linkedlist) |
+    | [Set](/topics/core-java/concepts.md#set) | Partial | Covered | [Sorted identity and range navigation](#q60) |
+    | [TreeSet: Comparable vs Comparator](/topics/core-java/concepts.md#treeset-comparable-vs-comparator) | Partial | Covered | [Sorted identity and range navigation](#q60) |
+    | [Practical use cases](/topics/core-java/concepts.md#practical-use-cases) | Partial | Covered | [Sorted identity and range navigation](#q60) |
+    | [Map](/topics/core-java/concepts.md#map) | Covered | Covered | [List, Set or Map?](#list-set-or-map) |
+    | [HashMap internals](/topics/core-java/concepts.md#hashmap-internals) | Covered | Covered | [How does HashMap find a key?](#how-does-hashmap-find-a-key) |
+    | [How put() works conceptually](/topics/core-java/concepts.md#how-put-works-conceptually) | Covered | Covered | [How does HashMap find a key?](#how-does-hashmap-find-a-key) |
+    | [How get() works conceptually](/topics/core-java/concepts.md#how-get-works-conceptually) | Covered | Covered | [How does HashMap find a key?](#how-does-hashmap-find-a-key) |
+    | [HashMap lookup](/topics/core-java/concepts.md#hashmap-lookup) | Covered | Covered | [How does HashMap find a key?](#how-does-hashmap-find-a-key) |
+    | [LinkedHashMap internals](/topics/core-java/concepts.md#linkedhashmap-internals) | Covered | Covered | [How can get change a LinkedHashMap, and why does that matter for an LRU cache?](#how-can-get-change-a-linkedhashmap-and-why-does-that-matter-for-an-lru-cache) |
+    | [TreeMap internals](/topics/core-java/concepts.md#treemap-internals) | Partial | Covered | [Sorted identity and range navigation](#q60) |
+    | [Thread-Safe Collections and ConcurrentHashMap Internals](/topics/core-java/concepts.md#thread-safe-collections-and-concurrenthashmap-internals) | Partial | Covered | [Collection choice and bounded admission](#q63) |
+    | [ConcurrentHashMap internals](/topics/core-java/concepts.md#concurrenthashmap-internals) | Partial | Covered | [Atomic mapping updates](#q62) |
+    | [CAS(Compare-and-swap) vs synchronized](/topics/core-java/concepts.md#cascompare-and-swap-vs-synchronized) | Partial | Covered | [CAS versus compound locking](#q65) |
+    | [Atomic operations: compute, merge, putIfAbsent](/topics/core-java/concepts.md#atomic-operations-compute-merge-putifabsent) | Partial | Covered | [Atomic mapping updates](#q62) |
+    | [Sequenced collections (Java 21)](/topics/core-java/concepts.md#sequenced-collections-java-21) | Covered | Covered | [What contract do Sequenced Collections introduce and how do their reverse-order views work?](#what-contract-do-sequenced-collections-introduce-and-how-do-their-reverse-order-views-work) |
+    | [Fail-fast and weakly-consistent iterators](/topics/core-java/concepts.md#fail-fast-and-weakly-consistent-iterators) | Partial | Covered | [Iterator consistency contracts](#q61) |
+    | [Generics and PECS](/topics/core-java/concepts.md#generics-and-pecs) | Covered | Covered | [What do `? extends T` and `? super T` mean?](#what-do-extends-t-and-super-t-mean) |
+    | [Common naming conventions](/topics/core-java/concepts.md#common-naming-conventions) | Partial | Covered | [Bounds, invariance, and arrays](#q56) |
+    | [Bounded type parameters](/topics/core-java/concepts.md#bounded-type-parameters) | Partial | Covered | [Bounds, invariance, and arrays](#q56) |
+    | [Generic types are invariant](/topics/core-java/concepts.md#generic-types-are-invariant) | Partial | Covered | [Bounds, invariance, and arrays](#q56) |
+    | [Wildcards and PECS](/topics/core-java/concepts.md#wildcards-and-pecs) | Covered | Covered | [What do `? extends T` and `? super T` mean?](#what-do-extends-t-and-super-t-mean) |
+    | [? extends T — Upper-bounded wildcard](/topics/core-java/concepts.md#extends-t-upper-bounded-wildcard) | Covered | Covered | [What do `? extends T` and `? super T` mean?](#what-do-extends-t-and-super-t-mean) |
+    | [? super T — Lower-bounded wildcard](/topics/core-java/concepts.md#super-t-lower-bounded-wildcard) | Covered | Covered | [What do `? extends T` and `? super T` mean?](#what-do-extends-t-and-super-t-mean) |
+    | [PECS — Producer Extends, Consumer Super](/topics/core-java/concepts.md#pecs-producer-extends-consumer-super) | Covered | Covered | [What do `? extends T` and `? super T` mean?](#what-do-extends-t-and-super-t-mean) |
+    | [Unbounded wildcard `<?>`](/topics/core-java/concepts.md#unbounded-wildcard) | Covered | Covered | [Is `List<?>` the same as `List<Object>`, and what can you safely add?](#is-list-the-same-as-list-and-what-can-you-safely-add) |
+    | [`List<?>` vs ListObject](/topics/core-java/concepts.md#list-vs-listobject) | Covered | Covered | [Is `List<?>` the same as `List<Object>`, and what can you safely add?](#is-list-the-same-as-list-and-what-can-you-safely-add) |
+    | [Type Erasure](/topics/core-java/concepts.md#type-erasure) | Covered | Covered | [What does type erasure remove?](#what-does-type-erasure-remove) |
+    | [Restrictions caused by type erasure](/topics/core-java/concepts.md#restrictions-caused-by-type-erasure) | Missing | Covered | [Erased construction and heap pollution](#q57) |
+    | [Bridge methods](/topics/core-java/concepts.md#bridge-methods) | Covered | Covered | [Why can reflection find two get methods when a generic subclass declares only one?](#why-can-reflection-find-two-get-methods-when-a-generic-subclass-declares-only-one) |
+    | [JMM and Concurrency Fundamentals](/topics/core-java/concepts.md#jmm-and-concurrency-fundamentals) | Partial | Covered | [Happens-before and publication](#q64) |
+    | [Java Memory Model (JMM)](/topics/core-java/concepts.md#java-memory-model-jmm) | Partial | Covered | [Happens-before and publication](#q64) |
+    | [Heap vs Stack](/topics/core-java/concepts.md#heap-vs-stack) | Partial | Covered | [Happens-before and publication](#q64) |
+    | [Stack](/topics/core-java/concepts.md#stack) | Partial | Covered | [Happens-before and publication](#q64) |
+    | [Heap](/topics/core-java/concepts.md#heap) | Partial | Covered | [Happens-before and publication](#q64) |
+    | [What is thread visibility?](/topics/core-java/concepts.md#what-is-thread-visibility) | Partial | Covered | [Happens-before and publication](#q64) |
+    | [What is volatile?](/topics/core-java/concepts.md#what-is-volatile) | Partial | Covered | [Happens-before and publication](#q64) |
+    | [What is synchronized?](/topics/core-java/concepts.md#what-is-synchronized) | Partial | Covered | [Multi-field invariants and monitor ownership](#q65) |
+    | [How synchronized works](/topics/core-java/concepts.md#how-synchronized-works) | Partial | Covered | [Multi-field invariants and monitor ownership](#q65) |
+    | [Synchronized method vs synchronized block](/topics/core-java/concepts.md#synchronized-method-vs-synchronized-block) | Partial | Covered | [Multi-field invariants and monitor ownership](#q65) |
+    | [What is happens-before?](/topics/core-java/concepts.md#what-is-happens-before) | Partial | Covered | [Happens-before and publication](#q64) |
+    | [Memory barriers and instruction reordering](/topics/core-java/concepts.md#memory-barriers-and-instruction-reordering) | Partial | Covered | [Happens-before and publication](#q64) |
+    | [Atomic variables](/topics/core-java/concepts.md#atomic-variables) | Partial | Covered | [Multi-field invariants and monitor ownership](#q65) |
+    | [volatile vs synchronized vs AtomicInteger](/topics/core-java/concepts.md#volatile-vs-synchronized-vs-atomicinteger) | Partial | Covered | [Multi-field invariants and monitor ownership](#q65) |
+    | [Advanced example: correct bank transfer](/topics/core-java/concepts.md#advanced-example-correct-bank-transfer) | Partial | Covered | [Multi-field invariants and monitor ownership](#q65) |
+    | [Streams](/topics/core-java/concepts.md#streams) | Covered | Covered | [Intermediate versus terminal stream operation?](#intermediate-versus-terminal-stream-operation) |
+    | [Creating streams](/topics/core-java/concepts.md#creating-streams) | Partial | Covered | [Sources, prefixes, and termination](#q68) |
+    | [Intermediate vs terminal operations](/topics/core-java/concepts.md#intermediate-vs-terminal-operations) | Covered | Covered | [Intermediate versus terminal stream operation?](#intermediate-versus-terminal-stream-operation) |
+    | [Short-circuiting](/topics/core-java/concepts.md#short-circuiting) | Partial | Covered | [Sources, prefixes, and termination](#q68) |
+    | [Collectors](/topics/core-java/concepts.md#collectors) | Partial | Covered | [Reduction and collector laws](#q69) |
+    | [Encounter order](/topics/core-java/concepts.md#encounter-order) | Partial | Covered | [Ordering and primitive pipelines](#q70) |
+    | [Java 9+ additions worth knowing](/topics/core-java/concepts.md#java-9-additions-worth-knowing) | Partial | Covered | [Sources, prefixes, and termination](#q68) |
+    | [reduce vs collect](/topics/core-java/concepts.md#reduce-vs-collect) | Partial | Covered | [Reduction and collector laws](#q69) |
+    | [Primitive streams](/topics/core-java/concepts.md#primitive-streams) | Partial | Covered | [Ordering and primitive pipelines](#q70) |
+    | [Side effects and non-interference](/topics/core-java/concepts.md#side-effects-and-non-interference) | Covered | Covered | [A parallel stream calls a pricing API and throughput collapses. Redesign it.](#a-parallel-stream-calls-a-pricing-api-and-throughput-collapses-redesign-it) |
+    | [Exceptions in stream pipelines](/topics/core-java/concepts.md#exceptions-in-stream-pipelines) | Partial | Covered | [Explicit per-item failure policy](#q71) |
+    | [Checked exceptions in lambdas](/topics/core-java/concepts.md#checked-exceptions-in-lambdas) | Partial | Covered | [Explicit per-item failure policy](#q71) |
+    | [The throwing-functional-interface adapter](/topics/core-java/concepts.md#the-throwing-functional-interface-adapter) | Partial | Covered | [Explicit per-item failure policy](#q71) |
+    | [The full option space](/topics/core-java/concepts.md#the-full-option-space) | Partial | Covered | [Explicit per-item failure policy](#q71) |
+    | [Failing one element without failing the pipeline](/topics/core-java/concepts.md#failing-one-element-without-failing-the-pipeline) | Partial | Covered | [Explicit per-item failure policy](#q71) |
+    | [Skipping failed elements](/topics/core-java/concepts.md#skipping-failed-elements) | Partial | Covered | [Explicit per-item failure policy](#q71) |
+    | [Catching around the terminal](/topics/core-java/concepts.md#catching-around-the-terminal) | Partial | Covered | [Explicit per-item failure policy](#q71) |
+    | [Sneaky throws and other traps](/topics/core-java/concepts.md#sneaky-throws-and-other-traps) | Partial | Covered | [Explicit per-item failure policy](#q71) |
+    | [Closing streams](/topics/core-java/concepts.md#closing-streams) | Covered | Covered | [Why must a stream returned by Files.lines be closed when a list stream usually need not be?](#why-must-a-stream-returned-by-fileslines-be-closed-when-a-list-stream-usually-need-not-be) |
+    | [Parallel streams](/topics/core-java/concepts.md#parallel-streams) | Covered | Covered | [A parallel stream calls a pricing API and throughput collapses. Redesign it.](#a-parallel-stream-calls-a-pricing-api-and-throughput-collapses-redesign-it) |
+    | [Stream execution](/topics/core-java/concepts.md#stream-execution) | Covered | Covered | [When does a stream execute, and when is a loop the better choice?](#when-does-a-stream-execute-and-when-is-a-loop-the-better-choice) |
 
 String representation also has a dedicated [Unicode unit question](#q50). For calendar versus
 elapsed time and DST ambiguity, see the existing [scheduling scenario](#a-daily-0230-job-skips-a-run-in-march-and-runs-twice-in-october-what-would-you-investigate).

@@ -1,5 +1,58 @@
 # JVM Interview Questions
 
+## Concept coverage map
+
+This maps substantive headings in [concepts.md](/topics/jvm/concepts.md) to existing questions.
+Structural headings inherit their subtopic's mapping. Coverage is **interview-level**, not a
+claim to exhaust every JVM detail or an indicator of personal study progress.
+
+**Current status:** all **34 mapped headings are Covered** at interview level (0 Partial,
+0 Missing). Ten focused additions ([Q31](#q31)–[Q40](#q40)) address the previously partial or
+missing areas; related headings share a question where appropriate. **Covered** means a focused
+question addresses the concept; **Partial** means only a broad answer, follow-up, or incomplete
+mechanism; **Missing** means no focused treatment. Practice Q&A remains supplementary material;
+its legacy formatting is not certified here. Models and JVM probes below illustrate mechanisms,
+not measured native-image performance or guarantees about when GC will run.
+
+??? note "Expand the concept-to-question matrix"
+
+    | Concept subsection | Current status | Question to study now / remaining gap |
+    |---|---|---|
+    | [JVM, JRE, and JDK](concepts.md#jvm-jre-and-jdk) | Covered | [JVM, JRE, and JDK differences](#what-is-the-difference-between-jvm-jre-and-jdk) |
+    | [Runtime data areas](concepts.md#runtime-data-areas) | Covered | [Stack and heap](#how-is-jvm-memory-divided-between-stack-and-heap), [Metaspace](#what-is-metaspace-and-how-does-it-differ-from-permgen), and [process memory budget](#what-belongs-in-a-jvm-container-memory-budget) |
+    | [Java Heap](concepts.md#1-java-heap) | Covered | [Stack and heap](#how-is-jvm-memory-divided-between-stack-and-heap) |
+    | [Metaspace](concepts.md#2-metaspace) | Covered | [Metaspace versus PermGen](#what-is-metaspace-and-how-does-it-differ-from-permgen) |
+    | [Java Thread Stacks](concepts.md#3-java-thread-stacks) | Covered | [Frames, operand stack, and recursion](#q31) |
+    | [Code Cache](concepts.md#4-code-cache) | Covered | [Code Cache pressure](#q32) |
+    | [Native / Direct Memory](concepts.md#5-native-direct-memory) | Covered | [Low-heap off-heap OOM](#outofmemoryerror-occurs-while-java-heap-occupancy-is-only-20-of-max-heap-diagnose-it) |
+    | [Object allocation, TLABs, and escape analysis](concepts.md#object-allocation-tlabs-and-escape-analysis) | Covered | [TLABs and scalar replacement](#what-is-a-tlab-and-how-does-escape-analysis-enable-scalar-replacement) |
+    | [JIT compilation and tiered execution](concepts.md#jit-compilation-and-tiered-execution) | Covered | [Tiered compilation and deoptimization](#how-does-tiered-compilation-c1-vs-c2-and-deoptimization-work) |
+    | [JIT vs AOT compilation flows](concepts.md#jit-vs-aot-compilation-flows) | Covered | [Deployment models and compilation flows](#q33) |
+    | [What the closed-world assumption costs](concepts.md#what-the-closed-world-assumption-costs) | Covered | [Native reachability and dynamic features](#q33) |
+    | [JIT/AOT trade-offs](concepts.md#trade-offs) | Covered | [Deployment-model trade-offs](#q33) |
+    | [Middle grounds](concepts.md#middle-grounds) | Covered | [CDS, CRaC, Spring AOT, and Leyden](#q33) |
+    | [Garbage collection and the generational hypothesis](concepts.md#garbage-collection-and-the-generational-hypothesis) | Covered | [Weak Generational Hypothesis](#how-does-the-weak-generational-hypothesis-shape-gc-design) |
+    | [HotSpot Collectors in Java 21](concepts.md#hotspot-collectors-in-java-21) | Covered | [Five-collector selection and measurement](#q34) |
+    | [GC Roots and Reachability](concepts.md#gc-roots-and-reachability) | Covered | [GC roots and reachability](#what-is-a-garbage-collection-root-and-object-reachability) |
+    | [Reference strength: strong, soft, weak, phantom](concepts.md#reference-strength-strong-soft-weak-phantom) | Covered | [ReferenceQueue and Cleaner lifecycle](#q35) |
+    | [Memory leaks in a garbage-collected language](concepts.md#memory-leaks-in-a-garbage-collected-language) | Covered | [Memory diagnosis](/topics/jvm/questions.md#memory-grows-and-pods-die-how-do-you-distinguish-a-leak-heap-pressure-and-native-exhaustion), [cache retention](#memory-grows-continuously-over-days-and-gc-pauses-degrade-latency), and [listener retention](#asynchronous-task-workers-leak-memory-and-retain-tenant-listeners) |
+    | [Error taxonomy: OOM and StackOverflow](concepts.md#error-taxonomy-oom-and-stackoverflow) | Covered | [OOM taxonomy](#what-are-the-different-types-and-causes-of-outofmemoryerror) and [StackOverflowError diagnosis](#q31) |
+    | [Container memory dynamics](concepts.md#container-memory-dynamics) | Covered | [Container memory budget](#what-belongs-in-a-jvm-container-memory-budget) and [OOMKill diagnosis](#a-containerized-java-service-is-killed-by-linux-oomkiller-exit-137-despite-xmx-being-50-of-container-limit-diagnose-it) |
+    | [Diagnostic commands](concepts.md#diagnostic-commands) | Covered | [Safe command workflow](#q36) |
+    | [Class loading and lifecycle](concepts.md#class-loading-and-lifecycle) | Covered | [Loading and linking phases](#what-are-the-phases-of-the-class-loading-and-linking-lifecycle) |
+    | [Class initialization triggers](concepts.md#class-initialization-triggers) | Covered | [Initialization triggers](#what-events-trigger-class-initialization-in-the-jvm) |
+    | [Class loader hierarchy and parent delegation](concepts.md#class-loader-hierarchy-and-parent-delegation) | Covered | [Loader hierarchy](#how-does-the-class-loader-hierarchy-and-parent-delegation-work) |
+    | [ClassLoader leaks in modular applications](concepts.md#classloader-leaks-in-modular-applications) | Covered | [Redeployment retention](#heap-climbs-steadily-after-each-application-redeployment-while-business-data-is-flat-diagnose-it) |
+    | [Bytecode execution and stack frames](concepts.md#bytecode-execution-and-stack-frames) | Covered | [Operand-stack walkthrough](#q31) |
+    | [JIT optimizations and deoptimization](concepts.md#jit-optimizations-and-deoptimization) | Covered | [Tiered compilation](#how-does-tiered-compilation-c1-vs-c2-and-deoptimization-work), [escape analysis](#what-is-a-tlab-and-how-does-escape-analysis-enable-scalar-replacement), and [polymorphic dispatch](#high-throughput-microservice-suffers-severe-jit-performance-cliffs-on-polymorphic-dispatch-diagnose-and-redesign-it) |
+    | [Generational GC algorithms and mechanics](concepts.md#generational-gc-algorithms-and-mechanics) | Covered | [Survivor copying and tenuring](#q38) |
+    | [Tri-color marking](concepts.md#tri-color-marking) | Covered | [Marking invariants and barriers](#q37) |
+    | [Remembered Sets and Card Tables](concepts.md#remembered-sets-rset-and-card-tables) | Covered | [G1 regions and remembered sets](#how-does-g1-gc-organize-memory-regions-and-remembered-sets) |
+    | [Premature promotion and tenuring](concepts.md#premature-promotion-and-tenuring) | Covered | [Promotion versus retention](#q38) |
+    | [Compressed oops and the 32 GB threshold](concepts.md#compressed-oops-and-the-32-gb-threshold) | Covered | [Reference width and alignment](#q39) |
+    | [Safepoints and thread coordination](concepts.md#safepoints-and-thread-coordination) | Covered | [STW pauses](#what-is-a-stop-the-world-stw-pause-in-garbage-collection) and [time-to-safepoint diagnosis](#p999-latency-spikes-correlate-with-stop-the-world-safepoint-sync-pauses-diagnose-and-tune-it) |
+    | [JVM specification vs HotSpot implementation](concepts.md#jvm-specification-vs-hotspot-implementation) | Covered | [Portable contracts versus VM choices](#q40) |
+
 <!-- --8<-- [start:basic] -->
 ## Basic
 
@@ -231,6 +284,359 @@
         ```java
         --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q25GenerationalZgcExample.java"
         ```
+
+### How do local variables and the operand stack execute a method, and why can recursion overflow? { #q31 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Each method invocation has a frame with local-variable slots, an operand
+    stack, and linkage to its runtime constant pool. Bytecode loads locals onto the operand stack,
+    computes results, and stores or returns them. Deep recursion can exhaust the thread's stack
+    even when plenty of heap remains.
+
+    **Internal Mechanism:** In the example, `iload` pushes integer parameters, `imul` consumes two
+    operands and pushes their product, `istore` saves the subtotal, and `iadd` adds delivery.
+    `javap -c -v` shows instructions plus `stack` and `locals` limits. Instance-method slot 0 is
+    `this`; `long` and `double` use two local slots. JIT inlining and optimized machine frames need
+    not physically resemble this abstract bytecode model. StackOverflowError is usually diagnosed
+    from repeated frames in the exception trace; frame size and available stack determine the
+    depth limit, not a universal recursion count.
+
+    **Common Mistake:** Treating locals as exclusively primitives (they can hold references),
+    assuming all source objects physically allocate on the heap after JIT optimization, or trying
+    to fix unbounded recursion with `-Xmx`. Bound input depth or use an explicit heap-backed work
+    queue; increasing `-Xss` costs per-thread memory and only postpones unbounded recursion.
+    Do not deliberately exhaust a production worker or broadly catch Error and resume business work.
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q31StackFramesExample.java"
+        ```
+
+        ```bash
+        javap -c -v -p -classpath modules/02-jvm/build/classes/java/examples lab.jvm.questions.Q31StackFramesExample
+        ```
+
+    **Links:** [Stack frames](/topics/jvm/concepts.md#bytecode-execution-and-stack-frames) ·
+    [Error taxonomy](/topics/jvm/concepts.md#error-taxonomy-oom-and-stackoverflow).
+
+### What lives in the Code Cache, and why can a full cache hurt throughput with a healthy heap? { #q32 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** HotSpot stores JIT-generated machine code and runtime stubs in native Code
+    Cache memory, not in the Java heap or Metaspace. Cache pressure can restrict compilation and
+    force more interpreted or less-optimized execution without a Java heap OOM.
+
+    **Internal Mechanism:** With segmented code heaps, HotSpot separates non-method code, profiled
+    compiled methods, and non-profiled compiled methods. Compiled methods can become non-entrant
+    after deoptimization and later be reclaimed when safe. Inspect MemoryPoolMXBeans and
+    `jcmd <pid> Compiler.codecache`; correlate compiler-disabled/cache-full messages and compilation
+    events with throughput before changing `-XX:ReservedCodeCacheSize`.
+
+    **Common Mistake:** Increasing `-Xmx` to fix native code-cache pressure or confusing class
+    metadata growth with generated machine code. A larger reservation is not equal to resident
+    memory, but committed code pages still consume process/container headroom. Compilation flags
+    and pool names are HotSpot details, not portable Java contracts.
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q32CodeCacheExample.java"
+        ```
+
+    **Links:** [Code Cache](/topics/jvm/concepts.md#4-code-cache) ·
+    [JIT tiers](#how-does-tiered-compilation-c1-vs-c2-and-deoptimization-work).
+
+### How do JIT, native-image AOT, CDS, CRaC, and Spring AOT differ when choosing a deployment model? { #q33 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** HotSpot JIT optimizes during execution using live profiles; GraalVM Native
+    Image compiles reachable application code ahead of time into an executable with its own runtime
+    services. CDS shares class metadata, CRaC checkpoints a running JVM, and Spring AOT generates
+    application wiring/hints. They shift different costs and are not interchangeable.
+
+    **Internal Mechanism:** JIT flows from bytecode through interpretation/profiling to compiled
+    hot paths and possible deoptimization. Native Image performs closed-world reachability analysis,
+    builds machine code and an initial image heap, and retains GC/thread/runtime support rather than
+    running a normal HotSpot tiered JIT. Runtime-selected reflective constructors/methods, resources,
+    JNI, proxies, and serialization may require reachability metadata or framework hints. A class
+    name supplied by external configuration may be invisible to analysis; native builds must test
+    the real configured paths. New arbitrary bytecode plugins cannot simply be loaded as on HotSpot.
+
+    | Approach | Benefit | Cost / constraint |
+    |---|---|---|
+    | HotSpot JIT | Adaptive optimization, dynamic loading, mature profiling | Warm-up, compiler CPU and memory |
+    | Native Image AOT | Often lower startup latency and RSS | Longer builds, closed-world constraints; steady-state throughput must be measured, including PGO where used |
+    | CDS/AppCDS | Reuses archived class metadata; can share mapped pages | Compatible archive/runtime/classpath required; does not restore a warmed application heap |
+    | CRaC | Can preserve warmed code and application state | Requires supported runtime/OS plus coordinated close/reopen of files, sockets, credentials, and clocks |
+    | Spring AOT | Generates bean-registration code and runtime hints | Build-time assumptions constrain dynamic configuration; can run on a JVM or support native compilation |
+    | Leyden / newer-JDK AOT caches | Shifts selected JVM startup work earlier | Capabilities vary by JDK release; not a Java 21 baseline guarantee |
+
+    **Common Mistake:** Claiming a native executable has no runtime/GC, guarantees lower peak
+    throughput by a fixed percentage, or includes a general-purpose HotSpot JIT. A tracing-agent
+    run observes only exercised paths, not every production configuration. Reflection with a
+    statically known target may be discovered automatically; the example's default success on the
+    JVM does not prove native metadata completeness. Benchmark cold start, warmed throughput,
+    tail latency, CPU, RSS, and build/operational cost under the same limits before choosing.
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q33NativeReachabilityExample.java"
+        ```
+
+        This is a JVM reflection probe, not an executed native-image or CRaC test. To evaluate a
+        native deployment, build with the chosen toolchain and test externally selected formatter
+        classes, resources, and framework configurations with the required hints enabled.
+
+    **Links:** [JIT/AOT flows](/topics/jvm/concepts.md#jit-vs-aot-compilation-flows) ·
+    [Closed-world costs](/topics/jvm/concepts.md#what-the-closed-world-assumption-costs) ·
+    [Startup alternatives](/topics/jvm/concepts.md#middle-grounds).
+
+### When would you choose Serial, Parallel, G1, Generational ZGC, or Shenandoah on Java 21? { #q34 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Choose by measured service SLOs and resource constraints, not heap size
+    alone. Serial favors simplicity on small workloads; Parallel favors throughput; G1 balances
+    pause and throughput goals; ZGC and Shenandoah move more work concurrently to reduce pauses.
+
+    **Internal Mechanism:** Serial uses one GC worker and STW collection; Parallel uses multiple
+    workers during STW phases. G1 uses regions, concurrent marking, and STW evacuation of selected
+    regions. Java 21 Generational ZGC uses colored pointers plus load/store barriers and concurrent
+    relocation; Shenandoah uses concurrent evacuation and reference barriers. Neither concurrent
+    collector eliminates STW phases, allocation stalls, or CPU/headroom requirements.
+
+    | Collector | Java 21 launch selection | Check before adopting |
+    |---|---|---|
+    | Serial | `-XX:+UseSerialGC` | Small live set and tolerable pauses |
+    | Parallel | `-XX:+UseParallelGC` | Throughput benefit versus worst-case pauses |
+    | G1 | `-XX:+UseG1GC` | Allocation/promotion rates, region pressure, pause distribution |
+    | Generational ZGC | `-XX:+UseZGC -XX:+ZGenerational` | Concurrent CPU/headroom and allocation stalls |
+    | Shenandoah | `-XX:+UseShenandoahGC` | Vendor/build/platform availability and measured evacuation headroom |
+
+    **Common Mistake:** Treating a GC pause target as an end-to-end latency guarantee, assuming
+    every vendor ships every collector, or using Java 21 ZGC flags unchanged on newer JDKs.
+    Compare cold and warmed representative loads with identical limits; report throughput, CPU,
+    RSS, pauses, allocation stalls, and p99 latency. The example lists active beans only; it neither
+    benchmarks collectors nor proves which other collectors the installed distribution supports.
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q34CollectorInventoryExample.java"
+        ```
+
+    **Links:** [Collector comparison](/topics/jvm/concepts.md#hotspot-collectors-in-java-21) ·
+    [Allocation review](/topics/jvm/code-review.md#excessive-hot-path-allocation) ·
+    [Allocation fix](/topics/jvm/solutions.md#allocation-conscious-metric-encoding).
+
+### What do strong, soft, weak, and phantom references guarantee, and when should Cleaner run? { #q35 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Strong reachability retains an object; soft references support
+    memory-sensitive retention; weak references do not prevent collection once stronger paths are
+    gone; phantom references expose reclamation notification without returning the referent.
+    Cleaner is a fallback for external-resource cleanup, not a timely substitute for explicit close.
+
+    **Internal Mechanism:** Soft references are cleared at the collector's discretion in response
+    to memory demand, with no portable LRU policy or useful TTL. Weak references are cleared when
+    weak reachability is determined; their referents are not reclaimed merely because one weak
+    reference exists. A ReferenceQueue receives reference objects after processing, not the original
+    resources. PhantomReference.get always returns null. Retain reference objects so notifications
+    can be handled. Cleaner's action must not capture the owner; otherwise it can keep that owner
+    reachable. Explicit Cleanable.clean is idempotent and invokes cleanup at most once.
+
+    **Common Mistake:** Depending on `System.gc()` or a deadline for clearing/enqueueing, using soft
+    references as a bounded cache, or assuming WeakHashMap values are weak. A value can strongly
+    retain its own key. ThreadLocal has a related weak-key/strong-value trap; remove scoped state
+    explicitly. The example uses clear/enqueue/clean to test API semantics deterministically, not to
+    claim actual GC occurred. Phantom cleanup is not dependent on resurrecting/finalizing an object.
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q35ReferenceLifecycleExample.java"
+        ```
+
+    **Links:** [Reference strengths](/topics/jvm/concepts.md#reference-strength-strong-soft-weak-phantom) ·
+    [ThreadLocal review](/topics/jvm/code-review.md#threadlocal-pool-leak) ·
+    [Scoped context fix](/topics/jvm/solutions.md#scoped-threadlocal-context).
+
+### How would you collect bytecode, GC, thread, heap, and native-memory evidence safely? { #q36 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Start with symptoms, metrics, logs, and a time window; choose tools to test
+    a hypothesis. `javap` explains class-file instructions, thread dumps explain execution/locking,
+    JFR correlates sampled events, GC logs explain collection behavior, and heap/NMT evidence
+    separates retained Java objects from tracked native allocations.
+
+    **Internal Mechanism:** Run the example locally with `--wait` for an inspectable PID. Start
+    NMT at JVM launch to get a useful baseline, then compare growth with `summary.diff`. NMT tracks
+    JVM categories, not every third-party native allocation, so correlate with OS RSS/cgroup data.
+    JFR event availability and overhead depend on JDK and recording settings. Use a matching JDK,
+    proper attach permissions, disk budget, restricted output storage, and an approved replica.
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q36DiagnosticTargetExample.java"
+        ```
+
+        Local lab only; replace `<pid>` with the example's PID and choose protected output paths:
+
+        ```bash
+        java -XX:NativeMemoryTracking=summary -Xlog:gc*,safepoint=info -cp modules/02-jvm/build/classes/java/examples lab.jvm.questions.Q36DiagnosticTargetExample --wait
+        javap -c -v -p -classpath modules/02-jvm/build/classes/java/examples lab.jvm.questions.Q31StackFramesExample
+        jcmd <pid> Thread.print
+        jcmd <pid> VM.native_memory baseline
+        jcmd <pid> VM.native_memory summary.diff
+        jcmd <pid> Compiler.codecache
+        jcmd <pid> JFR.start name=lab settings=profile duration=30s filename=lab.jfr
+        jcmd <pid> GC.class_histogram
+        jcmd <pid> GC.heap_dump lab.hprof
+        ```
+
+    **Common Mistake:** Taking a heap dump first on a saturated production instance: dumps and
+    histograms can pause execution, induce GC, consume disk, and expose secrets. `javap` cannot
+    prove JIT machine-code layout; a single thread dump cannot establish a CPU trend. A successful
+    attach command is evidence collection, not a diagnosis. Default example execution exits
+    immediately; the interactive mode is opt-in.
+
+    **Links:** [Diagnostic commands](/topics/jvm/concepts.md#diagnostic-commands) ·
+    [Memory diagnosis](/topics/jvm/questions.md#memory-grows-and-pods-die-how-do-you-distinguish-a-leak-heap-pressure-and-native-exhaustion).
+
+### What do white, grey, and black mean in GC marking, and why do concurrent mutations need barriers? { #q37 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** White means undiscovered, grey means discovered but not fully scanned, and
+    black means scanned. A sequential traversal shades roots grey, scans their outgoing edges,
+    and turns them black. An unreachable cycle can remain white and be reclaimed.
+
+    **Internal Mechanism:** If an application moves the sole edge to a white object into an already
+    scanned black object while another edge disappears, a naive concurrent traversal can miss a live
+    object. Collectors therefore maintain an appropriate marking invariant: incremental-update
+    barriers can record newly inserted edges; snapshot-at-the-beginning barriers such as G1's record
+    overwritten references to preserve the starting snapshot. These are distinct strategies, not
+    one universal algorithm. SATB may retain floating garbage until a later cycle.
+
+    **Common Mistake:** Confusing concurrent-marking barriers with generational card marking.
+    Card tables/remembered sets identify incoming references for partial collections; marking
+    barriers preserve reachability under mutation. Real collectors can combine barrier duties.
+    The example models a sequential traversal only; it is not a replacement GC or proof of a
+    concurrent barrier implementation.
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q37MarkingModelExample.java"
+        ```
+
+    **Links:** [Tri-color marking](/topics/jvm/concepts.md#tri-color-marking) ·
+    [Card tables](/topics/jvm/concepts.md#remembered-sets-rset-and-card-tables) ·
+    [Reachability](#what-is-a-garbage-collection-root-and-object-reachability).
+
+### Why can short-lived objects be promoted early, and how would you distinguish promotion from a leak? { #q38 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Young survivors may be copied to survivor space, age across collections,
+    and eventually be promoted to old regions. Survivor pressure and adaptive age thresholds can
+    promote objects before a configured maximum age. Allocation lifetime relative to GC cadence
+    matters more than whether application code calls an object temporary.
+
+    **Internal Mechanism:** A copying collector evacuates live young objects; survivor capacity,
+    object ages, and collector policy determine their destination. G1 also allocates humongous
+    objects into contiguous old-generation regions when their aligned size exceeds half a region.
+    They can be reclaimed during eligible young/concurrent-cycle processing, not only Full GC.
+    The example creates a bounded retention window to inspect under GC logging; it does not force
+    collection or guarantee any promotion on a particular machine.
+
+    **Common Mistake:** Interpreting old-gen occupancy growth alone as a leak or assuming
+    MaxTenuringThreshold is the actual age every object reaches. Correlate `-Xlog:gc*,gc+age=trace`
+    with JFR allocation data and post-cycle live-set trends. Reduce unnecessary allocation/retention
+    first; compare survivor/young sizing only with collector-specific evidence. Fixed `-Xmn` can
+    constrain G1's adaptive pause control. Pools can retain more memory and add contention, so
+    allocation pooling is not a default fix. Short-lived objects promoted to old gen may wait for
+    old collection even though young collections remain cheap.
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q38PromotionWorkloadExample.java"
+        ```
+
+    **Links:** [Generational mechanics](/topics/jvm/concepts.md#generational-gc-algorithms-and-mechanics) ·
+    [Tenuring](/topics/jvm/concepts.md#premature-promotion-and-tenuring) ·
+    [Allocation review](/topics/jvm/code-review.md#excessive-hot-path-allocation) ·
+    [Allocation fix](/topics/jvm/solutions.md#allocation-conscious-metric-encoding).
+
+### Why can increasing the heap change object footprint, and is 32 GB a universal compressed-oops boundary? { #q39 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Compressed ordinary object pointers encode many heap references in 32 bits
+    using a base and alignment shift. Disabling compression can increase reference-heavy object
+    sizes, but the usable range depends on alignment, VM layout, and platform—not a universal
+    exactly-32-GB switch.
+
+    **Internal Mechanism:** With 8-byte alignment, a 32-bit scaled offset can address roughly
+    32 GiB. Changing alignment can extend that range while increasing padding. Headers, reference
+    width, array length, and alignment all affect footprint. Compressed class pointers are a
+    separate mechanism; neither they nor compressed oops are JVM-spec requirements. The example
+    reads actual HotSpot options and calculates the reference-slot difference for a hypothetical
+    million references; it does not measure total object size.
+
+    **Common Mistake:** Claiming a 40-GB heap always holds less than a 31-GB heap. The result depends
+    on the object graph, headers, padding, GC headroom, and compression actually enabled. Compare
+    runtime flags (`jcmd <pid> VM.flags -all`), representative heap histograms, live-set sizes,
+    allocation, and latency before changing heap/alignment. Do not reserve huge heaps merely to
+    demonstrate a boundary; inspect a normal small-heap run first.
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q39CompressedOopsExample.java"
+        ```
+
+    **Links:** [Compressed oops](/topics/jvm/concepts.md#compressed-oops-and-the-32-gb-threshold) ·
+    [Container budget](/topics/jvm/questions.md#what-belongs-in-a-jvm-container-memory-budget).
+
+### Which JVM behaviors are specification guarantees, and which are HotSpot implementation choices? { #q40 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** The JVM specification defines class-file execution, abstract runtime areas,
+    loading/linking/initialization, and instruction semantics. HotSpot chooses physical layouts,
+    GC algorithms, TLABs, Metaspace, Code Cache organization, tiered compilation, and tuning flags.
+    Java language semantics must survive those optimizations.
+
+    **Internal Mechanism:** A JVM may interpret or compile as long as observable behavior obeys
+    the specification. It may eliminate an allocation or inline frames without changing required
+    results. The abstract method area does not mandate HotSpot's physical Metaspace layout; in
+    particular static field values are not simply all stored in Metaspace. A logical stack frame
+    in bytecode is not proof of an identical native machine frame.
+
+    **Common Mistake:** Treating `-XX` options, default `-Xss`, exact TLAB sizes, GC region layouts,
+    or collector bean names as portable Java contracts. Record vendor/version/options when
+    diagnosing, check availability before applying flags, and rerun performance experiments after
+    upgrades. The example contrasts stable integer semantics with implementation-specific VM and
+    memory-pool names; it deliberately makes no assertion about the latter.
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/02-jvm/src/examples/java/lab/jvm/questions/Q40VmContractExample.java"
+        ```
+
+    **Links:** [Specification versus HotSpot](/topics/jvm/concepts.md#jvm-specification-vs-hotspot-implementation) ·
+    [Frame model](#q31) · [Code Cache](#q32).
 
 <!-- --8<-- [end:intermediate] -->
 

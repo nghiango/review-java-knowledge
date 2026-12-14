@@ -68,7 +68,10 @@ Object creation in Java follows an optimized allocation hierarchy:
 2. **TLAB (Thread-Local Allocation Buffer):** If heap allocation is required, the thread allocates inside
    its dedicated TLAB within Eden using a single pointer-bump instruction without global locks.
 3. **Shared Eden:** If an object exceeds available TLAB space, allocation falls back to synchronized Eden allocation.
-4. **Direct Old Generation:** Large objects or arrays exceeding humongous thresholds bypass Eden and are allocated directly in Old Gen. In G1 a **humongous object** is any allocation ≥ 50% of a region (`-XX:G1HeapRegionSize`, 1–32 MB); each occupies whole regions, is collected only in Full GC or concurrent cleanup, and is a classic source of fragmentation.
+4. **G1 humongous allocation:** An object whose aligned size exceeds half a G1 region bypasses
+   ordinary Eden allocation and occupies contiguous old-generation regions. This can waste region
+   tails and create fragmentation pressure. Eligible humongous objects can be reclaimed during
+   young collections or concurrent-cycle processing; reclamation is not limited to Full GC.
 
 ```java
 --8<-- "modules/02-jvm/src/examples/java/lab/jvm/examples/AllocationDemo.java"
@@ -123,9 +126,10 @@ GraalVM `native-image` requires every class, method, and field reachable at buil
   `ClassNotFoundException` — the class was never compiled in.
 - **No dynamic class loading:** a native image cannot load new bytecode at runtime. No hot-deploy,
   no `ClassLoader.defineClass` plugins, no agents instrumenting at attach time.
-- **A limited JIT still exists:** Substrate VM performs some runtime compilation, but profile-guided
-  speculative optimizations (devirtualization, aggressive inlining from real traffic) are weaker
-  than HotSpot C2 — peak throughput is typically 5–15% lower than a warmed-up JVM.
+- **Different optimization model:** A normal Native Image executable does not include HotSpot's
+  adaptive tiered JIT. Its runtime still provides GC, threads, and other runtime services.
+  Profile-guided AOT builds can use training profiles; startup, RSS, and steady-state throughput
+  must be measured for the actual workload rather than assigned a universal percentage penalty.
 
 #### Trade-offs
 
@@ -238,9 +242,9 @@ from collection:
 | Type | Collected when | Typical use |
 |---|---|---|
 | **Strong** | Never (normal `=` assignment) | Default; OOM rather than collect |
-| **Soft** (`SoftReference`) | GC clears them **only under memory pressure**, before throwing OOM — order is LRU-ish, heuristics per collector | Memory-sensitive caches that should survive until RAM runs out |
-| **Weak** (`WeakReference`) | At the **next GC** once the referent has no strong/soft references | `WeakHashMap` keys, listener maps, canonicalized metadata (interned data) where lifetime follows the key object |
-| **Phantom** (`PhantomReference`) | Enqueued **after** the referent is finalized but before memory is reclaimed; `get()` always returns `null` | Post-mortem cleanup of **external** resources (native memory, file handles) where `finalize()`/`Cleaner` timing matters |
+| **Soft** (`SoftReference`) | May be cleared at collector discretion in response to memory demand; cleared before the VM throws OOM, with no portable LRU/TTL guarantee | Memory-sensitive retention, not a substitute for a bounded cache |
+| **Weak** (`WeakReference`) | Cleared when weak reachability is determined; no collection deadline | `WeakHashMap` keys, listener maps, metadata whose lifetime follows the key |
+| **Phantom** (`PhantomReference`) | Cleared/enqueued through phantom-reachability processing; `get()` always returns `null`, with no prompt-cleanup guarantee | ReferenceQueue/Cleaner fallback for external resources; use explicit close for timely release |
 
 Mechanics:
 
@@ -416,7 +420,7 @@ flowchart TD
 
     subgraph Linking["2. Linking"]
         Verify["Verification: Check bytecode format, operand constraints, stack bounds"]
-        Prepare["Preparation: Allocate static fields in Metaspace & assign default 0/null values"]
+        Prepare["Preparation: Create static fields & assign default 0/null values"]
         Resolve["Resolution: Replace symbolic references in constant pool with direct memory addresses"]
     end
 
@@ -563,10 +567,12 @@ rates spike:
 
 #### Compressed oops and the 32 GB threshold
 
-References are 8-byte pointers by default, but below 32 GB heap HotSpot uses **compressed oops**
-(4-byte, with shift-based decoding) and compressed class pointers — roughly halving per-reference
-memory. The practical consequence: **a 40 GB heap stores less live data than a 31 GB heap** for
-reference-heavy graphs. Crossing 32 GB should be a deliberate decision, not a casual `-Xmx` bump.
+On many 64-bit HotSpot configurations, **compressed oops** encode ordinary object references
+in 4 bytes using a base and alignment shift. With 8-byte alignment the addressable range is roughly
+32 GiB, but the effective boundary depends on VM/platform/layout; compressed class pointers are
+separate. Crossing a compression boundary can increase footprint, but a 40-GB heap does **not**
+universally hold less data than a 31-GB heap. Check actual flags, padding, object graph, live set,
+and GC headroom before changing heap size or alignment. See [the focused question](questions.md#q39).
 
 #### Safepoints and thread coordination
 

@@ -142,6 +142,9 @@ mkdocs build --strict               # docs build, no broken links
 scripts/verify-all.sh               # all of the above
 ```
 
+If MkDocs is not on PATH, use the existing `.venv/bin/python -m mkdocs build --strict`.
+Run Gradle itself on JDK 21: the pinned formatter is incompatible with a JDK 26 host.
+
 A change is not complete if any of these fail, if documented code no longer matches the
 implementation, or if `docs/progress.md` was not updated.
 

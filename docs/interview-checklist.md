@@ -28,6 +28,12 @@
 
 ## JVM & Performance
 
+- [ ] Work through the [JVM coverage matrix](topics/jvm/questions.md#concept-coverage-map), including the focused additions Q31–Q40
+- [ ] Trace [operand-stack execution and recursion](topics/jvm/questions.md#q31) and separate [Code Cache](topics/jvm/questions.md#q32) pressure from heap/Metaspace growth
+- [ ] Compare [JIT/AOT and startup alternatives](topics/jvm/questions.md#q33) and justify a [collector choice](topics/jvm/questions.md#q34) from representative measurements
+- [ ] Explain [reference strengths and Cleaner](topics/jvm/questions.md#q35), [marking barriers](topics/jvm/questions.md#q37), and [promotion evidence](topics/jvm/questions.md#q38)
+- [ ] Plan [safe diagnostics](topics/jvm/questions.md#q36), evaluate [compressed-reference trade-offs](topics/jvm/questions.md#q39), and separate [specification from HotSpot](topics/jvm/questions.md#q40)
+
 - [ ] Explain JVM runtime data areas, heap generations, Metaspace and stack frames
 - [ ] Trace class loading lifecycle, parent delegation and class initialization triggers
 - [ ] Explain JIT tiered compilation (C1, C2), deoptimization and escape analysis
@@ -38,6 +44,10 @@
 - [ ] Account for container memory limits, `-XX:MaxRAMPercentage` and cgroup limits
 
 ## Concurrency
+
+- [ ] Complete the [22-topic exercise coverage matrix](topics/concurrency/exercises.md#concept-coverage-matrix), including the tested SPSC and atomic token-bucket solutions
+- [ ] Explain the proof limits of [concurrency stress tests](topics/concurrency/exercises.md#exercise-3), [liveness checks](topics/concurrency/exercises.md#exercise-5), and [hardware experiments](topics/concurrency/exercises.md#exercise-10)
+- [ ] Demonstrate [coordination failure paths](topics/concurrency/exercises.md#exercise-6), [bounded overload](topics/concurrency/exercises.md#exercise-7), and [virtual-thread cancellation/context cleanup](topics/concurrency/exercises.md#exercise-9)
 
 - [ ] Explain Java Memory Model happens-before rules, visibility, atomicity, and instruction reordering
 - [ ] Contrast `volatile`, `synchronized`, `AtomicInteger` (CAS), and `LongAdder` cell striping
