@@ -540,6 +540,42 @@ A financial payment microservice running on Cassandra experienced silent data co
         WHERE account_id = 'ACC-9821' 
         IF version = 3;
         ```
+### Your microservices communicate synchronously using REST APIs. As the number of services increases, response times become unpredictable. How would you redesign the communication architecture?
+
+??? question "Reveal answer"
+    
+    First, I would ananlyze the existing service dependency graph using distributed tracing to identify long synchronous call chains, unecessary dependencies and services contributing to high tail latency.
+
+    I would redesign the communication architecture using a hybrid approach rather than replacing all REST APIs with asynchronous messaging.
+    For operations that do not require an immediate business response, such as payment processing, notifications and background workflows, I would introduce Kafka-based asynchronous commnication. The initial API would persist the requests using the Transactional Outbox pattern and return HTTP 202 Accepted. For business transactionas involving multiple services, I would use Saga to manage workflow state, retries, deadlines and compensating transactions.
+    For read operation
+
+### A Kubernetes deployment starts multiple instances of a microservice, but scheduled jobs and background processing must execute only once across all instances. How would you implement distributed coordination?
+
+??? question "Reveal answer"
+
+    We have multiple ways to achieve this:
+
+    - ShedLock: it uses a shared coordination store such as PostgreSQL, MySQL, Redis, etc to check in the Scheduled Job table to ensure only one instance executes the job at a time. In Java, we have libraries like spring-shedlock, which creates a lock table with using db time to lock, and using annotation @SchedulerLock to mark the method.
+    - Redis distributed lock: it uses Redis to create a distributed lock to ensure only one instance executes the job at a time. In Java, we have libraries like spring-data-redis, which provides a RedisTemplate to create a distributed lock.
+    - Kubernetes CronJob: it uses Kubernetes to schedule the job and ensure only one instance executes the job at a time. Therefore, instead of using @Scheduled in Java, Kubernetes become responsible for scheduling the job.
+    - Leader election with Kubernetes: it uses Kubernetes to elect a leader among the instances and only the leader executes the job. In Java, we have libraries like spring-kubernetes-fabric8, which provides a LeaderElection class to elect a leader.
+    - Quartz with database clustering: it uses a shared database to coordinate job execution across multiple instances. In Java, we have libraries like quartz, which provides a QuartzScheduler class to coordinate job execution.
+    - Batch with Query For Update Skip Locked: it uses a shared database to coordinate job execution across multiple instances. In Java, we have libraries like spring-batch, which provides a JobLauncher class to coordinate job execution.
+    - Kafka with consumer group: it uses Kafka to coordinate job execution across multiple instances. In Java, we have libraries like spring-kafka, which provides a KafkaTemplate to coordinate job execution.
+
+### How do you design a scalable, fault-tolerant delayed job mechanism in a microservices architecture—for example, automatically cancelling an unpaid order after 30 minutes—without race conditions, duplicate cancellations, or runaway database load?
+
+??? question "Reveal answer"
+
+    To achive this, we can use a combination of the following approaches:
+
+    - PostgreSQL delayed job table: create a table with unique constraint on the job id and business key to prevent duplicate jobs, using state machine to track the job status (pending, processing, completed, failed) and prevent race conditions by locking the job row when processing with query `FOR UPDATE SKIP LOCKED`. Finally, we need to have a worker poll every seconds to process the pending jobs. For the case of worker crashed, we need to have a column of locked until, and then in the worker poll we can check the job with status processing and locked until smaller than now to change the job to pending again. To prevent duplicate cancellations we have to use atomic condition with correct id, status, and expire time at.
+    - Redis Sorted Set: use Redis sorted set to store the job id and expire time, wokers retrieve jobs whose execution timestamp is less than or equal to the current timestamp. We need to use Lua script to atomically move due jobs from delayed queue to a processing queue. We move to processing queue to ensure the recovery mechanism can handle the case when the worker crashed. Moreover, to avoid wrong removing job, we need to check the job ownership before ackowledge job.
+    - RabbitMQ delayed message with TTL and Dead Letter Exchange: A message is published to a delay queue with a TTL. When it expires, RabbitMQ routes it through a Dead Leeter Exchange to a processing queue. It has a limitation about Head of line blocking, when a message is delayed, all messages after it in the queue cannot be delivered until the delayed message is processed.
+    - Kafka delayed jobs: use Kafka's built-in delayed message feature to schedule messages for future delivery. We can use a consumer to consume the delayed messages and process them.
+
+
 <!-- --8<-- [end:scenarios] -->
 
 ## Practice Q&A

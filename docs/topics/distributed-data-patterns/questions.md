@@ -549,6 +549,50 @@ An inventory microservice processed a Saga compensating transaction before the d
     ```java
     --8<-- "modules/19-distributed-data-patterns/src/examples/java/lab/distributeddata/questions/Q30SagaCompensationRaceConditionOverdrawIncidentExample.java"
     ```
+### An order service successfully saves an order, but the payment service becomes unavailable before payment confirmation. How would you maintain consistency across both services?
+
+??? question "Reveal answer"
+
+    In this scenario, I would use these techniques for architecture:
+    - Saga pattern to maintain consistency across both services. - Transactional Outbox to ensure reliably publish events after database changes.
+    - Transactional Inbox to prevent duplicate message processing.
+    - State Machine to enforce valid business transitions.
+    - Idempotent Operations to handle retries and duplicate messages.
+    - Retry with Backoff to recover from temporary failures.
+    - Compensation to reverse completed business operations
+    - Reconciliation to resolve unknown or inconsistent states.
+
+    In Saga pattern, we have:
+
+    - Choreography-based Saga, which coordinates participants through events, and without a central workflow coordinator
+    - Orchestration-based Saga, which uses a central coordinator to manage the workflow.
+
+    Now we have to use outbox pattern to ensure that the events are published reliably after the database changes, which allows the payment service to consume the events and confirm the payment. Therefore, it requires a polling Publishers to periodically check for pending events and publish them, or use Change Data Capture to detect database changes and publish events.
+
+    In Payment Service, that may need to call third party service, so it needs to handle the case when the third party service is unavailable. In this case, it should retry with backoff and compensation to reverse the completed business operations.
+
+
+### Two microservices update the same business entity independently, resulting in inconsistent data. How would you design a solution without introducing a shared database?
+
+??? question "Reveal answer"
+
+    The first thing I would investigate is why two microservices have permission to update the same business entity independently.
+
+    In a well-designed microservices architecture, each service should own its own data and business logic. If two services are updating the same business entity, it suggests a design issue that needs to be addressed.
+
+    The solution should follow the principle single writer, where only one service is responsible for updating the business entity. The other service should either consume events from the single writer service or use a different approach to stay in sync.
+
+    Even with a single writer, there can still be race conditions if multiple services are trying to update the same business entity at the same time. In such cases, you can use techniques like optimistic locking or pessimistic locking to ensure consistency. Moreover, we should have a state machine to manage the state of the business entity and ensure that only valid state transitions are allowed.
+
+    ```mermaid
+    graph LR
+        A[Order Service] --> B[Single Writer Service]
+        C[Payment Service] --> B
+        B --> D[Event Bus]
+        E[Inventory Service] --> D
+    ```
+
+
 <!-- --8<-- [end:scenarios] -->
 
 ## Practice Q&A

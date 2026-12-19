@@ -452,6 +452,12 @@ Four levels of interview questions covering HTTP protocol semantics, RESTful sta
         --8<-- "modules/10-rest-api/src/examples/java/lab/restapi/questions/Q30NestedQueryMemorySaturationScenarioExample.java"
         ```
 
+### A microservice is upgraded with a new API contract, but older services still depend on the previous response structure. How would you introduce backward compatibility?
+
+??? question "Reveal answer"
+
+    **TODO:** Answer pending.
+
 <!-- --8<-- [end:scenarios] -->
 
 ## Practice Q&A

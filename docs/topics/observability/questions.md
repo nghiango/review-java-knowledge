@@ -655,6 +655,12 @@
     **Follow-up Questions:**
     1. Why does `InheritableThreadLocal` cause memory leaks and stale data in pooled thread environments?
     2. How does Java 21+ Scoped Values (`java.lang.ScopedValue`) address thread-local propagation across structured virtual threads?
+### How would you implement distributed tracing to identify which microservice contributes the maximum latency to a single user request?
+
+??? question "Reveal answer"
+
+    **TODO:** Answer pending.
+
 <!-- --8<-- [end:scenarios] -->
 
 ---

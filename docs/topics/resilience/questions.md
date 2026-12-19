@@ -533,6 +533,12 @@ A production e-commerce store returned empty search results for 4 hours while re
     ```java
     --8<-- "modules/18-resilience/src/examples/java/lab/resilience/questions/Q30SilentFallbackCacheCorruptionIncidentExample.java"
     ```
+### An API Gateway forwards requests to multiple microservices. One downstream service becomes unavailable, causing failures across the entire application. How would you isolate the failure?
+
+??? question "Reveal answer"
+
+    **TODO:** Answer pending.
+
 <!-- --8<-- [end:scenarios] -->
 
 ## Practice Q&A

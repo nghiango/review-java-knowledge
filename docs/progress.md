@@ -4,6 +4,12 @@
 
 ## Documentation follow-up
 
+Added eight user-supplied scenario questions across distributed data patterns (2), distributed
+systems (2), resilience, Kafka, REST API, and observability. Each collapsed answer contains
+`TODO: Answer pending.` for later authoring; these are pending prompts, not completed answer
+or executable-example coverage. Existing scenario snippet includes surface the additions in the
+global question pages.
+
 Expanded concurrency interview coverage with a 22-heading before/current matrix and eight
 focused Q&As (Q31–Q38), each with a dedicated executable example: coordination failure lifecycles,
 queue admission, future failure/deadline policy, AQS conditions, liveness/fairness, virtual-thread

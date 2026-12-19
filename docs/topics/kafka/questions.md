@@ -552,6 +552,12 @@ A banking settlement ledger processed a withdrawal before a deposit, resulting i
     ```java
     --8<-- "modules/14-kafka/src/examples/java/lab/kafka/questions/Q30OutOfOrderDeliveryInFlightRequestsIncident.java"
     ```
+### How would you handle duplicate Kafka messages when a consumer processes the same business event multiple times?
+
+??? question "Reveal answer"
+
+    **TODO:** Answer pending.
+
 <!-- --8<-- [end:scenarios] -->
 
 ## Practice Q&A
