@@ -172,6 +172,347 @@ When upstream production rate exceeds downstream processing capacity, unconstrai
 
 ---
 
+## 8. Distributed Job Coordination
+
+When Kubernetes scales a service to $N$ replicas, Spring's `@Scheduled` fires on **every** replica. Coordination is required so that a scheduled job or background task executes exactly once across the cluster. Each technique moves the "who runs it" decision to a different component:
+
+### ShedLock — lock the method, keep `@Scheduled`
+
+ShedLock stores a lock row in a shared store (PostgreSQL, Redis, Mongo, …). Every replica still schedules the method, but only the one that grabs the row executes it.
+
+```java
+@Bean
+public LockProvider lockProvider(DataSource dataSource) {
+    return new JdbcTemplateLockProvider(JdbcTemplateLockProvider.Configuration.builder()
+            .withJdbcTemplate(new JdbcTemplate(dataSource))
+            .usingDbTime()          // lock expiry uses DB clock, not replica clocks
+            .build());
+}
+
+@Scheduled(cron = "0 */5 * * * *")
+@SchedulerLock(name = "reconcilePayments",
+        lockAtMostFor = "4m",       // ceiling if the node dies mid-run
+        lockAtLeastFor = "30s")     // prevents rapid re-fire on slow jobs
+void reconcilePayments() { ... }
+```
+
+- **Schema**: `shedlock(name, lock_until, locked_at, locked_by)` — `lock_until` is a lease, not a mutex held for the whole run. Always set `lockAtMostFor` so a crashed node releases the job; always set `lockAtLeastFor` so short-running tasks don't hammer the lock.
+- **Failure**: `lockAtMostFor` shorter than the real job duration → a second replica starts mid-run. This is the fencing-token hazard from §6 in miniature — the lock guards *scheduling*, not *correctness* of side effects.
+- **Trade-off**: smallest migration cost (one table + one annotation). Use `usingDbTime()` — replica clock skew otherwise steals or double-grants the lease.
+
+### Kubernetes CronJob — move scheduling out of the app
+
+Remove `@Scheduled` entirely; expose the work as an HTTP/command entrypoint and let the cluster run it on its own pod:
+
+```yaml
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: reconcile-payments
+spec:
+  schedule: "*/5 * * * *"
+  concurrencyPolicy: Forbid        # never overlap two runs
+  jobTemplate:
+    spec:
+      activeDeadlineSeconds: 240   # hard ceiling ~ lockAtMostFor
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: job
+              image: myapp:latest
+              args: ["--spring.main.web-application-type=none",
+                     "--job=reconcilePayments"]
+```
+
+- **Failure**: `concurrencyPolicy: Allow` (the default is `Allow` if unset) reintroduces double execution; a runaway job past `activeDeadlineSeconds` is killed mid-write.
+- **Trade-off**: exactly-once *scheduling* for free, no lock infrastructure — but the job code still needs idempotency, and it doesn't cover work that must run inside the live app (cache warmers, consumer rebalancing hooks).
+
+### Leader election — one replica coordinates continuously
+
+For continuous work (not cron), elect a leader among replicas; only the leader runs the loop. Spring Cloud Kubernetes emits `OnGrantedEvent`/`OnRevokedEvent` from a `LeaderElection` backed by a ConfigMap/Lease:
+
+```java
+@EventListener
+void onLeadershipGranted(OnGrantedEvent e) {
+    workerScheduler.start();   // only the leader starts the loop
+}
+
+@EventListener
+void onLeadershipRevoked(OnRevokedEvent e) {
+    workerScheduler.stop();    // lease lost — stop before a new leader acts
+}
+```
+
+- **Failure**: ignoring the revoked event → a GC-paused "old leader" keeps working after the lease moves (same STW hazard as §6). Kubernetes leader election gives *liveness*, not *safety* — combine with fencing if the work writes shared state.
+- **Trade-off**: sub-second failover without a per-job lock round-trip; heaviest dependency (K8s API access, RBAC for Leases).
+
+### `FOR UPDATE SKIP LOCKED` — turn the job table into the coordinator
+
+Instead of locking the *scheduler*, let every replica claim rows from a shared work table — the database itself serializes claimants:
+
+```sql
+SELECT id, payload, attempts
+FROM scheduled_jobs
+WHERE status = 'PENDING' AND execute_at <= now()
+ORDER BY execute_at
+LIMIT :batch
+FOR UPDATE SKIP LOCKED;
+```
+
+Each replica polls, locks a disjoint batch, marks rows `PROCESSING`, does the work, and completes the row in the same short transaction. Detailed mechanics (including vacuum contention) live in [Distributed Data Patterns — Outbox & SKIP LOCKED](../distributed-data-patterns/concepts.md).
+
+- **Failure**: claiming in one transaction but executing the side effect outside it → crash = job silently stuck in `PROCESSING`. Mitigate with a `locked_until` lease column and a reaper that returns expired `PROCESSING` rows to `PENDING`.
+- **Trade-off**: at-least-once by construction (exactly-once side effects still need idempotency keys); zero extra infrastructure beyond the existing database.
+
+### Quartz JDBC clustering & Kafka consumer groups — reuse what you already run
+
+- **Quartz** (`spring-boot-starter-quartz` + `org.quartz.jobStore.isClustered=true`): the JDBC JobStore's `QRTZ_LOCKS` table coordinates triggers across nodes — battle-tested, but a second scheduler engine to operate and notoriously heavy schema.
+- **Kafka consumer groups**: instead of scheduling, publish the work request to a topic; the consumer-group partition assignment guarantees one replica processes each partition. This is "coordination via broker" — covered in [Kafka concepts](../kafka/concepts.md). Caveat: guarantees apply per partition during a stable assignment; a rebalance or two consumers in *different* group IDs duplicates the work.
+
+### Choosing a mechanism
+
+| Need | Reach for |
+|---|---|
+| Keep `@Scheduled`, one table, cron jobs | ShedLock |
+| Batch jobs that can run on their own pod | K8s CronJob |
+| Continuous leader-only work, fast failover | Leader election |
+| Jobs already modeled as DB rows, high throughput | `SKIP LOCKED` claiming |
+| Work already expressed as events | Kafka consumer groups |
+
+A lock only decides *who runs*; it never makes the work itself safe. All mechanisms above still require **idempotent side effects** — the lease can always expire mid-execution.
+
+---
+
+## 9. Delayed Job Scheduling
+
+"Cancel the order if unpaid after 30 minutes" is a *scheduled future state transition*. Three canonical implementations, in order of infrastructure cost:
+
+### PostgreSQL delayed job table
+
+Model the delay as data, not as a sleeping thread:
+
+```sql
+CREATE TABLE delayed_jobs (
+    id            bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    job_type      text NOT NULL,
+    business_key  text NOT NULL,                -- e.g. order id
+    payload       jsonb NOT NULL,
+    status        text NOT NULL DEFAULT 'PENDING',   -- PENDING|PROCESSING|DONE|FAILED
+    execute_at    timestamptz NOT NULL,
+    locked_until  timestamptz,                  -- crash-recovery lease
+    attempts      int NOT NULL DEFAULT 0,
+    UNIQUE (job_type, business_key)             -- dedup: no duplicate cancellations
+);
+
+-- tiny hot index: only live rows, ordered for the poller
+CREATE INDEX delayed_jobs_pending_idx ON delayed_jobs (execute_at, id)
+    WHERE status = 'PENDING';
+
+-- recovery index for the reaper query
+CREATE INDEX delayed_jobs_expired_idx ON delayed_jobs (locked_until)
+    WHERE status = 'PROCESSING';
+```
+
+The worker claims with the §8 `SKIP LOCKED` batch query. The business write stays safe with an **atomic conditional update** — never "check then act":
+
+```java
+@Transactional
+public int cancelIfUnpaid(long orderId) {
+    // one statement: no race between "still unpaid?" and "cancel"
+    return jdbcClient.sql("""
+            UPDATE orders SET status = 'CANCELLED'
+            WHERE id = :id AND status = 'PENDING_PAYMENT'
+              AND expire_at <= now()
+            """)
+        .param("id", orderId)
+        .update();   // returns 0 if payment won the race — caller does nothing
+}
+```
+
+A crashed worker leaves `PROCESSING` rows whose `locked_until` has passed; a sweeper requeues them (`UPDATE ... SET status='PENDING' WHERE status='PROCESSING' AND locked_until < now()`).
+
+- **Trade-off**: no new infrastructure, transactional with the domain write (can share the [Outbox](../distributed-data-patterns/concepts.md) transaction); cost is polling load — mitigations below.
+
+### Redis Sorted Set delayed queue
+
+Store `ZADD delayq <execute_at_epoch> <jobref>`; workers claim due entries. Both steps must be **Lua scripts**, never separate commands — anything else races between replicas:
+
+```lua
+-- move due jobs atomically to the processing list
+local due = redis.call('ZRANGEBYSCORE', KEYS[1], '-inf', ARGV[1], 'LIMIT', 0, ARGV[2])
+for _, j in ipairs(due) do
+  redis.call('ZREM', KEYS[1], j)
+  redis.call('RPUSH', KEYS[2], ARGV[3] .. ':' .. j)  -- owner:jobref for safe ack
+end
+return due
+```
+
+`owner:jobref` lets a worker verify ownership before acknowledging — a recovered worker must not ack a job that was re-queued and claimed by someone else (same fencing principle as §6).
+
+- **Trade-off**: sub-millisecond polling, no DB load for the delay queue itself; but durability is weaker than the DB (configure AOF/`WAIT`), and you must rebuild due jobs on Redis loss. Keep the authoritative state transition in the database.
+
+### RabbitMQ per-message TTL + Dead Letter Exchange
+
+Publish to a *delay* queue with `x-message-ttl`; on expiry the message dead-letters into the real work queue — no poller at all:
+
+```java
+@Bean
+Queue cancelDelayQueue() {
+    return QueueBuilder.durable("orders.cancel.delay")
+            .deadLetterExchange("orders.work")
+            .deadLetterRoutingKey("orders.cancel")
+            .build();                                   // no consumers on this queue
+}
+
+void scheduleCancel(long orderId, Duration delay) {
+    rabbitTemplate.convertAndSend("orders.delay", "orders.cancel",
+            new CancelOrderJob(orderId),
+            m -> { m.getMessageProperties()
+                     .setExpiration(String.valueOf(delay.toMillis())); return m; });
+}
+```
+
+- **Failure — head-of-line blocking**: per-queue TTL applies strictly in queue order; a 30-minute message in front blocks a 1-minute message behind it (this is why per-**message** TTL via `setExpiration` is required for heterogeneous delays — and even then RabbitMQ's expired-head check can retain later messages). For mixed delays, use the `rabbitmq-delayed-message-exchange` plugin or a ZSET/DB design.
+- **Trade-off**: no polling, broker-managed timing; but expiry is lazy (checked at queue head), the delayed plugin is non-clustered on the exchange, and at-least-once delivery means the consumer still needs the atomic `cancelIfUnpaid` guard. See [RabbitMQ — DLX and TTL](../rabbitmq/concepts.md).
+
+### Keeping polling cheap under load
+
+Whichever store owns the jobs, the polling loop is what can melt the database:
+
+| Technique | What it does |
+|---|---|
+| Partial index | Index only `status='PENDING'` rows — index stays tiny as DONE rows accumulate |
+| Batch claiming (`LIMIT` + `SKIP LOCKED`) | One query claims N jobs; workers never block each other |
+| Adaptive polling | Poll fast when the last batch was full, back off when empty |
+| Jitter | `interval + random(0..interval)` prevents N replicas polling in lockstep |
+| Bounded concurrency | Fixed worker pool (e.g. `ThreadPoolTaskExecutor` core=8) caps DB pressure |
+| Short transactions | Claim → process → complete in separate small transactions; never hold row locks across external calls |
+| Exponential backoff on `attempts` | `execute_at = now() + base * 2^attempts + jitter` stops poison jobs hot-looping |
+
+The claim step is shared by every polling design — one short transaction per batch, locks released before processing:
+
+```java
+// Claim step: one short transaction per batch — locks released before processing
+@Transactional(propagation = Propagation.REQUIRES_NEW)
+public List<DelayedJob> claimBatch(int batchSize) {
+    return jdbcClient.sql("""
+            SELECT id, job_type, business_key, payload, attempts
+            FROM delayed_jobs
+            WHERE status = 'PENDING' AND execute_at <= now()   -- hits the partial index
+            ORDER BY execute_at
+            LIMIT :batch                                        -- batch claiming
+            FOR UPDATE SKIP LOCKED                              -- workers never contend
+            """)
+        .param("batch", batchSize)
+        .query(DelayedJob.class)
+        .list();
+    // caller marks rows PROCESSING with locked_until — still inside this short tx
+}
+```
+
+The **short-transaction** boundary is the key detail: `claimBatch` locks rows only for the claim; the actual work runs outside that transaction, each job completing in its own small transaction. Holding row locks across a remote call is how a poller becomes a lock-convoy incident.
+
+For the loop itself there are three designs — pick one, don't combine them:
+
+=== "Simple: sleep loop"
+
+    ```java
+    public void pollLoop() {
+        long delay = MIN_DELAY_MS;
+        while (running) {
+            List<DelayedJob> batch = claimBatch(BATCH_SIZE);
+            batch.forEach(this::processAndComplete);
+
+            // adaptive: full batch → stay fast; empty → back off toward MAX
+            delay = batch.size() == BATCH_SIZE ? MIN_DELAY_MS : Math.min(delay * 2, MAX_DELAY_MS);
+            // jitter: each replica desynchronizes so they never hit the DB in lockstep
+            Thread.sleep(delay + ThreadLocalRandom.current().nextLong(delay));
+        }
+    }
+    ```
+
+    **Trade-offs:** easiest to write and to reason about, and fine for a low-stakes internal tool. But a sleeping worker thread is unresponsive — shutdown waits for the sleep to end (or you pay for `InterruptedException` plumbing), the interval can't react to an urgent job arriving mid-sleep, and the thread is parked doing nothing. Under a real SLA this is usually the thing you replace, not the thing you ship.
+
+=== "Self-scheduling executor"
+
+    ```java
+    // Bounded concurrency: a fixed pool is the upper bound on concurrent DB work
+    @Bean
+    ThreadPoolTaskExecutor jobWorkerPool() {
+        var exec = new ThreadPoolTaskExecutor();
+        exec.setCorePoolSize(8);
+        exec.setMaxPoolSize(8);
+        exec.setQueueCapacity(0);          // no unbounded queue → no hidden backlog
+        exec.setRejectedExecutionHandler(new ThreadPoolExecutor.DiscardPolicy());
+        return exec;
+    }
+
+    // ThreadPoolTaskScheduler triggers the next claim instead of sleeping a thread
+    @Bean
+    ThreadPoolTaskScheduler jobPoller() {
+        var scheduler = new ThreadPoolTaskScheduler();
+        scheduler.setPoolSize(1);              // the loop is serialized; workers do the work
+        return scheduler;
+    }
+
+    @EventListener(ApplicationReadyEvent.class)
+    void startPolling() {
+        scheduleNext(MIN_DELAY_MS);
+    }
+
+    void scheduleNext(long delay) {
+        long jittered = delay + ThreadLocalRandom.current().nextLong(delay);
+        jobPoller().schedule(() -> {
+            List<DelayedJob> batch = claimBatch(BATCH_SIZE);
+            batch.forEach(job -> jobWorkerPool().execute(() -> processAndComplete(job)));
+            scheduleNext(batch.size() == BATCH_SIZE ? MIN_DELAY_MS
+                                                    : Math.min(delay * 2, MAX_DELAY_MS));
+        }, Instant.now().plusMillis(jittered));
+    }
+    ```
+
+    **Trade-offs:** the production answer. No thread is parked — the scheduler fires the next claim at the computed instant, so shutdown is immediate, adaptive delay and jitter are just the `schedule` argument, and `awaitTermination` drains in-flight jobs cleanly. `DiscardPolicy` on a zero-capacity pool means a saturated pool drops the *claim attempt*, not the job — the rows stay `PENDING`/`PROCESSING` with `locked_until` and are retried by the next claim or the reaper. Cost: the next interval is committed at schedule time, so a burst of jobs can still wait up to one empty-poll delay (mitigate by scheduling immediately when a batch is full, as above).
+
+=== "Virtual threads + semaphore"
+
+    ```java
+    // Java 21: no worker pool at all — one virtual thread per job, semaphore caps DB pressure
+    private final Semaphore dbPermits = new Semaphore(8);
+
+    void dispatch(List<DelayedJob> batch) {
+        batch.forEach(job -> Thread.ofVirtual().start(() -> {
+            try {
+                dbPermits.acquire();            // bounded concurrency without a fixed pool
+                processAndComplete(job);
+            } finally {
+                dbPermits.release();
+            }
+        }));
+    }
+    ```
+
+    **Trade-offs:** virtual threads are cheap, so you don't size a pool — the semaphore *is* the bound, and blocked jobs cost ~1 KB of stack instead of a platform thread. Caveats: JDK 21+, any `synchronized` block or native call on the path can **pin** the carrier thread and silently recreate the bottleneck, and a semaphore gives weaker observability/fairness than a managed `ThreadPoolTaskExecutor` (no queue metrics, no named threads in dumps unless configured). Prefer the fixed pool when you need back-pressure metrics and pool tuning; prefer virtual threads when job volume is spiky and I/O-bound.
+
+```java
+// Retry backoff: a failed job is rescheduled, not retried immediately
+jdbcClient.sql("""
+        UPDATE delayed_jobs
+        SET status = 'PENDING',
+            attempts = attempts + 1,
+            execute_at = now() + (:base * power(2, LEAST(attempts, 10))) * interval '1 millisecond'
+                         + (random() * :base) * interval '1 millisecond'
+        WHERE id = :id
+        """);
+```
+
+### Failure modes all three share
+
+- **Duplicate scheduling**: dedupe at insert (`UNIQUE(job_type, business_key)` or idempotent publisher), not at execution.
+- **Fired-but-already-handled**: the atomic conditional update (`WHERE status='PENDING_PAYMENT'`) is the last line of defense — a paid order must never be cancelled even if the job fires late, twice, or after recovery.
+- **At-least-once delivery**: every mechanism above can deliver twice; only the conditional write + idempotency key makes the *effect* exactly-once.
+
+---
 
 ## Internals
 

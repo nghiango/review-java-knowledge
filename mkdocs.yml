@@ -723,6 +723,8 @@ nav:
       - Architecture: questions/architecture.md
       - Design Patterns: questions/design-patterns.md
       - Senior Engineering: questions/senior-engineering.md
+  - Real Interviews:
+      - Mock Interview: real-interview/mock-interview.md
   - Reference:
       - Overview: reference/index.md
   - Contributing:

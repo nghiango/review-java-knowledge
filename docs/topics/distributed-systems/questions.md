@@ -564,6 +564,8 @@ A financial payment microservice running on Cassandra experienced silent data co
     - Batch with Query For Update Skip Locked: it uses a shared database to coordinate job execution across multiple instances. In Java, we have libraries like spring-batch, which provides a JobLauncher class to coordinate job execution.
     - Kafka with consumer group: it uses Kafka to coordinate job execution across multiple instances. In Java, we have libraries like spring-kafka, which provides a KafkaTemplate to coordinate job execution.
 
+    See [Concepts — Distributed Job Coordination](/topics/distributed-systems/concepts.md#8-distributed-job-coordination) for Spring examples of each mechanism.
+
 ### How do you design a scalable, fault-tolerant delayed job mechanism in a microservices architecture—for example, automatically cancelling an unpaid order after 30 minutes—without race conditions, duplicate cancellations, or runaway database load?
 
 ??? question "Reveal answer"
@@ -573,7 +575,19 @@ A financial payment microservice running on Cassandra experienced silent data co
     - PostgreSQL delayed job table: create a table with unique constraint on the job id and business key to prevent duplicate jobs, using state machine to track the job status (pending, processing, completed, failed) and prevent race conditions by locking the job row when processing with query `FOR UPDATE SKIP LOCKED`. Finally, we need to have a worker poll every seconds to process the pending jobs. For the case of worker crashed, we need to have a column of locked until, and then in the worker poll we can check the job with status processing and locked until smaller than now to change the job to pending again. To prevent duplicate cancellations we have to use atomic condition with correct id, status, and expire time at.
     - Redis Sorted Set: use Redis sorted set to store the job id and expire time, wokers retrieve jobs whose execution timestamp is less than or equal to the current timestamp. We need to use Lua script to atomically move due jobs from delayed queue to a processing queue. We move to processing queue to ensure the recovery mechanism can handle the case when the worker crashed. Moreover, to avoid wrong removing job, we need to check the job ownership before ackowledge job.
     - RabbitMQ delayed message with TTL and Dead Letter Exchange: A message is published to a delay queue with a TTL. When it expires, RabbitMQ routes it through a Dead Leeter Exchange to a processing queue. It has a limitation about Head of line blocking, when a message is delayed, all messages after it in the queue cannot be delivered until the delayed message is processed.
-    - Kafka delayed jobs: use Kafka's built-in delayed message feature to schedule messages for future delivery. We can use a consumer to consume the delayed messages and process them.
+
+    To avoid runaway database load, we can use these techiques:
+
+    - Partial index: create a partial index for pending jobs on execute_at and id columns with condition `status = 'pending'` and another index for expired jobs on locked_until column with condition `status = 'expired'`.
+    - Batch processing: process jobs in batches to reduce the number of database queries.
+    - Skip locked: use `SKIP LOCKED` in the query to skip already locked jobs.
+    - Adaptive polling: adjust the polling interval based on the number of pending jobs.
+    - Polling jitter: prevent workers polling simultaneously by adding random delay to the polling interval.
+    - Bounded concurrency: limit the number of concurrent job processing to prevent overwhelming the system.
+    - Short transaction: keep the transaction as short as possible to reduce the lock time.
+    - Retry backoff: implement exponential backoff for failed jobs to prevent overwhelming the system.
+
+    See [Concepts — Delayed Job Scheduling](/topics/distributed-systems/concepts.md#9-delayed-job-scheduling) for the full schema, Lua scripts, and Spring snippets.
 
 
 <!-- --8<-- [end:scenarios] -->
