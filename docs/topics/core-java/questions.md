@@ -43,7 +43,7 @@ shows coverage after the expansion and comparator clarification—not personal s
     | [The contract between `equals` and `hashCode`](/topics/core-java/concepts.md#the-contract-between-equals-and-hashcode) | Covered | Covered | [What contract connects `equals` and `hashCode`?](#what-contract-connects-equals-and-hashcode) |
     | [How HashMap uses equals and hashCode](/topics/core-java/concepts.md#how-hashmap-uses-equals-and-hashcode) | Covered | Covered | [How does HashMap find a key?](#how-does-hashmap-find-a-key) |
     | [Comparator consistency with equals](/topics/core-java/concepts.md#comparator-consistency-with-equals) | Partial | Covered | [Sorted collection equivalence](#why-should-comparator-usually-agree-with-equals) |
-    | [Equality dispatch](/topics/core-java/concepts.md#equality-dispatch) | Partial | Covered | [Equality dispatch and symmetry](#q46) |
+    | [Equality dispatch](/topics/core-java/concepts.md#equality-dispatch) | Covered | Covered | [Equality dispatch and symmetry](#q46) |
     | [Immutability and Java 21 data types](/topics/core-java/concepts.md#immutability-and-java-21-data-types) | Partial | Covered | [Defensive record construction](#q47) |
     | [Records, sealed classes, and pattern matching](/topics/core-java/concepts.md#records-sealed-classes-and-pattern-matching) | Covered | Covered | [How do pattern matching for switch and record patterns enhance type safety and exhaustiveness?](#how-do-pattern-matching-for-switch-and-record-patterns-enhance-type-safety-and-exhaustiveness) |
     | [Records](/topics/core-java/concepts.md#records) | Partial | Covered | [Defensive record construction](#q47) |
@@ -262,7 +262,9 @@ elapsed time and DST ambiguity, see the existing [scheduling scenario](#a-daily-
 ??? question "Reveal answer"
 
     **Short Answer:** Records concisely declare transparent value carriers with final components and
-    component-based equality. They are shallowly, not deeply, immutable. [Concept](/topics/core-java/concepts.md#immutability-and-java-21-data-types)
+    component-based equality like DTOs, API payloads, or composite map keys. They are shallowly, not deeply, immutable. [Concept](/topics/core-java/concepts.md#immutability-and-java-21-data-types)
+
+    Before records, if I just wanted a class to hold a couple of fields, I had to write - or reply on Lombok or my IDE to generate constructor, getters, setters, equals(), and hashCode() methods. Not only did that clutter the codebase, it wwas also error-prone. If someone added a new field later and forgot to update equals() or hashCode(), it introduced bugs.
 
     ??? example "Example"
 
@@ -300,8 +302,10 @@ elapsed time and DST ambiguity, see the existing [scheduling scenario](#a-daily-
 
 ??? question "Reveal answer"
 
-    **Short Answer:** List models position and duplicates, Set uniqueness, and Map key-to-value
-    association. Select by required semantics before implementation performance. [Concept](/topics/core-java/concepts.md#collections)
+    - List is an ordered sequence that allows duplicates and supports positional access.
+    - Set is collection of unique elements (no duplicates by `equals/hashCode`), optimized for membership checks.
+    - Map is a key-value lookup table where keys are unique and values can be duplicated
+    [Concept](/topics/core-java/concepts.md#collections)
 
     ??? example "Example"
 
@@ -313,8 +317,8 @@ elapsed time and DST ambiguity, see the existing [scheduling scenario](#a-daily-
 
 ??? question "Reveal answer"
 
-    **Short Answer:** Intermediate operations build a lazy pipeline; a terminal operation drives
-    traversal and produces a result or side effect. [Concept](/topics/core-java/concepts.md#streams)
+    - Intermediate operations build a lazy pipeline; they transform or filter a stream and return a new Stream.
+    - Terminal operations consume the stream to produce a concrete result or side effect. They trigger execution of the entire pipeline and close the stream. [Concept](/topics/core-java/concepts.md#streams)
 
     ??? example "Example"
 
@@ -326,8 +330,15 @@ elapsed time and DST ambiguity, see the existing [scheduling scenario](#a-daily-
 
 ??? question "Reveal answer"
 
-    **Short Answer:** `extends` safely reads values as T from a producer; `super` safely writes T into a
-    consumer—PECS. [Concept](/topics/core-java/concepts.md#generics-and-pecs)
+    - `extends` safely reads values as T from a producer;
+    - `super` safely writes T into a consumer PECS.
+
+    Key to remember:
+
+    - ? extends Number: don't know exactly what type it is, but it's a subtype of Number, so we can read it as Number, but not sure to add anything to it.
+    - ? super Integer: it is a supper type of `Integer`, so we can add `Integer` to it. However, we can not get elements as Integer.
+    
+    [Concept](/topics/core-java/concepts.md#generics-and-pecs)
 
     ??? example "Example"
 
@@ -339,7 +350,8 @@ elapsed time and DST ambiguity, see the existing [scheduling scenario](#a-daily-
 
 ??? question "Reveal answer"
 
-    **Short Answer:** The JDK supplies development tools such as javac; the runtime supplies libraries and a JVM that executes bytecode. Modern deployments may use a full JDK or a custom runtime image rather than a separately installed JRE. Bytecode compatibility still depends on the target runtime version.
+    - JDK supplies development tools such as javac; the runtime supplies libraries.
+    - JVM that executes bytecode. Modern deployments may use a full JDK or a custom runtime image rather than a separately installed JRE. Bytecode compatibility still depends on the target runtime version.
 
     [Concept](/topics/core-java/concepts.md#jdk-jre-and-jvm)
 
@@ -353,7 +365,7 @@ elapsed time and DST ambiguity, see the existing [scheduling scenario](#a-daily-
 
 ??? question "Reveal answer"
 
-    **Short Answer:** Java copies every argument value, including reference values. Caller and callee initially refer to the same object, so mutation is visible. Assigning a different object to the parameter changes only the callee's local copy.
+    Java copies every argument value, including reference values. Caller and callee initially refer to the same object, so mutation is visible. Assigning a different object to the parameter changes only the callee's local copy.
 
     [Concept](/topics/core-java/concepts.md#pass-by-value-the-interview-trap-that-never-dies)
 
@@ -367,7 +379,7 @@ elapsed time and DST ambiguity, see the existing [scheduling scenario](#a-daily-
 
 ??? question "Reveal answer"
 
-    **Short Answer:** No. Static methods are hidden and selected from the compile-time type; overridden instance methods dispatch on the runtime object. Prefer class-qualified static calls to make this distinction visible.
+    No. Static methods are hidden and selected from the compile-time type; overridden instance methods dispatch on the runtime object. Prefer class-qualified static calls to make this distinction visible.
 
     [Concept](/topics/core-java/concepts.md#static-belonging-to-the-class-not-the-instance)
 
@@ -381,7 +393,7 @@ elapsed time and DST ambiguity, see the existing [scheduling scenario](#a-daily-
 
 ??? question "Reveal answer"
 
-    **Short Answer:** var performs compile-time local type inference, not dynamic typing. With no target element type, var values = `new ArrayList<>()` infers `ArrayList<Object>`; values can therefore contain unrelated types. Supply a type argument or an explicit interface type when the element contract matters.
+    var performs compile-time local type inference, not dynamic typing. With no target element type, var values = `new ArrayList<>()` infers `ArrayList<Object>`; values can therefore contain unrelated types. Supply a type argument or an explicit interface type when the element contract matters.
 
     [Concept](/topics/core-java/concepts.md#var-local-type-inference)
 
@@ -401,9 +413,9 @@ elapsed time and DST ambiguity, see the existing [scheduling scenario](#a-daily-
 
 ??? question "Reveal answer"
 
-    **Short Answer:** It spreads `hashCode`, masks to a bucket, then checks hash and equality.
+    It spreads `hashCode`, masks to a bucket, then checks hash and equality.
 
-    **Internal Mechanism:** Buckets hold nodes as lists or trees; resize changes the mask and redistributes nodes.
+    **Internal Mechanism:** Buckets hold nodes as lists or trees; resize changes the mask and redistributes nodes. The condition to treeify is that the bucket size must be at least 8 and the table size must be at least 64.
 
     **Common Mistake:** Assuming hash equality means object equality. [Internals](/topics/core-java/concepts.md#hashmap-lookup)
 
@@ -433,7 +445,7 @@ elapsed time and DST ambiguity, see the existing [scheduling scenario](#a-daily-
 
 ??? question "Reveal answer"
 
-    **Short Answer:** Mutation can change its lookup bucket while the node remains in the insertion bucket.
+    Mutation can change its lookup bucket while the node remains in the insertion bucket.
 
     **Internal Mechanism:** HashMap never watches or re-indexes key state.
 
@@ -450,7 +462,7 @@ elapsed time and DST ambiguity, see the existing [scheduling scenario](#a-daily-
 
 ??? question "Reveal answer"
 
-    **Short Answer:** Append is amortized O(1); growth copies O(n), and middle insertion shifts a suffix.
+    Append is amortized O(1); growth copies O(n), and middle insertion shifts a suffix.
 
     **Internal Mechanism:** Elements are references in a contiguous array.
 
@@ -467,7 +479,7 @@ elapsed time and DST ambiguity, see the existing [scheduling scenario](#a-daily-
 
 ??? question "Reveal answer"
 
-    **Short Answer:** A comparator can use a different rule from `equals` when you are **just sorting a list**: both elements remain, even if they tie. But `TreeSet` also uses the comparator to detect duplicates. If two different objects compare as `0`, **only one remains in the TreeSet**. `TreeMap` has a similar consequence: they match the same key, so the second value replaces the first.
+    A comparator can use a different rule from `equals` when you are **just sorting a list**: both elements remain, even if they tie. But `TreeSet` also uses the comparator to detect duplicates. If two different objects compare as `0`, **only one remains in the TreeSet**. `TreeMap` has a similar consequence: they match the same key, so the second value replaces the first.
 
     **Start with the two rules:**
 
@@ -510,7 +522,7 @@ elapsed time and DST ambiguity, see the existing [scheduling scenario](#a-daily-
 
 ??? question "Reveal answer"
 
-    **Short Answer:** Most runtime type arguments are replaced by bounds; casts and bridge methods preserve source semantics.
+    Most runtime type arguments are replaced by bounds; casts and bridge methods preserve source semantics.
 
     **Internal Mechanism:** Generic signatures may remain as metadata, but objects are not generally reified.
 
@@ -526,7 +538,7 @@ elapsed time and DST ambiguity, see the existing [scheduling scenario](#a-daily-
 
 ??? question "Reveal answer"
 
-    **Short Answer:** Laziness delays traversal; stateful operations such as `sorted` may buffer before emitting.
+    Laziness delays traversal; stateful operations such as `sorted` may buffer before emitting.
 
     **Internal Mechanism:** The terminal operation drives a sink chain; stateful stages form barriers.
 
@@ -542,7 +554,7 @@ elapsed time and DST ambiguity, see the existing [scheduling scenario](#a-daily-
 
 ??? question "Reveal answer"
 
-    **Short Answer:** The body exception remains primary and close failures are suppressed.
+    The body exception remains primary and close failures are suppressed.
 
     **Internal Mechanism:** Compiler-generated nested close logic calls `addSuppressed` in reverse resource order.
 
@@ -558,7 +570,7 @@ elapsed time and DST ambiguity, see the existing [scheduling scenario](#a-daily-
 
 ??? question "Reveal answer"
 
-    **Short Answer:** Pattern matching lets a branch **check the type and bind its values together**, instead of assuming a subtype and casting manually. With a sealed hierarchy, an exhaustive switch also makes a missing subtype a **compilation error**. Record patterns extract the matched record's components; they do not provide exhaustiveness by themselves.
+    Pattern matching lets a branch **check the type and bind its values together**, instead of assuming a subtype and casting manually. With a sealed hierarchy, an exhaustive switch also makes a missing subtype a **compilation error**. Record patterns extract the matched record's components; they do not provide exhaustiveness by themselves.
 
     **1. Unsafe explicit casting — the mistake appears at runtime.** A variable declared as `PaymentMethod` might contain a `CreditCard`, `BankTransfer`, or `Crypto`. Casting it to `CreditCard` compiles because that subtype is possible, but if the actual object is a bank transfer, Java throws `ClassCastException`. The compiler has not proved your assumption. The example below performs that cast, catches the expected failure, and asserts that it happened.
 
@@ -614,7 +626,7 @@ elapsed time and DST ambiguity, see the existing [scheduling scenario](#a-daily-
 
     In plain language: **"We know who must close the resource, and at which point they must close it."**
 
-    **Short Answer:** `final` does not close a resource; it only prevents reassignment of the variable. `finally` **can perform deterministic cleanup** when you explicitly call `close()` there. Try-with-resources is usually safer and clearer for owned `AutoCloseable` resources. Neither construct decides ownership for you: that is part of the API's contract.
+    `final` does not close a resource; it only prevents reassignment of the variable. `finally` **can perform deterministic cleanup** when you explicitly call `close()` there. Try-with-resources is usually safer and clearer for owned `AutoCloseable` resources. Neither construct decides ownership for you: that is part of the API's contract.
 
     | Feature | What happens to an open resource? |
     |---|---|
@@ -642,7 +654,7 @@ elapsed time and DST ambiguity, see the existing [scheduling scenario](#a-daily-
 
 ??? question "Reveal answer"
 
-    **Short Answer:** The compiler can generate a synthetic bridge to preserve overriding after erasure. A subclass returning String may have both get():String and a bridge get():Object.
+    The compiler can generate a synthetic bridge to preserve overriding after erasure. A subclass returning String may have both get():String and a bridge get():Object.
 
     **Internal Mechanism:** The erased parent signature returns Object. The generated bridge delegates to the specialized implementation so calls through the generic parent remain polymorphic. Reflection exposes isBridge and isSynthetic.
 
@@ -660,7 +672,7 @@ elapsed time and DST ambiguity, see the existing [scheduling scenario](#a-daily-
 
 ??? question "Reveal answer"
 
-    **Short Answer:** No. `List<?>` means a list of an unknown element type, whereas `List<Object>` explicitly accepts Object values. You can read Object values from `List<?>` but cannot add an arbitrary non-null value.
+    No. `List<?>` means a list of an unknown element type, whereas `List<Object>` explicitly accepts Object values. You can read Object values from `List<?>` but cannot add an arbitrary non-null value.
 
     **Internal Mechanism:** Invariance prevents assigning `List<String>` to `List<Object>`. A wildcard captures one unknown type; the compiler cannot prove that a supplied String or Integer matches it. Null is type-compatible, but a particular list may still reject mutation or null.
 
@@ -678,7 +690,7 @@ elapsed time and DST ambiguity, see the existing [scheduling scenario](#a-daily-
 
 ??? question "Reveal answer"
 
-    **Short Answer:** An access-ordered LinkedHashMap moves an accessed entry toward the most-recent end. Insertion order is the default; access order is an explicit constructor option. Neither mode makes the map thread-safe.
+    An access-ordered LinkedHashMap moves an accessed entry toward the most-recent end. Insertion order is the default; access order is an explicit constructor option. Neither mode makes the map thread-safe.
 
     **Internal Mechanism:** The hash table locates an entry and the linked ordering structure tracks encounter order. In access-order mode, a successful get can structurally change iteration order; eviction can inspect the eldest entry.
 
@@ -696,7 +708,7 @@ elapsed time and DST ambiguity, see the existing [scheduling scenario](#a-daily-
 
 ??? question "Reveal answer"
 
-    **Short Answer:** orElse evaluates its argument before the method call, while orElseGet invokes its supplier only for an empty Optional. Use the supplier form for expensive or effectful fallback work.
+    orElse evaluates its argument before the method call, while orElseGet invokes its supplier only for an empty Optional. Use the supplier form for expensive or effectful fallback work.
 
     **Internal Mechanism:** Java evaluates method arguments eagerly. Passing a lambda constructs a supplier but does not execute its body until Optional requests it. Exceptions or network calls in an eager fallback can occur even on a hit.
 
@@ -714,7 +726,10 @@ elapsed time and DST ambiguity, see the existing [scheduling scenario](#a-daily-
 
 ??? question "Reveal answer"
 
-    **Short Answer:** A stream can own an external resource. Files.lines holds file resources until closed; a terminal operation does not automatically close the stream. A collection stream generally has no external resource to release.
+    The file stream owns an external resource (the file handle), while a collection stream does not.
+
+    - File streaming must be closed to release the external resources; a terminal operation does not automatically close the stream.
+    - A list stream generally has no external resource to release and is managed by the garbage collector.
 
     **Internal Mechanism:** Stream.close executes registered close handlers. try-with-resources invokes close even if traversal or parsing fails; API ownership must say whether a method consumes or returns the resource.
 
@@ -734,11 +749,11 @@ elapsed time and DST ambiguity, see the existing [scheduling scenario](#a-daily-
 
 ??? question "Reveal answer"
 
-    **Short Answer:** Override equals(Object), not just an overload such as equals(Customer). Open inheritance needs one coherent equality policy; final value types or records avoid cross-subtype equality surprises.
+    **Short Answer:** `equals` must be the override `boolean equals(Object)`, not an overload like `equals(Customer)` — callers and collections hold `Object`/`T` references, so the overload is never reached. With inheritance, pick one policy: `instanceof` breaks symmetry once a subclass adds equality state; `getClass()` keeps symmetry but rejects subclasses such as proxies.
 
-    **Internal Mechanism:** Overload selection uses compile-time parameter types; overriding uses runtime dispatch. An instanceof-based parent may accept a child while the child rejects the parent after adding equality state. getClass restricts the domain, but proxy-based entities need a separately designed identity policy.
+    **Internal Mechanism:** The compiler selects the overload by the *compile-time* parameter type; only overriding dispatches on the receiver's runtime type. `HashMap`, `List.contains` and `Set.add` all call `equals(Object)`. With `instanceof`, `parent.equals(child)` can be `true` while `child.equals(parent)` is `false` because the parent's check ignores the child's extra field — `a.equals(b) != b.equals(a)`. `getClass()` compares exact runtime classes, which is symmetric but fails for JPA proxies, so entities use a stable identity field instead.
 
-    **Common Mistake:** Testing only same-concrete-type variables or assuming two records with identical components but different record types are equal.
+    **Common Mistake:** Writing `equals(Customer)` as an overload (with or without `@Override` failing to compile) and testing only same-concrete-type variables, or assuming two records with identical components but different record types are equal.
 
     [Concept](/topics/core-java/concepts.md#equality-dispatch)
 
@@ -760,7 +775,7 @@ elapsed time and DST ambiguity, see the existing [scheduling scenario](#a-daily-
 
     **Common Mistake:** Persisting ordinal as a durable identifier, assuming enum instances cannot contain mutable state, or assuming separately compiled old clients are automatically safe after a sealed hierarchy evolves.
 
-    [Concept](/topics/core-java/concepts.md#sealed-types)
+    [Concept](/topics/core-java/concepts.md#choosing-enum-vs-sealed-vs-open-interface) · [Variant changes](/topics/core-java/concepts.md#what-happens-when-variants-change)
 
     ??? example "Example"
 

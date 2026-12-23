@@ -132,7 +132,95 @@ From java 8, when a bucket reachs at least 8 elements and array size is equals o
 
 ### Equality dispatch
 
-Record equality is final and component-based. For open classes, `instanceof` allows cross-subtype
-comparison while `getClass()` restricts equality to one runtime class. Neither is universally right:
-value types generally avoid open inheritance; persistence entities often need a carefully documented
-identity policy that accounts for proxies and generated identifiers.
+Collections (`HashMap`, `List.contains`, `Set.add`) and most callers hold `Object` or generic `T`
+references, so logical equality must be an **override** of `boolean equals(Object)`. An overload
+such as `boolean equals(BadId)` compiles but is never invoked through those references — it is a
+different method. The compiler selects the overload by the *compile-time* parameter type; only
+overriding dispatches on the runtime type of the receiver.
+
+Four runnable demonstrations from `Q46EqualityDispatch.java` ([full example and answer](/topics/core-java/questions.md#q46)):
+
+**1. Overload trap — `equals(BadId)` is a different method**
+
+```java
+--8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q46EqualityDispatch.java:16:38"
+```
+
+`a.equals(b)` on `BadId`-typed variables calls the `equals(BadId)` overload and returns `true`.
+The moment the same objects sit behind `Object` references — or inside a `List` — Java dispatches
+to `Object.equals` (identity), so both results flip to `false`. `@Override` on the overload would
+not compile, which is exactly the check it exists for.
+
+**2. Symmetry break — a subclass cannot add equality state**
+
+```java
+--8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q46EqualityDispatch.java:40:93"
+```
+
+`Point.equals` uses `instanceof`, so `p.equals(cp)` is `true`. But `ColorPoint` adds `color` to its
+equality state, so `cp.equals(p)` is `false` — the parent has no color to compare.
+`a.equals(b) != b.equals(a)` violates the symmetry clause, which corrupts `HashSet` membership and
+makes `contains` order-dependent.
+
+**3. `getClass()` restricts the domain to one runtime class**
+
+```java
+--8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q46EqualityDispatch.java:94:131"
+```
+
+Comparing `getClass()` instead of `instanceof` restores symmetry (`p.equals(sub)` and
+`sub.equals(p)` are both `false`), but it rejects every subclass — including runtime proxies such
+as JPA lazy-loading subclasses and test mocks.
+
+**4. Records are never cross-type equal**
+
+```java
+--8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q46EqualityDispatch.java:132:144"
+```
+
+`CustomerId(7)` and `InvoiceId(7)` have identical components but are different record types, so
+they are not equal. Record equality is final and component-based, which removes the whole
+inheritance problem.
+
+#### Best practices
+
+- **Always write `boolean equals(Object)` with `@Override`.** The annotation makes the compiler
+  reject an accidental `equals(BadId)` overload instead of silently shipping a method nothing calls.
+- **Prefer `final` classes or records for value types.** With no subclass, no one can add equality
+  state and break symmetry — the whole problem disappears.
+- **Never let a subclass add equality state.** There is no way to extend an instantiable class,
+  add a field to `equals`, and keep the contract symmetric (Effective Java, Item 10). If the domain
+  genuinely needs it, redesign — e.g. make `color` an attribute outside the equality contract, or
+  use composition (`Colored<Point>`) instead of a subtype.
+- **If a hierarchy must stay open, define equality once in the root** and keep it `final` there so
+  subclasses cannot drift. Do not compare instances of different subtypes as equal.
+- **`getClass()` vs `instanceof` is a design choice, not a habit.** `getClass()` is right for
+  closed value types; `instanceof` only when cross-subtype equality is intended and the root's
+  contract cannot be extended. For JPA entities use a stable business or persistent identity and
+  tolerate proxy subclasses.
+- **Always pair `equals` with `hashCode`** over the same fields, and keep those fields immutable —
+  mutating key state while stored corrupts `HashMap`/`HashSet` lookups
+  ([mutable key review](/topics/core-java/code-review.md#mutable-map-key)).
+- **Test through the abstractions that matter:** same-concrete-type variables *and* `Object`
+  references, `List.contains`/`HashSet` membership, and a symmetry check `a.equals(b) == b.equals(a)`
+  across any subclasses.
+
+**Fixed value type — `final` class, `equals(Object)` with `@Override`, paired `hashCode()`**
+
+```java
+--8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q46EqualityDispatch.java:146:174"
+```
+
+The override dispatches correctly through `Object` references and collection lookups, and `final`
+guarantees no subclass can add equality state later.
+
+**Fixed open hierarchy — equality defined once as `final` in the root**
+
+```java
+--8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q46EqualityDispatch.java:176:214"
+```
+
+`Account.equals` is `final`, so `VipAccount` cannot add its `tier` to the contract — comparisons
+between `Account` and `VipAccount` stay symmetric and consistent.
+
+[Worked interview answer](/topics/core-java/questions.md#q46)

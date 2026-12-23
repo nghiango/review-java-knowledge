@@ -4,6 +4,11 @@
 
 ## Documentation follow-up
 
+Expanded Core Java streams with bounded versus unbounded stateful operations, sequential-state
+costs, incremental emission versus full buffering, infinite-stream termination traps, stage-order
+trade-offs, and ordered-parallel buffering caveats. Clarified that not every stateful stage is a
+full barrier. This is concept documentation, not new executable-example or question coverage.
+
 Added eight user-supplied scenario questions across distributed data patterns (2), distributed
 systems (2), resilience, Kafka, REST API, and observability. Each collapsed answer contains
 `TODO: Answer pending.` for later authoring; these are pending prompts, not completed answer

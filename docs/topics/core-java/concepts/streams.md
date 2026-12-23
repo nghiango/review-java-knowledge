@@ -66,6 +66,53 @@ Order cheap, selective stages first: `filter` before an expensive `map` reduces 
 performs, and `distinct`/`sorted` earlier shrink downstream buffers. Reordering can change results
 when lambdas have side effects — one more reason to keep them stateless.
 
+### Stateless vs bounded and unbounded stateful operations
+
+**Stateful** means an intermediate operation remembers information across elements; it does
+not necessarily mean it buffers every element or waits for the source to finish. Distinguish
+**how much state is retained** from **when results can be emitted**.
+
+The following describes typical **sequential** execution, excluding source storage and terminal
+result containers. Here, `n` is the number of consumed elements and `u` the number of distinct values.
+
+| Kind | Operations | Retained state | Can emit before upstream finishes? |
+| --- | --- | --- | --- |
+| Stateless | `filter`, `map`, `flatMap` | No cross-element history (a `flatMap` inner stream has its own costs) | Yes, as matching/output elements become available |
+| Bounded stateful | `limit(k)`, `skip(k)` | O(1) counters, not a buffer of `k` elements | Yes; `skip` first consumes the skipped prefix, while `limit` stops after at most `k` outputs |
+| Bounded stateful | `takeWhile`, `dropWhile` | O(1) prefix-tracking state | Yes; `takeWhile` stops at the first predicate failure, while `dropWhile` must first find the end of the matching prefix |
+| Unbounded stateful | `distinct` | Typically O(u) seen values for general unsorted input | Yes; each newly seen value can be forwarded immediately |
+| Unbounded stateful | `sorted` | Typically O(n) buffered elements for input not already known to be sorted compatibly | No; sorting needs the complete upstream input before emitting |
+
+**Bounded** means retained state does not grow with the number of consumed elements. It does
+not mean the source is finite, the operation is fast, or the terminal result is bounded.
+**Unbounded** means there is no fixed memory bound as input grows — even a finite stream can
+exhaust the heap. These are memory classifications, not separate Stream API operation types.
+
+#### Infinite streams and stage order
+
+- An increasing infinite source followed by `limit(10)` then `sorted()` supplies only ten elements
+  to the sort, so it can finish. Putting `sorted()` before `limit(10)` never supplies an end-of-input
+  signal to the sort; the downstream limit cannot rescue it.
+- An infinite source repeating one value followed by `distinct()` then `limit(2)` never produces
+  a second distinct value. Its seen set stays tiny, but traversal never terminates.
+- `skip(k)` on an infinite source retains only a counter, but still needs a short-circuiting
+  downstream operation to finish. `dropWhile` may inspect forever if its predicate always matches.
+
+**Fix and trade-off:** bound input before a full-buffer stage when that matches the requirement.
+Sorting the first ten arrivals is not the same as selecting the globally smallest ten. For only
+one extreme value on finite input, prefer `min`/`max` over sorting; a true top-k requirement may
+justify a bounded heap rather than sorting everything.
+
+!!! warning "Parallel execution changes the buffering cost"
+    Ordered parallel `limit`, `skip`, `takeWhile` and `dropWhile` may require coordination and
+    buffering to preserve prefix semantics; their sequential O(1) state is not a parallel-memory
+    guarantee. Ordered parallel `distinct` can require a full barrier with substantial buffering.
+    Use sequential execution or relax encounter order only when the required result permits it.
+
+**Interview check:** Can an unbounded-state operation emit incrementally? Yes — `distinct` can.
+Can a bounded-state operation run forever? Yes — `dropWhile` on an infinite matching prefix can.
+Memory growth, emission latency and termination are three separate questions.
+
 ### Short-circuiting
 
 `limit`, `findFirst`, `findAny` and the `*Match` terminals can stop traversal early when the source
@@ -382,17 +429,32 @@ names.stream()
 // "cc" -> filter -> map -> println
 ```
 
-Stateful stages act as barriers between these fused runs — `sorted` must drain every upstream
-element into a buffer before pushing anything downstream — and short-circuiting terminals can
-cancel upstream traversal entirely, so some elements may never enter the chain.
+Some stateful stages act as barriers between these fused runs — a required `sorted` stage must
+drain every upstream element into a buffer before pushing anything downstream. Others can stream:
+sequential `distinct` can forward new values immediately, and `limit` needs only a counter.
+Short-circuiting terminals can cancel upstream traversal, but cannot bypass a preceding full-buffer
+barrier; see [bounded and unbounded state](#stateless-vs-bounded-and-unbounded-stateful-operations).
+
 
 ```mermaid
 flowchart LR
-    S[Source] --> I1[filter lazy]
-    I1 --> I2[map lazy]
-    I2 --> ST[sorted stateful buffer]
-    ST --> T[terminal operation]
-    T -. drives traversal .-> S
+    subgraph Phase 1: Pull & Barrier Buffering
+        direction LR
+        S0["Source<br/>e1, e2, ..., en"] -->|pull next| I1["filter<br/>(lazy, stateless)"]
+        I1 -->|pass / drop| I2["map<br/>(lazy, stateless)"]
+        I2 -->|append to buffer| ST[("sorted<br/>stateful buffer<br/>[e1..en]")]
+        S0 -. "EOF (no more elements)" .-> ST
+    end
+
+    subgraph Phase 2: Sort & Emit
+        direction LR
+        ST2[("sorted buffer<br/>sort once at EOF")] -->|emit s1, s2, ...| T["Terminal op<br/>(e.g. findFirst / collect)"]
+    end
+
+    T -. "1. Terminal pulls demand" .-> S0
+    ST -. "2. Barrier blocks emit until EOF" .-> ST2
+
+
 ```
 
 Parallel execution recursively splits a spliterator into ForkJoin tasks. Performance depends on

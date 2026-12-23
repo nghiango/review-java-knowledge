@@ -34,6 +34,81 @@ interfaces (the standard way to inject it into a sealed hierarchy).
 live in the same package/module — enabling the compiler to know *all* variants, which is what makes
 exhaustive `switch` possible.
 
+### Choosing: enum vs sealed vs open interface
+
+The deciding question is **what is fixed**: the *instances*, the *types*, or nothing.
+
+| | Enum | Sealed hierarchy | Open interface |
+|---|---|---|---|
+| What is closed | Fixed set of named **instances** | Fixed set of **types**, unlimited instances each | Nothing — anyone may implement |
+| Variant shape | Same shape; constant-specific behavior via method bodies | Each variant carries different state (records fit naturally) | Each implementor free-form |
+| Use when | `Status.NEW/PAID`, `DayOfWeek`, options in a protocol | `Result = Accepted | Rejected`, ASTs, commands, states with payloads | Plugins, SPIs, extension points |
+| Iteration & containers | `values()`, `EnumSet` (bit vector), `EnumMap` | Iterate instances you create; no built-in registry | n/a |
+| Exhaustive switch | Yes — missing constant is a compile error | Yes — missing subtype is a compile error | No — compiler cannot know all cases |
+
+Heuristics, each runnable from `Q48ClosedDomains.java` ([full example](/topics/core-java/questions.md#q48)):
+
+**One instance per variant, same data shape → enum.**
+
+```java
+--8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q48ClosedDomains.java:16:30"
+```
+
+Every instance is enumerable via `values()`, and `EnumSet`/`EnumMap` give bit-vector-fast
+membership and per-constant storage.
+
+**Unlimited instances per variant, different data per variant → sealed + records.**
+
+```java
+--8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q48ClosedDomains.java:32:51"
+```
+
+`Accepted` and `Rejected` carry different payloads, and the `switch` compiles only because the
+compiler knows every permitted subtype — the "forgot a case" failure becomes a build break. The
+deeper benefit: each variant carries *only* the fields it needs, so the type system makes invalid
+combinations of fields unrepresentable (no `id` present-but-null on a `Rejected`).
+
+**Callers or other teams must add variants → open interface.**
+
+```java
+--8<-- "modules/01-core-java/src/examples/java/lab/corejava/questions/Q48ClosedDomains.java:53:72"
+```
+
+`notifyAll` accepts any implementor — even a lambda the API never declared. Sealing `Notifier`
+here would prevent exactly the extensibility it exists for; that is the design smell.
+
+Mixed case is common in real domains: an enum for the closed set of statuses *plus* a sealed
+hierarchy for the result payload — `Status` and `Result` above could sit in the same workflow.
+
+There is also an orthogonal axis — **does the domain grow by new *variants* or new *operations*?**
+With sealed + `switch`, adding an *operation* is easy (one new `switch`) but adding a *variant*
+touches every `switch` site — deliberately so, via compile errors. With polymorphic dispatch
+(operations as interface methods), adding a *variant* is easy (implement all operations in one
+new class) but adding an *operation* touches every implementor. Sealed suits "variants stable,
+operations grow"; interfaces suit "operations stable, variants grow". When both must grow freely,
+that is the classic expression problem — and the honest answer is usually an open interface with
+visitor-style extension.
+
+### What happens when variants change
+
+- **Recompiling everything** — the win: a `switch` missing the new enum constant or permitted
+  subtype fails to compile, turning "forgot a case" into a build break instead of a missed
+  `default`.
+- **Separately compiled clients** — an old `switch` that meets the new variant at runtime throws
+  `MatchException` (no `default` to fall through to). Adding a variant is a *breaking API change*:
+  publish it as such, or keep an explicit `default` where graceful degradation is required.
+- **Wire/API contracts** — compile-time safety stops at the JVM boundary. Polymorphic JSON
+  (Jackson `@JsonTypeName`/`@JsonSubTypes`), Avro unions and protobuf `oneof` need stable,
+  versioned type tags; renaming a subtype silently breaks deserialization of stored documents
+  and in-flight messages. In event-driven systems, deploy *consumers* that understand the new
+  variant *before* producers emit it — the compiler cannot check another service's `switch`.
+- **Persistence** — never store `enum.ordinal()` as a durable identifier: reordering or inserting
+  constants silently remaps stored data. Persist `name()` or an explicit code. Sealed subtypes need
+  a discriminator column/type tag that is equally versioned.
+- **Binary compatibility** — removing an enum constant or a permitted subtype breaks existing
+  clients (`NoSuchFieldError` / linkage errors); adding is source-safe for callers but breaks
+  exhaustiveness, as above.
+
 ### Pattern matching
 
 | Form | Since | What it does |
