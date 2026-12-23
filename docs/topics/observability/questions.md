@@ -1,7 +1,7 @@
 # Observability Interview Questions
 
 <!-- --8<-- [start:basic] -->
-## Basic Questions (8)
+## Basic Questions (10)
 
 ### What are the three pillars of observability, and how do their data models and trade-offs differ?
 
@@ -117,12 +117,49 @@
         ```java
         --8<-- "modules/22-observability/src/examples/java/lab/observability/questions/Q08UseMethodMonitoringExample.java"
         ```
+---
+
+### Why is parameterized logging (`log.info("x={}", v)`) better than string concatenation?
+
+??? question "Reveal answer"
+    **Short Answer:**
+    Parameterized logging defers message formatting until after the level check passes. With `log.debug("x={}", v)` on an INFO-level logger, SLF4J discards the event before ever calling `v.toString()` or building the final message string, whereas `log.debug("x=" + v)` concatenates unconditionally — allocating the message string and invoking `toString()` even when nothing is emitted.
+
+    **Internal Mechanism:**
+    SLF4J checks the effective level first; only then does the backend (Logback `MessageFormatter`) substitute `{}` placeholders. This removes `isDebugEnabled()` guard boilerplate for the *formatting* cost. However, evaluation is not fully lazy: the varargs call still allocates `new Object[]{v}` on every invocation, and if the level *is* enabled (e.g. logging at `INFO`), the argument's `toString()` runs for real — an entity `toString()` can trigger lazy JPA loading and hit the database.
+
+    **Common Mistake:**
+    Assuming parameterized logging makes expensive arguments free. For genuinely expensive values at possibly-disabled levels use the fluent API (`log.atDebug().addArgument(() -> expensive()).log("x={}")`, SLF4J 2.x) whose `Supplier` is only resolved when enabled, or keep an explicit `if (log.isDebugEnabled())` guard.
+
+    ??? example "Example"
+        ```java
+        --8<-- "modules/22-observability/src/examples/java/lab/observability/questions/Q31ParameterizedLoggingVsConcatenationExample.java"
+        ```
+
+---
+
+### What is the difference between a correlation ID, a trace ID, and a span ID?
+
+??? question "Reveal answer"
+    **Short Answer:**
+    All three are request-scoped identifiers but differ in ownership and standardization. A **correlation ID** is a business-level convention (e.g. `X-Correlation-ID` header, often a UUID or business key) agreed between systems; it lives in logs/MDC and custom headers. A **trace ID** (32 hex chars) is generated once by tracing infrastructure at trace start and stays constant across all hops. A **span ID** (16 hex chars) is regenerated for every individual operation/hop. See the [trace vs span question](#what-is-the-difference-between-a-trace-id-and-a-span-id-in-the-w3c-tracecontext-standard) for the W3C format.
+
+    **Internal Mechanism:**
+    `traceparent` carries only `traceId` + `spanId` + flags — the correlation ID travels in a separate, non-standardized header (`X-Correlation-ID`, `X-Request-ID`). The correlation ID survives replays, batch jobs, and async hops that tracing may not cover; the trace ID is dropped or resampled by the tracing pipeline, and span IDs are meaningless outside the trace graph.
+
+    **Common Mistake:**
+    Reusing the trace ID as the business correlation ID: head-based sampling or an absent tracer then produces gaps, and business support tools cannot rely on an ID that only exists inside sampled telemetry.
+
+    ??? example "Example"
+        ```java
+        --8<-- "modules/22-observability/src/examples/java/lab/observability/questions/Q32CorrelationIdVsTraceIdVsSpanIdExample.java"
+        ```
 <!-- --8<-- [end:basic] -->
 
 ---
 
 <!-- --8<-- [start:intermediate] -->
-## Intermediate Questions (8)
+## Intermediate Questions (12)
 
 ### How does the Micrometer Observation API unify metrics and distributed tracing?
 
@@ -314,12 +351,89 @@
         ```java
         --8<-- "modules/22-observability/src/examples/java/lab/observability/questions/Q25OtelCollectorPipelinesConfigExample.java"
         ```
+---
+
+### How do you propagate correlation IDs between microservices?
+
+??? question "Reveal answer"
+    **Short Answer:**
+    End-to-end correlation ID propagation has four stages:
+    1. **Inbound**: a servlet filter/`WebFilter` reads `X-Correlation-ID` (or `X-Request-ID`); if absent it mints a UUID. The value goes into MDC inside a `try`/`finally { MDC.remove(...) }` so pooled threads never leak it.
+    2. **Outbound**: `RestClient`/`WebClient` interceptors and Kafka producer headers re-inject `MDC.get("correlationId")` so downstream services see the same ID. For Kafka, write it as a record header alongside `traceparent` (see the [Kafka trace propagation question](#how-do-you-propagate-distributed-trace-headers-across-apache-kafka-record-headers)).
+    3. **Async handoff**: thread pools need a `TaskDecorator` or wrapped executor that snapshots `MDC.getCopyOfContextMap()` at submit time and restores it on the worker (see the [MDC thread-pool question](#how-do-you-propagate-mdc-context-across-java-thread-pools)).
+    4. **Response**: optionally echo the ID back so callers can quote it in support tickets.
+
+    **Internal Mechanism:**
+    Unlike `traceparent` (W3C-standardized, owned by tracing infrastructure), the correlation ID is a business convention: there is no standard name, format, or sampling semantics. Teams must agree on the header name contractually. Tracing auto-configuration propagates `traceparent` for free; correlation IDs always require explicit filter/interceptor code (or a shared library) because no framework injects them automatically.
+
+    **Common Mistake:**
+    Relying on tracing instrumentation to carry the correlation ID — Spring Boot propagates `traceparent` automatically but does nothing for custom business headers, so the ID silently dies at the first service hop.
+
+    ??? example "Example"
+        ```java
+        --8<-- "modules/22-observability/src/examples/java/lab/observability/questions/Q33CorrelationIdPropagationMicroservicesExample.java"
+        ```
+
+---
+
+### You call `MDC.put("jobId", "42")` on the request thread, then submit work to a pooled `ExecutorService` — what appears in the worker's log line?
+
+Predict the output with Logback's `jobId=%X{jobId}%n` layout:
+
+```java
+--8<-- "modules/22-observability/src/examples/java/lab/observability/questions/Q36MdcPooledWorkerOutputExample.java:predict"
+```
+
+??? question "Reveal answer"
+    ```text
+    jobId=
+    ```
+
+    **Short Answer:** The fresh worker logs an empty/missing `jobId`, not `42`.
+    MDC is a `ThreadLocal` map: the request thread and pooled worker have their own maps;
+    submitting a task does not copy the caller's context.
+
+    **Internal Mechanism and rare cases:** A long-lived pool can be worse than a fresh one.
+    If a previous task left `jobId=previous-job` on the reused worker, it logs that **stale value**
+    instead: silent mis-correlation, where the log looks plausible but points at the wrong job.
+    The runnable verification below deterministically demonstrates fresh, reused, decorated,
+    and post-cleanup execution, in that order:
+
+    ```text
+    jobId=
+    jobId=previous-job
+    jobId=42
+    jobId=
+    ```
+
+    A second-order ambiguity: Logback's `%X{jobId}` prints an empty string for absent keys,
+    so a missing key and an explicitly empty value are indistinguishable in this log layout.
+
+    **Fix / Common Mistake:** Use a `TaskDecorator` (configured on Spring's
+    `ThreadPoolTaskExecutor`) or wrapped executor: capture `MDC.getCopyOfContextMap()` on the
+    submitting thread, apply `MDC.setContextMap()` inside the worker (or clear for a null snapshot),
+    and always `MDC.clear()` in `finally`. Capturing inside the worker is too late; propagation
+    without cleanup contaminates the next task. This demo owns the worker task boundary;
+    nested wrappers or caller-runs execution should instead restore the previous context in
+    `finally` so they do not erase an enclosing scope.
+
+    See [MDC concepts](/topics/observability/concepts.md#mapped-diagnostic-context-mdc),
+    [the existing MDC-pool question](/topics/observability/questions.md#how-do-you-propagate-mdc-context-across-java-thread-pools),
+    and [async propagation with `@Async` / `CompletableFuture`](/topics/concurrency/questions.md#q42).
+
+    ??? example "Example"
+        ```java
+        --8<-- "modules/22-observability/src/examples/java/lab/observability/questions/Q36MdcPooledWorkerOutputExample.java"
+        ```
+
+---
+
 <!-- --8<-- [end:intermediate] -->
 
 ---
 
 <!-- --8<-- [start:senior] -->
-## Senior Questions (8)
+## Senior Questions (9)
 
 ### How do you architect a multi-window multi-burn-rate alerting strategy based on Service Level Objectives (SLOs) and Error Budgets?
 
@@ -535,12 +649,44 @@
         ```java
         --8<-- "modules/22-observability/src/examples/java/lab/observability/questions/Q28BaggagePropagationSecuritySanitizationExample.java"
         ```
+---
+
+### Regex masking is in place, yet PII still reaches the log aggregator. What rare leak paths remain, and how do you close them?
+
+??? question "Reveal answer"
+    **Short Answer:**
+    Pattern masking (see the [Logback masking question](#how-do-you-configure-logback-masking-rules-to-prevent-pii-and-secrets-from-leaking-into-log-aggregators)) only scrubs the *formatted message*. The rare leak paths it cannot see:
+    1. **Exception messages/stack traces**: `throw new IllegalArgumentException("invalid card " + pan)` embeds raw input; the throwable field bypasses message converters entirely.
+    2. **Entity `toString()`**: logging a JPA entity dumps lazy-loaded PII fields (and triggers a DB fetch); Lombok/data-class generated `toString()` includes every field by default.
+    3. **Error-path arguments**: `catch` blocks that log raw request DTOs/payloads for debugging.
+    4. **Tainted MDC**: a filter that puts attacker-controlled values (`password`, `Authorization`) into MDC pollutes every line on the thread.
+    5. **Debug left on in prod**: a `DEBUG`-enabled package or `logging.level.*` override re-enables verbose payload logging.
+    6. **Client-side logs / raw payload sampling**: browser consoles, mobile log SDKs, and full-payload trace sampling capture data outside server-side masking.
+
+    **Deep Explanation:**
+    Fixes that address the *cause* rather than the pattern:
+    - **Structured argument allowlists**: log dedicated view records (`UserLogView(id)`) instead of entities; never pass domain objects to a `Logger`.
+    - **Exception sanitization**: map exception types to safe message templates; keep the cause chain server-side but never interpolate user input into `getMessage()`.
+    - **MDC key allowlist**: scrub `MDC.getCopyOfContextMap()` against permitted keys before events reach appenders.
+    - **Process controls**: security review of log statements in PRs, CI checks for `System.out`/raw payload logging, and immutable per-environment log-level config.
+
+    **Common Mistake:**
+    Believing a masking converter makes `log.info("user={}", userEntity)` safe — the regex may catch a PAN shape but will not catch a free-form address field or an exception message built upstream.
+
+    ??? example "Example"
+        ```java
+        --8<-- "modules/22-observability/src/examples/java/lab/observability/questions/Q34SensitiveDataLeakEdgeCasesExample.java"
+        ```
+
+    **Follow-up Questions:**
+    1. Why does logging `e.getMessage()` without the stack trace fail *both* security and diagnosability goals?
+    2. How do you audit which log statements existed when a leak is discovered retrospectively?
 <!-- --8<-- [end:senior] -->
 
 ---
 
 <!-- --8<-- [start:scenarios] -->
-## Scenario Questions (4)
+## Scenario Questions (5)
 
 ### Incident: Prometheus scraper crashes with OutOfMemoryError and Grafana alerts go dark during high-traffic flash sale. How do you triage and resolve?
 
@@ -655,6 +801,40 @@
     **Follow-up Questions:**
     1. Why does `InheritableThreadLocal` cause memory leaks and stale data in pooled thread environments?
     2. How does Java 21+ Scoped Values (`java.lang.ScopedValue`) address thread-local propagation across structured virtual threads?
+
+---
+
+### Incident: Users report intermittent payment failures that vanish whenever engineers add logging; the errors only appear under load and cannot be reproduced in staging. How do you investigate without knowing the root cause?
+
+??? question "Reveal answer"
+    **Short Answer:**
+    This is a Heisenbug signature: the act of observing (extra logging, breakpoints, reduced traffic) perturbs timing enough to hide the defect — usually a race condition, pool-exhaustion window, or timing-dependent cache check. Do not raise log volume globally. Instead: ensure every request event carries a correlation ID, capture 100% of error traces via tail-based sampling or exemplars, emit a structured error event with bounded attributes (node, revision, payload class), and group failures by cohort to find the discriminating dimension.
+
+    **Deep Explanation:**
+    1. **Correlation IDs first**: without a per-request ID you cannot join the failing request's logs across services after the fact.
+    2. **Sampling that keeps errors**: head-based sampling at 1% discards exactly the rare traces you need; tail-based sampling in the OTel Collector retains every trace whose root span reports an error, and exemplars link the error metric spike directly to a stored trace (see the [sampling question](#how-do-you-manage-trace-sampling-rates-head-based-vs-tail-based-sampling-in-high-throughput-distributed-architectures) and the [exemplar question](#how-do-exemplars-in-prometheus-and-opentelemetry-bridge-metrics-and-distributed-traces-and-how-are-they-scraped)).
+    3. **Cohort analysis**: group errors by node/pod, deploy revision, payload size/shape, tenant class, and wall-clock timing around scheduled jobs. A fleet-wide 0.5% error rate that is 100% on `pod-3` running a canary revision turns a ghost into a rollback decision.
+    4. **Traffic replay**: once a cohort is isolated, replay the failing inputs (with approved redaction) against a staging instance on the same revision — reproducing the *conditions*, not guessing the cause.
+    5. **Rare cohorts to check**: a single bad node (failed deploy, corrupted local cache, clock skew breaking token expiry comparisons) or a single input shape (oversized payload, unicode edge case) are the classic "works everywhere except..." cases.
+
+    **Internal Mechanism:**
+    Adding a synchronous log line inside a hot synchronized/lock region lengthens the hold time and can serialize contenders, hiding a race; `AsyncAppender` backpressure can similarly stall threads past the window where the bug triggers. Prefer bounded, pre-sized instrumentation (counters, ring buffers, JFR events) that adds nanoseconds, not I/O.
+
+    ??? example "Example"
+        ```java
+        --8<-- "modules/22-observability/src/examples/java/lab/observability/questions/Q35IncidentHeisenbugIntermittentErrorsExample.java"
+        ```
+
+    **Common Mistake:**
+    Turning on `DEBUG` for the whole service "to catch it in the act" — the extra allocation and I/O both hides the bug and degrades production, while the flood of unfiltered logs buries the evidence.
+
+    **Production Consideration:**
+    Time-box and scope temporary diagnostics: enable targeted detail on one canary node or one tenant cohort behind a flag, with automatic expiry and an access-controlled path for the captured payloads.
+
+    **Follow-up Questions:**
+    1. Why can `InheritableThreadLocal` or synchronized logging perturb timing enough to hide a race condition?
+    2. How do error exemplars shorten the path from a Prometheus alert to a concrete failing trace?
+
 ### How would you implement distributed tracing to identify which microservice contributes the maximum latency to a single user request?
 
 ??? question "Reveal answer"
@@ -812,6 +992,47 @@ versions of these questions, with runnable example classes, live in the sections
     - **Trade-off:** temporary diagnostics require expiry, access control, overhead monitoring, and a rollback path.
     - **Follow-up:** Could shared dependency failover or shutdown races explain the timing?
     - **Takeaway:** Turn an intermittent symptom into a testable cohort.
+
+### What runs when `log.debug("Processing user: " + user.getName())` executes with DEBUG disabled?
+
+```java
+public void process(User user) {
+    log.debug("Processing user: " + user.getName());
+}
+```
+
+Canonical: [Parameterized logging](#why-is-parameterized-logging-loginfox-v-better-than-string-concatenation)
+
+??? question "Reveal answer"
+    - **Nothing is logged — but the concatenation still runs.**
+    - `user.getName()` and the string build happen **before** `debug()` checks the level; the cost is paid on every call.
+    - **Rare case:** if `getName()` is expensive (lazy JPA load), a disabled debug line can still hit the database.
+    - **Fix:** `log.debug("Processing user: {}", user.getName())` defers formatting; `log.atDebug().addArgument(() -> expensive())` defers even the argument.
+    - **Takeaway:** guards belong around expensive arguments, not around the log call you already paid for.
+
+### What `jobId` do pooled workers log when `MDC.put` happens only on the submitting thread?
+
+```java
+ExecutorService pool = Executors.newFixedThreadPool(2);
+
+for (int i = 0; i < 3; i++) {
+    MDC.put("jobId", "JOB-" + i);
+    pool.submit(() -> log.info("Processing"));
+}
+
+MDC.clear();
+```
+
+Merged from: scratch Q5 + Q7
+Canonical: [MDC across thread pools](#how-do-you-propagate-mdc-context-across-java-thread-pools) · [Predict-the-output interaction](#you-call-mdcputjobid-42-on-the-request-thread-then-submit-work-to-a-pooled-executorservice-what-appears-in-the-workers-log-line)
+
+??? question "Reveal answer"
+    - **Workers log `jobId=` empty — not `JOB-0/1/2`.**
+    - MDC is a `ThreadLocal` map: the `put` calls update the **main** thread; each worker reads its own MDC.
+    - **Rare case:** a reused worker can log a **stale** `jobId` from an earlier task that forgot `clear()` — a plausible-looking wrong value is worse than an empty one.
+    - `MDC.clear()` on main does not touch worker threads.
+    - **Fix:** capture `MDC.getCopyOfContextMap()` at submit time, `setContextMap` inside the task, `MDC.clear()` in `finally` — or a `TaskDecorator`/wrapped executor.
+    - **Takeaway:** correlation context must be carried to the worker; it never follows the task.
 
 
 ## Related

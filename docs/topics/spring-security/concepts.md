@@ -526,6 +526,51 @@ logout/session behavior, and every configured chain's fallback. Assert response 
 forbidden side effects**. For a deliberately public endpoint, test it without credentials rather
 than assuming `permitAll` also suppresses authentication failure for a supplied invalid credential.
 
+## 10. Applied cryptography and token hygiene
+
+### Hashing vs encryption vs encoding
+
+Three operations with three different guarantees — confusing them is a classic audit finding:
+
+| Operation | Reversible? | Needs a key? | Correct use |
+|---|---|---|---|
+| Encoding (Base64, hex) | Yes, by anyone | No | Transport format only — never a security boundary |
+| Hashing (SHA-256, bcrypt, Argon2) | No (one-way) | No | Passwords (adaptive hash), token digests, integrity checks |
+| Encryption (AES-GCM, RSA) | Yes, only with the key | Yes | Secrets at rest, payloads you must read back |
+
+"Encrypting" passwords stores them recoverably — a leaked key exposes everyone. Using fast
+MD5/SHA-1 for passwords enables GPU brute force; use bcrypt/Argon2 (see §3). Base64 is not
+encryption. Double-encoding values breaks signature and lookup comparisons downstream.
+
+### Timing attacks and constant-time comparison
+
+`String.equals()` / `Arrays.equals()` exit at the first differing byte, so runtime leaks the
+length of the correctly-guessed prefix. Compare secrets, HMACs, and tokens with
+`MessageDigest.isEqual(byte[], byte[])`, which scans every byte. The same principle applies to
+authentication responses too coarse to compare bytes: make "unknown user" and "wrong password"
+perform equivalent work (e.g. hash a dummy password) so response time cannot enumerate accounts.
+Residual leaks remain — input length, JIT effects, and network jitter bound what is measurable;
+remote attacks need millions of samples, local ones are practical. See the
+[timing-attack incident question](questions.md#production-incident-timing-attack-on-hmac-signature-verification-allows-api-key-forgery).
+
+### Storing API tokens
+
+Issue `keyId.secret` pairs where `keyId` is a public lookup handle and `secret` is ≥128 bits of
+`SecureRandom` entropy shown once. Store only `SHA-256(secret)` — a high-entropy secret needs no
+salt and no bcrypt (salts break indexable lookup; slowness buys nothing against random input).
+Validate by `keyId` lookup + constant-time digest compare, enforce `expiresAt` and scopes, rotate
+by issuing a new keyId and revoking the old row. Deliver secrets in headers, never `?api_key=`
+query parameters — query strings are persisted in access logs, history, and `Referer` headers.
+
+### Replay prevention
+
+HTTPS protects transit, not re-presentation of a captured valid request. Combine a consumed-nonce
+/`jti` cache (shared across replicas, e.g. Redis `SETNX` + TTL) with a timestamp and bounded
+clock-skew window — the nonce deduplicates, the timestamp bounds how long a capture stays valid.
+Short `exp` limits stolen-token lifetime; DPoP or OAuth mTLS sender-constrains bearer tokens to a
+private key so captured tokens cannot be replayed at all. Distinguish from **idempotency keys**,
+which let *legitimate clients* safely retry a mutating request exactly once — replay protection
+blocks attackers; idempotency enables safe retries.
 
 ## Internals
 

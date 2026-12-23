@@ -2061,6 +2061,51 @@ Also relevant: [Concurrency](../concurrency/index.md)
     - **Takeaway:** Performance claims require equivalent work and representative evidence.
 
 
+## Practice Q&A
+
+Quick-recall questions. Answers are collapsed; think before revealing. The canonical
+versions of these questions, with runnable example classes, live in the sections above.
+
+### What does `map.get("a")` print after putting the same key twice?
+
+```java
+Map<String, Integer> map = new HashMap<>();
+map.put("a", 1);
+map.put("a", 2);
+System.out.println(map.get("a"));
+```
+
+Canonical: [How HashMap finds a key](#how-does-hashmap-find-a-key)
+
+??? question "Reveal answer"
+    - **Prints `2` — the second `put` overwrites.**
+    - `put` replaces the value when `equals`/`hashCode` match an existing key.
+    - `put` returns the **previous** value (`1`); `putIfAbsent` would keep `1`.
+    - **Rare case:** a key whose fields change after insertion can change its hash — later `get` returns `null` even though the entry exists.
+    - **Fix:** use `putIfAbsent`/`merge`/`compute` when overwrite is not intended; keep keys immutable.
+    - **Takeaway:** `put` is upsert, not insert-only.
+
+### What happens when `10 / 0` is caught as `Exception`?
+
+```java
+try {
+    int x = 10 / 0;
+} catch (Exception e) {
+    System.out.println("Error");
+}
+```
+
+Canonical: [Checked versus unchecked exceptions](#checked-versus-unchecked-exceptions)
+
+??? question "Reveal answer"
+    - **Prints `Error` — integer division by zero throws `ArithmeticException`.**
+    - `ArithmeticException` is a `RuntimeException`, caught by `catch (Exception e)`.
+    - **Rare case 1:** `10.0 / 0` does **not** throw — floating-point division yields `Infinity`.
+    - **Rare case 2:** `Integer.MIN_VALUE / -1` does not throw either — it overflows silently to `MIN_VALUE`.
+    - **Fix:** guard zero divisors explicitly; catch `ArithmeticException` (or `RuntimeException`) when that is the real signal.
+    - **Takeaway:** division-by-zero behavior depends on the operand types.
+
+
 ## Related
 
 - [Concepts](/topics/core-java/concepts.md)

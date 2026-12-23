@@ -1,6 +1,6 @@
 # Testing Interview Questions
 
-Four levels of interview questions covering the testing pyramid and test levels, behaviour versus implementation assertions, test doubles and Mockito strictness, JUnit 5 extensions and parameterized tests, Spring test slices, Testcontainers, WireMock, Awaitility, fixtures and builders, ArchUnit, mutation testing with PIT, consumer-driven contracts, and the triage of a flaky suite and of a post-upgrade production failure.
+Four levels of interview questions covering the testing pyramid and test levels, behaviour versus implementation assertions, test doubles and Mockito strictness, `@Mock`/`@Spy`/`@InjectMocks` mechanics, JUnit 5 extensions and parameterized tests, Spring test slices, Testcontainers and the mock-versus-container decision, WireMock, Awaitility, fixtures and builders, ArchUnit, mutation testing with PIT, consumer-driven contracts, race-condition testing with barriers and invariants, and the triage of a flaky suite, a parallel-execution state leak and a post-upgrade production failure.
 
 <!-- --8<-- [start:basic] -->
 ## Basic
@@ -232,6 +232,34 @@ Four levels of interview questions covering the testing pyramid and test levels,
         ```java
         --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q25TransactionalRollbackVsTruncationCleanup.java"
         ```
+
+### What is the difference between Mockito's `@Mock`, `@Spy` and `@InjectMocks`?
+
+??? question "Reveal answer"
+    **Short Answer:** A `@Mock` is a pure proxy with no behaviour — every unstubbed call answers the return type's default. A `@Spy` wraps a real instance so real methods run until stubbed. `@InjectMocks` asks Mockito to build the system under test and fill its dependencies from the declared mocks. None of them is the SUT's real wiring; hand-wiring `new Service(mockA, mockB)` usually is.
+
+    **Internal Mechanism:** A mock records invocations in an `InvocationContainer` and answers from its stubbing list — it shares machinery with a spy, but a spy delegates to the real instance first, which is why `when(spy.size()).thenReturn(9)` *calls* the real `size()` while stubbing (use `doReturn(9).when(spy).size()` instead). `@InjectMocks` picks the *largest* constructor, resolves parameters from the declared mocks by type, and passes `null` for types with no matching mock — no error, just a null field discovered later. The rare case: a class with both a no-arg and a two-arg constructor gets the two-arg one, and a `String` parameter it cannot resolve becomes a silent null rather than a failure. With `@ExtendWith(MockitoExtension.class)`, the extension also opens the strict-stubs `MockitoSession`, so an unused declared stub fails the test.
+
+    **Common Mistake:** Reaching for a spy to partially stub a collaborator whose behaviour is the subject of the test — a spy on production code usually means a god-class needs splitting, not stubbing. And trusting `@InjectMocks` in a suite where the SUT's constructors change: the picked constructor is an implementation detail Mockito does not tell you about, while a hand-wired `new` turns a missing collaborator into a compile error. [Concept](/topics/testing/concepts.md#4-test-doubles-dummy-stub-spy-mock-fake) · [Concept](/topics/testing/concepts.md#19-mockito-spy-and-injectmocks-partial-doubles-and-reflection-wiring) · [Internals](/topics/testing/concepts.md#2-mockito-bytecode-proxies-and-strict-stub-detection)
+
+    ??? example "Example"
+        ```java
+        --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q31MockitoMockSpyAndInjectMocks.java"
+        ```
+
+### When should you reach for Testcontainers instead of a Mockito mock?
+
+??? question "Reveal answer"
+    **Short Answer:** Mockito when the assertion is about the collaboration through a port — that `charge` was called once with this amount. Testcontainers when the defect lives in infrastructure semantics the port cannot express: the SQL dialect, a unique index, transaction isolation, serializer round-trips, or the broker's ack and offset behaviour.
+
+    **Internal Mechanism:** A mock answers the test's own assumption, so it can never be evidence about the engine behind the port — a stubbed `findByEmail` proves the service calls it, nothing about how PostgreSQL compares text. The container runs the same image production runs, so the collation, the index and the wire format under test are the real objects. A hand-written fake sits in the same trap as the mock: its map permits a duplicate `save` that a unique index would reject. This is the focused version of the boundary question — see [Where do you draw the line between mocking, integration and contract tests?](#where-do-you-draw-the-line-between-mocking-integration-and-contract-tests).
+
+    **Common Mistake:** Mocking a repository and concluding "persistence works" — the mock proves the call, not the store — or the mirror image: paying for a container to test a rounding rule. The decision is per-defect, not per-class. [Concept](/topics/testing/concepts.md#9-testcontainers-real-infrastructure-with-a-managed-lifecycle) · [Concept](/topics/testing/concepts.md#12-database-integration-tests)
+
+    ??? example "Example"
+        ```java
+        --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q32TestcontainersVsMockito.java"
+        ```
 <!-- --8<-- [end:intermediate] -->
 
 <!-- --8<-- [start:senior] -->
@@ -424,6 +452,50 @@ Four levels of interview questions covering the testing pyramid and test levels,
         ```java
         --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q28ArchUnitFitnessFunctionsInCi.java"
         ```
+
+### How do you test a race condition or other concurrent code?
+
+??? question "Reveal answer"
+    **Short Answer:** Force the interleaving with a barrier, then assert the invariant that must hold under every schedule — never the schedule itself.
+
+    **Deep Explanation:** A plain "two threads hammer a counter" test is ambient: the OS scheduler decides whether the unlucky interleave happens, so a green run is weak evidence and a loop of a hundred green runs is only slightly stronger — the failing order may simply never be picked on this machine. A `CountDownLatch` start gate at least releases contenders into the same window; two latches or a `Phaser` let the test *script* the interleave (A reads, B reads, A writes, B writes) so the lost update is deterministic rather than lucky. For the suspected gap you cannot choreograph, inject an artificial delay point at the hazard. Then move up a level for the observation: Awaitility awaits the durable effect before the invariant is checked — see [How does Awaitility's polling loop actually work?](#how-does-awaitilitys-polling-loop-actually-work). Where the defect lives in the memory model rather than the schedule — visibility, reordering — unit tests cannot observe it at all; `jcstress` (OpenJDK) enumerates interleavings under real JIT compilation, and property-based tests assert invariants over generated command sequences for state machines.
+
+    **Internal Mechanism:** The rare case an interviewer probes: a test that *masks* the race because its own setup serialises access — a single-thread executor, one JDBC connection, or a test-wide transaction — stays green forever while production races on shared rows; the parallel suite is the honest reproduction. When the suspected race is a deadlock, `jstack` thread dumps name the BLOCKED threads and the monitors they hold, which is the difference between "it hangs sometimes" and "two threads hold opposite locks".
+
+    **Common Mistake:** Asserting an interleaving ("A must run before B") instead of an invariant — the assertion couples the test to a scheduler — or trusting repetition count as proof of safety.
+
+    **Production Consideration:** Keep the barrier choreography around the *known* hazard in the regression suite after the fix, and treat deterministic interleaving tests and exploratory stress runs as complements: the first proves a specific defect stays dead, the second hunts for ones you have not imagined. [Concept](/topics/testing/concepts.md#20-testing-concurrent-code-barriers-invariants-and-what-repetition-cannot-prove) · [Concept](/topics/testing/concepts.md#14-determinism-and-flaky-tests)
+
+    **Follow-up Questions:** What can jcstress prove that a unit test cannot? How do you test "exactly one winner" on a shared key across transactions?
+
+    ??? example "Example"
+        ```java
+        --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q33TestingRaceConditions.java"
+        ```
+
+### A `@Transactional` test triggers an asynchronous save on another thread (executor/`@Async`), then asserts the row — does the test see it, and does rollback clean it up?
+
+```java
+--8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q35TransactionalTestAsyncThreadCommit.java"
+```
+
+??? question "Reveal answer"
+    **Short Answer:** The row commits — rollback doesn't apply, and the assertion races. The async work runs on a different thread with a different connection and a different transaction, so it sits completely outside the test's rollback scope.
+
+    **Deep Explanation:** `@Transactional` on a test binds one JDBC connection to the *test thread*; every write through it is rolled back at method end. An `@Async` method or `executor.submit(...)` checks out a *different* connection from the pool and opens its own transaction, which commits for real when the unit of work completes. The test's rollback therefore discards only the test thread's writes — the async row survives and leaks into the shared database for the next test to trip over. Whether the test's assertion sees the row at all is a separate question: under READ_COMMITTED the test cannot see the worker's write until the worker commits, so the assertion has to await the durable effect (Awaitility) *and* still only ever sees it post-commit — ordering races either way.
+
+    **Internal Mechanism:** Two transactions, two connections, two visibility windows. The test tx sees its own uncommitted writes plus everything committed; the worker tx sees only committed data. The rare case an interviewer probes: on an in-memory single-connection database the worker never gets a second connection, so the whole mechanism is invisible — the suite stays green until it runs against a real container or under a parallel suite. The worse rare case runs the other way: if the async thread reads rows the *test* tx wrote uncommitted, it sees nothing under READ_COMMITTED — or blocks on the test's row locks, producing deadlock-ish hangs that only appear in CI. For the rollback-versus-explicit-cleanup trade-off itself, see [How does `@Transactional` test rollback differ from explicit database cleanup (truncation)?](#how-does-transactional-test-rollback-differ-from-explicit-database-cleanup-truncation-and-why-does-transactional-mask-production-commit-and-connection-leaks).
+
+    **Common Mistake:** Adding Awaitility and declaring victory — the await fixes the *observation* race, but the committed row still leaks past rollback and pollutes every test that shares the database. The complementary mistake is fixing the leak with a broader `@Transactional`, which cannot reach the other thread's connection no matter how it is scoped.
+
+    **Production Consideration:** Don't combine `@Transactional` rollback with cross-thread writes: run the async boundary on a direct/synchronous executor in tests (same thread, same tx), or let the worker commit and clean up explicitly — `JdbcTestUtils`/`DELETE` in `@AfterEach` — verified by a second test asserting the table is empty. The same rule covers `@Async`, `CompletableFuture`, `@EventListener` async dispatch, and real HTTP requests through `WebTestClient`/random-port servers: anything on another thread is another transaction. [Concept](/topics/testing/concepts.md#12-database-integration-tests) · [Concept](/topics/testing/concepts.md#14-determinism-and-flaky-tests)
+
+    **Follow-up Questions:** Why does a random-port `WebTestClient` call also escape the test's rollback? How do you test an `@Async` method's transactional semantics — including rollback on failure — when the direct executor removes the async boundary?
+
+    ??? example "Example"
+        ```java
+        --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q35TransactionalTestAsyncThreadCommit.java"
+        ```
 <!-- --8<-- [end:senior] -->
 
 <!-- --8<-- [start:scenarios] -->
@@ -524,6 +596,26 @@ Four levels of interview questions covering the testing pyramid and test levels,
         ```java
         --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q30ParallelTestDeadlockSharedFixturesIncident.java"
         ```
+
+### A formatter test is green run alone but fails under parallel CI execution — expecting `1,234.56`, seeing `1.234,56`. What leaked, and how do you prove it?
+
+??? question "Reveal answer"
+    **Short Answer:** A test in another class mutated a process-global static — here `Locale.setDefault(Locale.GERMANY)` in a `@BeforeAll` that never restored it — and parallel forks let the two classes overlap. Sequential runs were saved by alphabetical ordering, not by isolation.
+
+    **Deep Explanation:** The failure value *is* the diagnosis: `1.234,56` is German formatting, so some other test set the JVM-default locale and it leaked across the fork boundary. The same leak family covers `TimeZone.setDefault`, `System.setProperty`, the logging MDC, a static cache or a shared `ObjectMapper` — every one a mutable global one test can change and every other test silently reads. Proving it means reproducing the concurrency: run the suite with the same fork count and record which classes overlapped the red run, then grep for the mutation. The rare relatives an interviewer probes are the leaks that flake *without* parallelism: test-order dependence (a `@FixMethodOrder` or discovery order that shifts after a rename), `Instant.now()` reads that fail at midnight or DST boundaries, randomised fixtures whose seed was never logged (a red run nobody can replay), and bean-creation order that classpath scanning leaves unstable.
+
+    **Internal Mechanism:** `NumberFormat.getNumberInstance()` reads the *default* locale — an ambient input the method signature hides. `Locale.setDefault` writes a JVM-global static, so the leak crosses class boundaries inside the fork but not across forks, which is why one fork is red and its neighbours stay green. Holding the polluter's mutation open while the victim asserts is exactly the race that parallel execution occasionally creates by accident.
+
+    **Common Mistake:** Retrying the job, or "fixing" the formatter to match German output — both treat the assertion as the defect. The fix is to stop touching the global: take the locale as an explicit parameter, restore any mutated global in `@AfterEach`, and give genuinely shared resources a JUnit `@ResourceLock`.
+
+    **Production Consideration:** After the fix, keep the parallel fork count in CI — it is the honest reproduction — and treat an unexplained default-locale/timezone/property read in review as a flake being planted. [Concept](/topics/testing/concepts.md#14-determinism-and-flaky-tests) · [Concept](/topics/testing/concepts.md#15-fixtures-and-test-data-builders)
+
+    **Follow-up Questions:** Which other process-global resources can a parallel suite collide on besides ports? How do you make a seeded-random test replayable after a red run?
+
+    ??? example "Example"
+        ```java
+        --8<-- "modules/12-testing/src/examples/java/lab/testing/questions/Q34ParallelCiSharedStateIncident.java"
+        ```
 <!-- --8<-- [end:scenarios] -->
 
 ## Practice Q&A
@@ -607,6 +699,21 @@ versions of these questions, with runnable example classes, live in the sections
     - **Trade-off:** realistic topology improves evidence but raises cost and risk; a single-node container outage cannot prove multi-node failover safety.
     - **Follow-up:** How much recovery headroom is required to drain the backlog while new work continues?
     - **Takeaway:** Chaos testing must prove recovery and correctness, not only survival.
+
+### When does `assertThrows(RuntimeException.class, () -> service.run())` fail the test?
+
+```java
+assertThrows(RuntimeException.class, () -> service.run());
+```
+
+??? question "Reveal answer"
+    - **Fails when `run()` completes normally — or throws the wrong type.**
+    - Passes when the executable throws `RuntimeException` **or any subclass** (`IllegalStateException`, etc.).
+    - Fails when nothing is thrown: "expected RuntimeException, but nothing was thrown".
+    - Fails when a non-matching `Throwable` escapes — e.g. an `Error` or a checked exception sneaks out (then it propagates, not a clean assertion failure).
+    - **Rare case:** a passing `assertThrows` still verifies nothing about *why* it failed — assert on the returned throwable's message/type (`assertThrows(...)` returns it) so the test can't be satisfied by an unrelated bug.
+    - **Fix:** keep the executable to the single call under test; verify `ex.getMessage()`/cause on the returned instance.
+    - **Takeaway:** `assertThrows` proves *that* it threw — you must still prove *what* threw.
 
 ### How should web slices and full integration tests divide responsibility?
 

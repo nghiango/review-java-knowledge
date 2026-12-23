@@ -632,6 +632,70 @@ provider-side buy-in; they verify structure, not business semantics.
 
 ---
 
+## 19. Mockito `@Spy` and `@InjectMocks`: partial doubles and reflection wiring
+
+`@Mock` builds a proxy that answers only from its stubbing list; `@Spy` builds a proxy that delegates
+to a real instance first. `@InjectMocks` asks Mockito to construct the system under test itself.
+
+| Annotation | What runs | When it is the right choice |
+|---|---|---|
+| `@Mock` | Proxy only; unstubbed calls answer the type's default | Collaborating through a boundary port |
+| `@Spy` | The real method, unless stubbed; interactions recorded | Rarely — mostly legacy code you cannot split yet |
+| `@InjectMocks` | The SUT, built by Mockito from declared mocks | Almost never — hand-wiring is clearer and checked by javac |
+
+Two mechanics bite in practice. Stubbing a spy with `when(spy.size()).thenReturn(9)` *executes* the
+real `size()` while stubbing — use `doReturn(9).when(spy).size()`. And `@InjectMocks` picks the
+*largest* constructor, resolves parameters by type from the declared mocks, and silently injects
+`null` for unresolvable types — a SUT with a `String` parameter gets a null field, not an error.
+
+!!! warning "Failure"
+    A spy used to "calm down" half of a god-class so the other half can be tested: the test now
+    asserts the stubbed half's script, not the class's behaviour. The smell is the spy, not the test.
+
+**Fix:** hand-wire the SUT with `new` so a missing collaborator is a compile error; reach for a spy
+only while a legacy class is being carved up. **Trade-off:** `@InjectMocks` saves two lines and hides
+the constructor it picked; the explicit constructor documents the real dependency graph.
+
+??? question "Interview question"
+    Why does `doReturn().when(spy)` exist at all? If `@InjectMocks` picks the largest constructor,
+    what happens to a parameter type you did not declare a mock for?
+
+---
+
+## 20. Testing concurrent code: barriers, invariants and what repetition cannot prove
+
+A race test has two jobs: make the bad interleaving *happen*, and make the *invariant* visible. The
+first is choreography, the second is the assertion — and they are independent problems.
+
+| Technique | What it gives you | What it cannot prove |
+|---|---|---|
+| `CountDownLatch` start gate | Contenders released into the same window | That the bad interleave is picked |
+| Two latches / `Phaser` choreography | A scripted interleaving (read, read, write, write) — deterministic | Interleavings you did not script |
+| Repeated randomized runs | Explores many schedules | Anything — a green loop only means the scheduler never chose badly *this run* |
+| Delay points / injected faults | Opens a specific crash window | Coverage of other windows |
+| `jcstress` (OpenJDK) | Enumerates JMM interleavings under real JIT | Application-level races (locks, DB rows) |
+| Property-based + model checking | Invariants over generated command sequences | Requires a written model to check against |
+
+The assertion target is always the invariant — "the sum is conserved", "exactly one thread wins the
+key" — because the schedule belongs to the scheduler, not the test. Awaitility then bridges the
+observation side: await the durable effect, *then* assert ([§ 11](#11-awaitility-bounded-polling-instead-of-sleeps)).
+
+!!! warning "Failure"
+    The masked race: the test's own setup serialises access — a single-thread executor, one JDBC
+    connection, or a test-wide wrapping transaction — so contenders can never interleave and the
+    suite stays green while production races on shared rows. Debugging a suspected deadlock works the
+    same way: `jstack` thread dumps name the blocked threads and the monitors they hold.
+
+**Fix:** script the known hazard with latches, keep it as a regression, and use stress runs to hunt —
+not to prove. **Trade-off:** scripted interleavings are exact but narrow; stress is broad but
+probabilistic; suites need both.
+
+??? question "Interview question"
+    Why is "run it a thousand times" not evidence a race is fixed? What does `jstack` show that a
+    test log cannot?
+
+---
+
 
 ## Internals
 

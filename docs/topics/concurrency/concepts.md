@@ -422,6 +422,45 @@ Senior decision rules:
 - **VTs don't make CPU-bound work faster** — bound CPU parallelism to core count regardless of thread flavor.
 
 
+## 11. ThreadLocal lifecycle and context
+
+**Concept:** A `ThreadLocal` key selects a value owned by the current thread, not by the request.
+It provides isolation of bindings, not thread safety for mutable values shared through them.
+
+| Mechanism (OpenJDK 21) | Failure | Fix / trade-off |
+|---|---|---|
+| Each thread owns an open-addressed `ThreadLocalMap`; generated key hashes select slots, identity checks and linear probing resolve collisions | Assuming the ThreadLocal object contains one shared value | Treat initialization as per-thread; `withInitial` is lazy but expensive values multiply with threads |
+| Entries weakly reference keys but strongly reference values; stale entries are expunged opportunistically | Missing `remove`, idle-worker retention, or value → classloader → static-key retention | `try/finally` cleanup at owned request boundaries; restore prior bindings in nested scopes |
+| `get` initializes an absent binding; `set(null)` is still present; `remove` discards it | Assuming null and removal have identical reinitialization behavior | Keep lifecycle explicit; next `get` after removal initializes again |
+| `InheritableThreadLocal` copies bindings at child construction, normally sharing value references | Lazy/replacement pool workers inherit one request's stale identity | Snapshot minimal immutable context per task, install and restore around execution; queued snapshots still retain memory |
+
+**Example:** [Observable initialization/isolation](questions.md#q40), [inheritance and retention](questions.md#q41),
+[executor context wrapper](questions.md#q42), and [tenant incident](questions.md#q45).
+No GC timing or private reflective access is needed to demonstrate the lifecycle.
+
+**Trade-off:** Explicit parameters are clearer but invasive; scoped wrappers require complete boundary
+coverage. ScopedValue provides dynamic-scope binding (preview in Java 21, final in Java 25), not
+arbitrary executor propagation. See [virtual-thread context guidance](#9-virtual-threads-structured-concurrency-java-21)
+and the canonical [MDC propagation answer](../observability/questions.md#how-do-you-propagate-mdc-context-across-java-thread-pools).
+
+## 12. Parallel streams: workload fit
+
+**Concept / mechanism:** A parallel terminal operation splits a spliterator into fork/join tasks
+and combines partial results. Ordinary use shares the common pool; parallel does not mean isolated,
+bounded I/O execution or faster execution.
+
+| Workload / failure | Fix | Trade-off |
+|---|---|---|
+| Small/cheap or poorly splittable input: scheduling and merging dominate | Sequential stream; benchmark representative workloads | Less CPU parallelism, simpler timing |
+| Blocking I/O or nested parallelism: common-pool contention/starvation spills into other requests | Explicit executor, timeouts and bounded admission; virtual threads for suitable I/O | Executor/context lifecycle becomes explicit |
+| Ordered `limit`/`distinct`/`forEachOrdered`: coordination/buffering costs | Drop encounter order only when business semantics permit | Unordered results change the contract |
+| Caller holds a monitor while awaiting workers needing it: lock cycle | Release locks before the terminal operation; avoid shared side effects | Use associative reductions rather than synchronized accumulation |
+| Worker callbacks lose request MDC; stopwatch/println hides scheduling effects | Explicit context-aware tasks when required; JFR/pool metrics and representative benchmarks | More operational control, less declarative brevity |
+
+**Example / question:** [When to avoid parallel streams](questions.md#q43) verifies reduction and
+encounter-order results, not speedup. [Work-stealing mechanics](#5-forkjoinpool-work-stealing)
+explain scheduling; they do not guarantee compensation for arbitrary blocking.
+
 ## Internals
 
 ### 1. Intrinsic Monitors & Object Headers

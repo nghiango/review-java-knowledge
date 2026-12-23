@@ -4,6 +4,30 @@
 
 ## Documentation follow-up
 
+Added observability Q36 (Intermediate), a predict-the-log interaction showing missing MDC on a
+fresh worker, stale job IDs on a reused worker, and submit-time propagation with guaranteed
+cleanup. Its dedicated Logback example compiles on JDK 21 via
+`:modules:22-observability:compileExamples`; executing the main produced all four documented
+log lines, including the post-cleanup empty job ID. Strict MkDocs build also passed (existing
+informational notices remain). Full baseline, Docker, and track verification were not run for
+this focused addition.
+
+Added Spring Security intermediate interaction Q36 on request identity across async boundaries:
+ThreadLocal context loss, deliberately contaminated pool reuse, explicit delegating propagation,
+principal-argument trade-offs, inheritable-context hazards, and the custom TaskDecorator pattern.
+The dedicated Java 21 example compiled via `:modules:11-spring-security:compileExamples` and its
+main printed the documented null / previous-admin / alice / null outcomes. Full repository,
+integration, and track verification were not run for this focused addition.
+
+Added focused concurrency Q39–Q45: basic atomic check-then-act; intermediate ThreadLocal
+internals/retention, async context propagation, parallel-stream workload fit, and concurrent-map
+comparison; plus a symptom-first tenant-isolation scenario. Existing CAS, map-invariant,
+ThreadLocal/ScopedValue, async-loss, and observability MDC answers are cross-linked rather than
+replaced. Added two compact concept sections and extended the coverage map to 24 headings.
+All seven dedicated JDK-only examples compile on JDK 21 and were executed with output matching
+their result comments. Verification was scoped to `:modules:03-concurrency:compileExamples`
+and these example mains; no full build, integration tests, or strict docs build was run.
+
 Expanded Core Java streams with bounded versus unbounded stateful operations, sequential-state
 costs, incremental emission versus full buffering, infinite-stream termination traps, stage-order
 trade-offs, and ordered-parallel buffering caveats. Clarified that not every stateful stage is a

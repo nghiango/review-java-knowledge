@@ -72,6 +72,19 @@ Four levels of interview questions covering authentication, authorization, Secur
         ```java
         --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q06AuthenticationSchemesOverview.java"
         ```
+### What is the difference between hashing, encryption, and encoding?
+
+??? question "Reveal answer"
+    - **Encoding (Base64, hex, URL-encoding)**: Reversible by **anyone without a key**. It is a transport/interoperability format, never a security control — `Base64.decode` recovers the input instantly.
+    - **Hashing (SHA-256, bcrypt, Argon2)**: **One-way** — the digest cannot be reversed, only candidate inputs can be re-hashed and compared. Correct for password verification (use adaptive bcrypt/Argon2, not fast MD5/SHA-1) and for storing API-token digests.
+    - **Encryption (AES-GCM, RSA)**: **Reversible only with the key**. Correct for secrets at rest, TLS payloads, and anything you must read back later.
+
+    Common traps: "encrypting" passwords (a leaked key exposes every credential — hash them instead), using fast MD5/SHA-1 for password storage (GPU-cracked in seconds — see [Password Encoders](#how-does-delegatingpasswordencoder-work-and-why-is-plain-md5-or-sha-256-unsuitable-for-passwords)), storing secrets "safely" as Base64, and double-encoding bugs where a value is URL-encoded twice and the decoded form no longer matches a signature or lookup key.
+
+    ??? example "Example"
+        ```java
+        --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q31HashingVsEncryptionVsEncoding.java"
+        ```
 <!-- --8<-- [end:basic] -->
 
 <!-- --8<-- [start:intermediate] -->
@@ -187,6 +200,74 @@ Four levels of interview questions covering authentication, authorization, Secur
         ```java
         --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q25SessionFixationAndConcurrencyControl.java"
         ```
+### How do timing attacks work, and how do you prevent them in Java?
+
+??? question "Reveal answer"
+    `String.equals()` and `Arrays.equals()` return at the **first** mismatching byte, so comparison time grows with the length of the correctly-guessed prefix. An attacker who can measure response latency precisely enough — over many samples to average out noise — recovers a secret one byte at a time instead of brute-forcing the whole space. This is exactly what happened in the [timing-attack HMAC incident](#production-incident-timing-attack-on-hmac-signature-verification-allows-api-key-forgery).
+
+    Prevention:
+    - Compare secrets with `java.security.MessageDigest.isEqual(byte[], byte[])`, which XOR-folds every byte and never exits early.
+    - Apply it wherever attacker-supplied data meets a secret: HMAC signature verification, API-token comparison, webhook signatures, session token lookup.
+    - Keep authentication failures uniform: identical response bodies and comparable work for "user not found" vs "wrong password" (e.g. hash a dummy password) to prevent user-enumeration via response-time differences.
+
+    Limits to know: `MessageDigest.isEqual` still leaks the secret's **length** (fine for fixed-size HMACs), JIT warm-up can skew micro-benchmarks, and nanosecond deltas are buried under remote network jitter — which is why remote timing attacks need millions of requests, while local/shared-host side-channels are far more practical.
+
+    ??? example "Example"
+        ```java
+        --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q32TimingAttackConstantTimeComparison.java"
+        ```
+
+### How do you prevent replay attacks on signed requests and tokens?
+
+??? question "Reveal answer"
+    HTTPS prevents on-the-wire theft but says nothing about **re-sending** a legitimately captured request — the attacker can hold a valid signed request and present it twice.
+
+    Controls, layered:
+    - **Nonce / `jti` cache**: every signed request carries a unique ID; the server stores consumed IDs (Redis `SETNX` + TTL for multi-replica) and rejects duplicates. This is also how OAuth2 authorization codes work — the code is consumed on the first `/token` exchange.
+    - **Timestamp + clock-skew window**: reject requests older/newer than e.g. ±30s. Trade-off: a wider skew tolerates bad client clocks but widens the replay window; a timestamp alone can never deduplicate, which is why the nonce cache is still required.
+    - **Short `exp` on tokens**: bounds the window in which a stolen token is useful.
+    - **Sender-constraining (rare/advanced)**: a stolen `Authorization: Bearer` token can be replayed from anywhere — DPoP (RFC 9449) or OAuth mTLS binds the token to a private key only the real client holds, making captures useless.
+    - **Idempotency keys are the other direction**: they let a legitimate *retry* safely replay a payment/order request exactly once — replay *protection* blocks attackers, idempotency enables safe client retries. Do not confuse them.
+
+    ??? example "Example"
+        ```java
+        --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q33ReplayAttackPrevention.java"
+        ```
+### Inside a request you call an `@Async` method (or `CompletableFuture.supplyAsync`) that reads `SecurityContextHolder.getContext().getAuthentication()` — what does it see?
+
+Predict the result with the default holder strategy and an executor without security-context propagation:
+
+```java
+--8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q36AsyncSecurityContextInteraction.java:scenario"
+```
+
+??? question "Reveal answer"
+    `getAuthentication()` returns `null` on the fresh worker thread, even though the request thread is authenticated as `alice`.
+
+    **Internal mechanism:** The default `MODE_THREADLOCAL` binds the `SecurityContext` to the executing thread, not the request or future. An empty worker context is created on lookup; no authentication is copied. This applies when `@Async` actually crosses its proxy onto another thread, and to `supplyAsync` on an unwrapped executor (including its default common pool). Self-invocation that bypasses the async proxy is not this scenario.
+
+    **Failure interaction:** Dereferencing `.getName()` throws `NullPointerException`. More deceptively, null-tolerant code may silently treat the caller as anonymous: downstream authorization produces 403s or an audit row persists with a null principal. A worker does not automatically receive an `AnonymousAuthenticationToken` just because its authentication is absent.
+
+    **Rare, worse case:** If an earlier task installed authentication on a reused pool thread and forgot cleanup, this lookup can instead see that **stale user**, causing privilege misattribution. Ordinary thread reuse alone does not create authentication. See [Q22: ThreadLocal-context-leak incident](/topics/spring-security/questions.md#production-incident-anonymous-users-intermittently-observe-administrative-privileges-due-to-threadlocal-context-leakage-how-do-you-resolve-it) and [Q14: virtual-thread context propagation](/topics/spring-security/questions.md#how-do-you-safely-propagate-securitycontext-across-virtual-threads-and-asynchronous-executors).
+
+    **Fixes and trade-offs:**
+
+    - **Prefer passing only the explicitly needed principal ID/tenant as a method argument**, captured from the trusted request authentication, when the task needs identity for ownership/audit rather than Spring method security. This makes dependencies visible and avoids ambient context retention, but adds parameters and does not install an `Authentication` for `@PreAuthorize`. An ID is not proof of permission: authorize the operation and consider rechecking permissions for delayed work.
+    - Use `DelegatingSecurityContextExecutor` or `DelegatingSecurityContextRunnable` to capture context on submission, install it during execution, and clear/restore the worker's previous context in `finally`. For `@Async`, configure its actual executor, commonly with `DelegatingSecurityContextAsyncTaskExecutor`; for futures, pass the secured executor explicitly. Wrappers do not sanitize pre-existing leaks: they can restore an already-contaminated prior context. Do not mutate the captured context concurrently or retain it unnecessarily in long-lived queued work.
+    - A **custom `SecurityContextTaskDecorator`** implementing Spring's `TaskDecorator` can wrap tasks with `DelegatingSecurityContextRunnable` and be attached via `ThreadPoolTaskExecutor.setTaskDecorator`. That name describes an application-defined decorator on this Spring Security 6 baseline, not a built-in class. It only covers tasks submitted through that executor, not the common pool.
+    - `SecurityContextHolder.setStrategyName(SecurityContextHolder.MODE_INHERITABLETHREADLOCAL)` enables inheritance when a child thread is **created**, not when a task is submitted. Pre-created workers inherit nothing; lazily created/reused workers may retain the first creator's context for later users. It is therefore dangerous with pools, not a safe per-task propagation fix or a per-request strategy toggle.
+
+    Reactive/WebFlux uses `ReactiveSecurityContextHolder` backed by Reactor Context, a different mechanism; ThreadLocal fixes do not apply.
+
+    See [context storage and async cleanup](/topics/spring-security/concepts.md#async-propagation-and-cleanup).
+
+    ??? example "Example"
+        A single-thread pool makes reuse deterministic: fresh lookup, deliberately uncleared previous user, then explicit propagation and a post-wrapper cleanup check.
+
+        ```java
+        --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q36AsyncSecurityContextInteraction.java"
+        ```
+
 <!-- --8<-- [end:intermediate] -->
 
 <!-- --8<-- [start:senior] -->
@@ -336,6 +417,50 @@ Four levels of interview questions covering authentication, authorization, Secur
 
         ```java
         --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q28MtlsX509CertificateAuthentication.java"
+        ```
+### How do you securely store and validate API tokens / API keys?
+
+??? question "Reveal answer"
+
+    **Short Answer:** Never store plaintext — store a SHA-256 (or HMAC) digest of the secret and look it up via a non-secret `keyId` prefix (`keyId.secret` format). Verify the presented secret's digest with `MessageDigest.isEqual`, enforce expiry/scopes, and rotate by issuing a new keyId and deleting the old row.
+
+    **Deep Explanation:** API keys are high-entropy random strings (256 bits), not human passwords — so adaptive salted hashing (bcrypt) is the wrong tool: a 256-bit random secret cannot be dictionary-attacked, bcrypt's ~100 ms cost just slows every request, and its per-hash random salt makes the digest non-deterministic so it cannot be indexed for O(1) lookup. Deterministic SHA-256 over a high-entropy secret is both safe at rest and directly indexable.
+
+    **Lookup pattern:** `token = key_1Ab2.secret`. The `keyId` is safe to log and index; the server fetches the row by `keyId`, re-hashes the presented secret, and compares digests in constant time. `scope` and `expiresAt` columns give least-privilege and automatic expiry; rotation = new keyId, grace period, revoke old row.
+
+    **Common Mistake — the leak that hashing cannot fix (rare but real):** API keys passed as `?api_key=` query parameters land verbatim in load-balancer and app access logs, browser history, and `Referer` headers. Secrets must travel in the `Authorization` header. Also never log the raw token — log the `keyId` only. GitHub/Stripe-style scanning exists because committed plaintext keys are instantly exploitable.
+
+    **vs OAuth2 bearer tokens:** API keys are long-lived shared secrets you issue and store yourself; JWT access tokens are short-lived, self-verifying, and carry claims — see [OAuth2 Resource Server](#what-is-the-role-of-an-oauth2-resource-server-versus-authorization-server). Prefer OAuth2 tokens for user-delegated access; API keys for simple service-to-service auth — and sender-constrain or rate-limit either way since a leaked bearer replays freely (see [replay attacks](#how-do-you-prevent-replay-attacks-on-signed-requests-and-tokens)).
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q34ApiTokenStorageAndValidation.java"
+        ```
+
+### JWT validation beyond the signature — which rare bypasses survive a "correct" verifier?
+
+??? question "Reveal answer"
+
+    **Short Answer:** Signature verification alone is not enough. Attackers exploit the *metadata around* verification: algorithm confusion, hostile `kid`/`jku`/`x5u` headers, weak `aud`/`iss` checks, clock skew, token-type confusion, stale JWKS caches, and even `zip` bombs.
+
+    **Deep Explanation — the bypasses:**
+
+    - **RS256 → HS256 algorithm confusion:** if the verifier picks the algorithm from the attacker-controlled `alg` header, an attacker re-signs the token with HMAC using the **public** RSA key (published in JWKS!) as the HMAC secret. The verifier computes HMAC over it and accepts a forged `ROLE_ADMIN` token. Fix: pin the expected algorithm server-side and reject mismatches *before* verifying. (The [alg:none incident](#production-incident-attacker-bypasses-authentication-by-submitting-unsigned-jwt-with-alg-none-how-do-you-fix-it) is the same family — trusting header-declared `alg`.)
+    - **`kid` header injection:** `kid` is attacker-controlled input. Libraries that resolve it as a file path (`../../etc/passwd`), SQL fragment, or URL allow reading arbitrary files as the signing key or pointing to an attacker-hosted key. Fix: `kid` must match a fixed allowlist of known key IDs only.
+    - **`jku`/`x5u` URL fetching:** headers that name a JWKS/certificate URL. Fetching them means SSRF + attacker-supplied keys. Fix: never fetch — keys come from configured issuer URIs only.
+    - **Weak `aud`/`iss`:** a token minted for service A replayed at service B, or a token from a lookalike issuer, passes signature validation. Fix: require exact `iss` and `aud` for *this* API.
+    - **`exp`/`nbf` clock skew:** a permissive skew extends how long a stolen token works; `nbf` in the future must be rejected.
+    - **Token-type confusion:** an OIDC `id_token` (audience = the client app) accepted as an access token at a resource server, or a refresh token used as an access token.
+    - **JWKS cache staleness:** after rotation, a stale cache rejects valid tokens (outage) or — worse if `kid` reuse is allowed — accepts keys the issuer retired. See [JWKS rotation](#how-does-jwks-json-web-key-set-key-rotation-work-in-production-oauth2-resource-servers).
+    - **`zip` header bombs:** a gzip-compressed JWE/JWT expands in memory; unbounded decompression is a DoS.
+
+    **What Spring's resource server already does for you** (`oauth2ResourceServer().jwt()`): signature verification via `NimbusJwtDecoder`, `exp`/`nbf` validation with configurable clock skew, `iss` validation, pinned algorithm from the JWKS metadata. **What you must still check yourself:** `aud` against this API's audience (via `OAuth2TokenValidator<Jwt>`), token type (`typ`/`azp`), `kid` allowlist if you resolve keys manually, JWKS cache TTL after rotation, and never honoring `jku`/`x5u`/`zip`. See [JWT anatomy and basic validation](#what-is-the-anatomy-of-a-jwt-and-what-critical-validations-must-be-performed).
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/11-spring-security/src/examples/java/lab/springsecurity/questions/Q35JwtValidationBypassMechanics.java"
         ```
 <!-- --8<-- [end:senior] -->
 

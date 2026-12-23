@@ -4,9 +4,9 @@ Four levels of interview questions covering memory consistency, synchronization 
 
 ## Concept coverage map
 
-All **22 mapped substantive concept headings** are now **Covered** at interview level.
-Eight focused additions ([Q31](#q31)–[Q38](#q38)) fill mechanism gaps and strengthen operational
-reasoning. Related headings may share a question; this does not certify every API overload or
+All **24 mapped substantive concept headings** are now **Covered** at interview level.
+Focused additions ([Q31](#q31)–[Q46](#q46)) fill mechanism gaps and strengthen operational
+reasoning, including thread-local lifecycle, context propagation, and parallel-stream workload fit. Related headings may share a question; this does not certify every API overload or
 personal study progress. Structural headings inherit their topic's mapping.
 
 **Covered** = a focused question addresses the concept; **Partial** = only a broad answer,
@@ -19,28 +19,30 @@ hardware/scheduler internals are explained with explicit limits, not claimed as 
 
     | Concept subsection | Before | Current status | Question to study now |
     |---|---|---|---|
-    | [Processes vs Threads](concepts.md#1-processes-vs-threads) | Covered | Covered | [Process/thread isolation](#what-is-the-difference-between-a-process-and-a-thread-in-java) |
-    | [Core Concurrency Hazards](concepts.md#2-core-concurrency-hazards) | Covered | Covered | [Race/data-race/atomicity](#what-is-the-difference-between-a-race-condition-a-data-race-and-an-atomicity-violation) |
-    | [JMM & Happens-Before](concepts.md#3-java-memory-model-jmm-happens-before) | Covered | Covered | [Happens-before rules](#what-is-the-java-memory-model-jmm-happens-before-relationship-and-what-are-its-primary-rules) |
-    | [Synchronization & Lock-Free Primitives](concepts.md#4-synchronization-lock-free-primitives) | Covered | Covered | [Atomics/ABA](#how-do-atomic-variables-and-compare-and-swap-cas-work-and-how-is-the-aba-problem-prevented), [optimistic reads](#how-does-stampedlock-improve-read-performance-over-reentrantreadwritelock), [condition protocol](#q34) |
-    | [Deadlock, Livelock & Starvation](concepts.md#5-deadlock-livelock-starvation) | Partial | Covered | [Liveness diagnosis and bounded outcomes](#q35) |
-    | [Deadlock — problem and fix](concepts.md#deadlock-problem-and-fix) | Covered | Covered | [Coffman conditions](#what-are-the-four-coffman-conditions-for-deadlock-and-how-are-they-prevented) |
-    | [Livelock — problem and fix](concepts.md#livelock-problem-and-fix) | Partial | Covered | [Retry symmetry and progress](#q35) |
-    | [Starvation — problem and fix](concepts.md#starvation-problem-and-fix) | Partial | Covered | [Fairness versus scheduling](#q35) |
-    | [Coordination Utilities](concepts.md#6-coordination-utilities) | Partial | Covered | [Barrier/phaser/exchanger lifecycle](#q31) and [resource permits](#q36) |
-    | [Thread Pools & Executors](concepts.md#7-thread-pools-executors) | Covered | Covered | [Executor parameters/rejection](#what-are-the-core-parameters-of-threadpoolexecutor-and-how-do-its-4-rejection-policies-work), [admission](#q36) |
-    | [Rejection Policies](concepts.md#rejection-policies) | Covered | Covered | [Four policies](#what-are-the-core-parameters-of-threadpoolexecutor-and-how-do-its-4-rejection-policies-work) and [saturation](#q32) |
-    | [BlockingQueue flavors](concepts.md#blockingqueue-flavors-the-queue-choice-changes-pool-semantics) | Missing | Covered | [Queue/pool interaction](#q32) |
-    | [Asynchronous Pipelines](concepts.md#8-asynchronous-pipelines-with-completablefuture) | Covered | Covered | [Composition](#how-do-thenapply-thencompose-and-thencombine-differ-in-completablefuture) and [failure/deadline policy](#q33) |
-    | [Error handling](concepts.md#error-handling-required-by-curriculum-frequently-forgotten) | Partial | Covered | [Recovery versus observation](#q33) |
-    | [Virtual Threads & Structured Concurrency](concepts.md#9-virtual-threads-structured-concurrency-java-21) | Covered | Covered | [Virtual execution/pinning](#how-do-java-21-virtual-threads-work-and-what-causes-carrier-thread-pinning), [structured ownership](#what-is-structured-concurrency-and-how-does-it-prevent-thread-leaks-during-subtask-failure), [admission](#q36) |
-    | [Bounded vs Unbounded Concurrency](concepts.md#10-bounded-vs-unbounded-concurrency-senior-view) | Partial | Covered | [Finite admission versus active-call permits](#q36) |
-    | [Intrinsic Monitors & Object Headers](concepts.md#1-intrinsic-monitors-object-headers) | Partial | Covered | [Monitor ownership and implementation limits](#q38) |
-    | [AQS Architecture](concepts.md#2-abstractqueuedsynchronizer-aqs-architecture) | Missing | Covered | [State, condition queues, and parking](#q34) |
-    | [Lock-Free CAS & Hardware Primitives](concepts.md#3-lock-free-cas-hardware-primitives) | Covered | Covered | [CAS/ABA](#how-do-atomic-variables-and-compare-and-swap-cas-work-and-how-is-the-aba-problem-prevented) and [contention versus false sharing](#why-does-longadder-outperform-atomiclong-under-high-write-contention-across-multiple-cpu-sockets) |
-    | [ConcurrentHashMap Internals](concepts.md#4-concurrenthashmap-internals) | Covered | Covered | [Map internals](#how-is-concurrenthashmap-implemented-internally-in-modern-java) and [per-key consistency](#q37) |
-    | [ForkJoinPool & Work-Stealing](concepts.md#5-forkjoinpool-work-stealing) | Covered | Covered | [Work-stealing versus executor queues](#how-does-forkjoinpool-work-stealing-differ-from-standard-threadpoolexecutor-task-scheduling) |
-    | [VT Scheduler & Continuations](concepts.md#6-java-21-virtual-thread-scheduler-continuation-mechanism) | Covered | Covered | [Carriers and unmounting](#how-do-java-21-virtual-threads-work-and-what-causes-carrier-thread-pinning) and [resource limits](#q36) |
+    | [Processes vs Threads](/topics/concurrency/concepts.md#1-processes-vs-threads) | Covered | Covered | [Process/thread isolation](#what-is-the-difference-between-a-process-and-a-thread-in-java) |
+    | [Core Concurrency Hazards](/topics/concurrency/concepts.md#2-core-concurrency-hazards) | Covered | Covered | [Race/data-race/atomicity](#what-is-the-difference-between-a-race-condition-a-data-race-and-an-atomicity-violation) |
+    | [JMM & Happens-Before](/topics/concurrency/concepts.md#3-java-memory-model-jmm-happens-before) | Covered | Covered | [Happens-before rules](#what-is-the-java-memory-model-jmm-happens-before-relationship-and-what-are-its-primary-rules) |
+    | [Synchronization & Lock-Free Primitives](/topics/concurrency/concepts.md#4-synchronization-lock-free-primitives) | Covered | Covered | [Atomics/ABA](#how-do-atomic-variables-and-compare-and-swap-cas-work-and-how-is-the-aba-problem-prevented), [optimistic reads](#how-does-stampedlock-improve-read-performance-over-reentrantreadwritelock), [condition protocol](#q34) |
+    | [Deadlock, Livelock & Starvation](/topics/concurrency/concepts.md#5-deadlock-livelock-starvation) | Partial | Covered | [Liveness diagnosis and bounded outcomes](#q35) |
+    | [Deadlock — problem and fix](/topics/concurrency/concepts.md#deadlock-problem-and-fix) | Covered | Covered | [Coffman conditions](#what-are-the-four-coffman-conditions-for-deadlock-and-how-are-they-prevented) |
+    | [Livelock — problem and fix](/topics/concurrency/concepts.md#livelock-problem-and-fix) | Partial | Covered | [Retry symmetry and progress](#q35) |
+    | [Starvation — problem and fix](/topics/concurrency/concepts.md#starvation-problem-and-fix) | Partial | Covered | [Fairness versus scheduling](#q35) |
+    | [Coordination Utilities](/topics/concurrency/concepts.md#6-coordination-utilities) | Partial | Covered | [Barrier/phaser/exchanger lifecycle](#q31) and [resource permits](#q36) |
+    | [Thread Pools & Executors](/topics/concurrency/concepts.md#7-thread-pools-executors) | Covered | Covered | [Executor parameters/rejection](#what-are-the-core-parameters-of-threadpoolexecutor-and-how-do-its-4-rejection-policies-work), [admission](#q36) |
+    | [Rejection Policies](/topics/concurrency/concepts.md#rejection-policies) | Covered | Covered | [Four policies](#what-are-the-core-parameters-of-threadpoolexecutor-and-how-do-its-4-rejection-policies-work) and [saturation](#q32) |
+    | [BlockingQueue flavors](/topics/concurrency/concepts.md#blockingqueue-flavors-the-queue-choice-changes-pool-semantics) | Missing | Covered | [Queue/pool interaction](#q32) |
+    | [Asynchronous Pipelines](/topics/concurrency/concepts.md#8-asynchronous-pipelines-with-completablefuture) | Covered | Covered | [Composition](#how-do-thenapply-thencompose-and-thencombine-differ-in-completablefuture) and [failure/deadline policy](#q33) |
+    | [Error handling](/topics/concurrency/concepts.md#error-handling-required-by-curriculum-frequently-forgotten) | Partial | Covered | [Recovery versus observation](#q33) |
+    | [Virtual Threads & Structured Concurrency](/topics/concurrency/concepts.md#9-virtual-threads-structured-concurrency-java-21) | Covered | Covered | [Virtual execution/pinning](#how-do-java-21-virtual-threads-work-and-what-causes-carrier-thread-pinning), [structured ownership](#what-is-structured-concurrency-and-how-does-it-prevent-thread-leaks-during-subtask-failure), [admission](#q36) |
+    | [Bounded vs Unbounded Concurrency](/topics/concurrency/concepts.md#10-bounded-vs-unbounded-concurrency-senior-view) | Partial | Covered | [Finite admission versus active-call permits](#q36) |
+    | [Intrinsic Monitors & Object Headers](/topics/concurrency/concepts.md#1-intrinsic-monitors-object-headers) | Partial | Covered | [Monitor ownership and implementation limits](#q38) |
+    | [AQS Architecture](/topics/concurrency/concepts.md#2-abstractqueuedsynchronizer-aqs-architecture) | Missing | Covered | [State, condition queues, and parking](#q34) |
+    | [Lock-Free CAS & Hardware Primitives](/topics/concurrency/concepts.md#3-lock-free-cas-hardware-primitives) | Covered | Covered | [CAS/ABA](#how-do-atomic-variables-and-compare-and-swap-cas-work-and-how-is-the-aba-problem-prevented) and [contention versus false sharing](#why-does-longadder-outperform-atomiclong-under-high-write-contention-across-multiple-cpu-sockets) |
+    | [ConcurrentHashMap Internals](/topics/concurrency/concepts.md#4-concurrenthashmap-internals) | Covered | Covered | [Map internals](#how-is-concurrenthashmap-implemented-internally-in-modern-java) and [per-key consistency](#q37) |
+    | [ForkJoinPool & Work-Stealing](/topics/concurrency/concepts.md#5-forkjoinpool-work-stealing) | Covered | Covered | [Work-stealing versus executor queues](#how-does-forkjoinpool-work-stealing-differ-from-standard-threadpoolexecutor-task-scheduling) |
+    | [VT Scheduler & Continuations](/topics/concurrency/concepts.md#6-java-21-virtual-thread-scheduler-continuation-mechanism) | Covered | Covered | [Carriers and unmounting](#how-do-java-21-virtual-threads-work-and-what-causes-carrier-thread-pinning) and [resource limits](#q36) |
+    | [ThreadLocal lifecycle and context](/topics/concurrency/concepts.md#11-threadlocal-lifecycle-and-context) | Partial | Covered | [Internals](#q40), [retention](#q41), [propagation](#q42), [tenant isolation](#q45), [pool visibility](#q46) |
+    | [Parallel streams: workload fit](/topics/concurrency/concepts.md#12-parallel-streams-workload-fit) | Missing | Covered | [When to avoid parallel streams](#q43) |
 
 <!-- --8<-- [start:basic] -->
 ## Basic
@@ -143,6 +145,22 @@ hardware/scheduler internals are explained with explicit limits, not claimed as 
         ```java
         --8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/questions/Q08RunnableCallableFutureExample.java"
         ```
+
+### How do you make a concurrent check-then-act operation atomic? { #q39 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Protect the whole invariant with one shared `synchronized` monitor or lock, not separate checks and writes.
+    For one atomic state use [CAS (Q10)](#how-do-atomic-variables-and-compare-and-swap-cas-work-and-how-is-the-aba-problem-prevented); for one map key use `compute`, `merge`, or `putIfAbsent` ([Q37](#q37)).
+    **Common Mistake:** `volatile` or individually thread-safe methods do not compose into a transaction; multiple keys need a shared protocol.
+    **Concept:** [Atomicity](/topics/concurrency/concepts.md#2-core-concurrency-hazards).
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/questions/Q39AtomicCheckThenActExample.java"
+        ```
+
 <!-- --8<-- [end:basic] -->
 
 <!-- --8<-- [start:intermediate] -->
@@ -551,6 +569,138 @@ hardware/scheduler internals are explained with explicit limits, not claimed as 
     **Links:** [Monitor internals](/topics/concurrency/concepts.md#1-intrinsic-monitors-object-headers) ·
     [Condition protocol](#q34) · [Lock-order fix](/topics/concurrency/solutions.md#deadlock-free-account-transfer).
 
+### How does ThreadLocal work internally, from hashing to set, get, and remove? { #q40 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** A `ThreadLocal` is a key; each accessing thread owns its own `ThreadLocalMap`, so the same key selects different values in different threads.
+
+    **Internal Mechanism:** In OpenJDK 21, entries have weak-reference keys and strong values in a power-of-two, open-addressed table. Each key receives a generated `threadLocalHashCode` (successive values add `0x61c88647`), not the user's value hash; indexing masks it with `length - 1`, then probes linearly using key identity. `set` inserts/replaces; `get` probes and initializes an absent entry; `remove` clears the key and expunges the entry, repairing the probe run. These are implementation details, not a public map API.
+
+    **Rare/Edge Cases:** `initialValue()` defaults to null; `withInitial(supplier)` invokes the supplier lazily per thread, not once per key. Both may allocate expensive per-thread objects; `remove` makes the next `get` initialize again, while `set(null)` keeps a present null mapping. Stale-key cleanup is opportunistic: missed lookups, insertion scans (`cleanSomeSlots`), and rehash/`expungeStaleEntries` paths do not constitute a background sweeper or a full scan on every `get`.
+
+    **Common Mistake:** Assuming weak keys imply weak values or timely reclamation. See [retention mechanics](#q41) and the existing [ThreadLocal/ScopedValue comparison](#why-are-threadlocal-variables-hazardous-with-virtual-threads-and-thread-pools-and-how-does-scopedvalue-address-this).
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/questions/Q40ThreadLocalInternalsExample.java"
+        ```
+
+    **Links:** [Thread-local lifecycle](/topics/concurrency/concepts.md#11-threadlocal-lifecycle-and-context).
+
+### Why can ThreadLocal retain memory in a thread pool even though its keys are weak? { #q41 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** A live pool worker retains its map and each entry's strong value until explicit removal, opportunistic stale-entry cleanup, or thread termination. Request completion alone changes none of these lifetimes.
+
+    **Internal Mechanism:** Distinguish a still-live key with a forgotten `remove()` from a collected key whose entry now has a null referent. The latter is a stale entry, but GC clears only the weak key, not its strong value; an idle worker or a hot direct-hit lookup may retain it indefinitely. Always scope installation with `try/finally`; remove at an owned request boundary, or restore a previous value for a nested scope.
+
+    **Rare/Edge Cases:** `InheritableThreadLocal` copies bindings when a child thread is constructed, not on task submission; the default `childValue` shares the value reference. A lazily created/replacement worker can therefore inherit a request's context and retain it after the parent removes its own binding. A value can also keep the key reachable indirectly: application value → application class/classloader → static key (or directly reference the key), preventing even weak-key clearing. A value referencing the key's class is relevant when that loader retains the class holding the static key; class reference alone is not universal proof of a cycle.
+
+    **Common Mistake:** Trying `System.gc()`, increasing heap, or switching to inheritable context instead of fixing ownership. Heap-dump paths from live worker → map → entry → value distinguish retention from ordinary allocation. General virtual-thread trade-offs are covered [here](#why-are-threadlocal-variables-hazardous-with-virtual-threads-and-thread-pools-and-how-does-scopedvalue-address-this); [Q45](#q45) applies the mechanism to tenant isolation.
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/questions/Q41ThreadLocalRetentionExample.java"
+        ```
+
+    **Links:** [Lifecycle and cleanup](/topics/concurrency/concepts.md#11-threadlocal-lifecycle-and-context). The example demonstrates inheritance/cleanup deterministically, not GC timing.
+
+### How do you propagate MDC or request context with @Async and CompletableFuture? { #q42 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Snapshot a minimal immutable context at the submitting boundary, install it for task execution, and restore the worker's previous context in `finally`.
+
+    **Internal Mechanism:** Configure a `TaskDecorator` on the `ThreadPoolTaskExecutor` actually selected by `@Async`, or wrap an `Executor` so each `execute` captures and decorates its runnable. For `supplyAsync`, carry the captured context inside the supplier or pass the decorated executor explicitly. MDC uses `getCopyOfContextMap`, `setContextMap`, and `clear` for an absent snapshot; copying MDC is not equivalent to propagating an active span or authorization. The canonical [observability MDC question(/topics/observability/questions.md#how-do-you-propagate-mdc-context-across-java-thread-pools) covers logging APIs; [Q30's production scenario](#production-incident-mdc-trace-context-and-securitycontext-silently-lost-across-completablefuture-pipeline-stages) covers lost context.
+
+    **Rare/Edge Cases:** Restore rather than blindly clear for nested tasks and `CallerRunsPolicy`. An empty snapshot must hide an old worker value during the task. Each async boundary needs coverage; non-async continuations can run on the registering/completing thread. Decorating an executor captures that thread's context at submission, which may not be the original request context for a later stage: explicitly carry the original snapshot when required. Do not retain servlet requests or mutable context maps in queued closures.
+
+    **Common Mistake:** Using `InheritableThreadLocal`, decorating a different executor than `@Async` uses, or expecting default `supplyAsync` common-pool tasks to see request state. Security context needs a supported security-aware wrapper and authorization checks, not trust in MDC. The JDK-only example models snapshot/install/restore without adding SLF4J.
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/questions/Q42AsyncContextExecutorExample.java"
+        ```
+
+    **Links:** [Context ownership](/topics/concurrency/concepts.md#11-threadlocal-lifecycle-and-context).
+
+### When should you avoid parallel streams? { #q43 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Avoid them for blocking I/O, small or poorly splittable datasets, nested parallelism, and workloads requiring explicit admission, executor isolation, or request-context propagation.
+
+    **Internal Mechanism:** Parallel stream evaluation partitions spliterator work into fork/join tasks; ordinary use shares common-pool capacity with other work, including default async futures. Blocking calls can starve unrelated work; work-stealing cannot turn I/O waits into available CPU. Splitting, merging and ordered operations (`forEachOrdered`, ordered `limit`/`distinct`) can cost more than useful computation. Prefer a sequential stream for cheap work, or an explicit bounded executor / admission-controlled virtual threads for I/O.
+
+    **Rare/Edge Cases:** A caller holding a monitor while waiting for a parallel terminal operation can deadlock if worker lambdas need that same monitor. Nested parallel streams compete for the same resources rather than multiplying CPU capacity. Running within a custom ForkJoinPool is implementation-sensitive isolation, not a Stream executor-selection API. Parallel stream callbacks may run on the caller as well as workers: ThreadLocal/MDC presence is not reliable. Terminal-operation timing includes scheduling/merge costs; use representative benchmarks plus JFR/pool telemetry, not println or one stopwatch run.
+
+    **Common Mistake:** Assuming `parallel()` guarantees speedup or encounter-ordered side effects. Keep lambdas non-interfering; use associative reductions instead of synchronized shared accumulation. The example verifies result and encounter-order contracts only; it proves no speedup or starvation.
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/questions/Q43ParallelStreamTradeoffsExample.java"
+        ```
+
+    **Links:** [Parallel-stream decision table](/topics/concurrency/concepts.md#12-parallel-streams-workload-fit) · [Work stealing](/topics/concurrency/concepts.md#5-forkjoinpool-work-stealing) · [Pool starvation scenario](#production-incident-single-pool-task-delegation-causes-thread-pool-starvation-deadlock).
+
+### How does ConcurrentHashMap differ from Collections.synchronizedMap()? { #q44 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** `synchronizedMap` serializes map operations on one wrapper monitor; `ConcurrentHashMap` allows concurrent reads and fine-grained updates, with atomic per-key operations but no automatic multi-key transaction.
+
+    **Internal Mechanism:** Modern OpenJDK CHM uses CAS for some updates, bin-level coordination for collisions, and cooperative resizing, not the old fixed Segment/striped-lock design. See [Q15 internals](#how-is-concurrenthashmap-implemented-internally-in-modern-java) rather than inferring every operation is lock-free. CHM iterators are weakly consistent (no `ConcurrentModificationException`, no snapshot guarantee); synchronized-map traversal must synchronize externally on the returned map, not its view, and all users must respect that wrapper.
+
+    **Rare/Edge Cases:** CHM forbids null keys and values, making null unambiguously absent. A synchronized wrapper preserves its backing map's null policy (`HashMap` permits null; not every backing map does). Its delegated `compute`/`merge` run under the global lock; a separate `containsKey`/`put` pair still needs one enclosing lock. CHM `compute`/`merge` are atomic per key; callbacks must be short, avoid recursive mutation, and returning null can remove/omit a mapping. Neither protects mutable objects stored as values; [Q37](#q37) covers compound invariants.
+
+    **Common Mistake:** Relying on a fail-fast iterator for correctness, synchronizing on CHM and expecting its internal operations to honor that monitor, or calling a synchronized map's iterator without the outer lock. A synchronized map can be adequate for low contention and a simple shared-lock protocol; CHM favors scalable independent-key access.
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/questions/Q44ConcurrentMapComparisonExample.java"
+        ```
+
+    **Links:** [Concurrent map mechanics](/topics/concurrency/concepts.md#4-concurrenthashmap-internals) · [Basic atomicity choice](#q39).
+
+### A task sets a `ThreadLocal` on the submitting thread and reads it inside a pooled `ExecutorService` task — what does the worker see? { #q46 }
+
+Predict the output (a warm single-thread pool — the worker thread already exists):
+
+```java
+--8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/questions/Q46ThreadLocalPoolVisibilityExample.java:predict"
+```
+
+??? question "Reveal answer"
+    The worker prints `null` — or worse, a **stale value** left behind by a previous task on a reused pooled thread.
+
+    **Mechanism:** each thread owns its own `ThreadLocalMap` ([Q40](#q40)); `submit` places a `Runnable` on a queue — nothing copies the caller's bindings. On a fresh worker `get()` returns `null`. On a reused worker it returns whatever an earlier task forgot to `remove()`: silent wrong-tenant data that looks plausible, which is the worse failure than an obvious `null` ([Q41](#q41), [Q45](#q45)). Removing the binding on the submitting thread afterwards does not clean the worker's map.
+
+    **Full matrix:**
+
+    | Mechanism | What the worker sees |
+    |---|---|
+    | `ThreadLocal` + `submit` | `null` on a fresh worker; the previous task's **stale** value on a reused one |
+    | `InheritableThreadLocal` | The binding captured at **thread construction**, not at submit time — a pre-started pool worker sees `null`, a lazily created one sees a creation-time snapshot, and neither ever observes later parent updates |
+    | `ScopedValue` (Java 21) | Nothing — the binding exists only inside `ScopedValue.where(...)` on the bound thread; pool tasks outside that scope see it unbound and cannot leak or mutate it (immutable rebinding via `ScopedValue.where`) |
+    | Capture/restore wrapper | The submit-time snapshot, installed on the worker and restored/`remove()`d in `finally` |
+
+    **Fix / Common Mistake:** snapshot on the submitting thread, install inside the task, and restore the previous binding (or `remove()`) in `try/finally`; a `TaskDecorator` or wrapped executor applies this systematically ([Q42](#q42)). Capturing inside the task is too late; propagating without cleanup poisons the next task. Do not reach for `InheritableThreadLocal` — pool workers are created before (or reused long after) the request that set the value.
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/questions/Q46ThreadLocalPoolVisibilityExample.java"
+        ```
+
+    **Links:** [Thread-local lifecycle and context](/topics/concurrency/concepts.md#11-threadlocal-lifecycle-and-context).
+
 <!-- --8<-- [end:intermediate] -->
 
 <!-- --8<-- [start:senior] -->
@@ -789,6 +939,32 @@ hardware/scheduler internals are explained with explicit limits, not claimed as 
         --8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/questions/Q30AsyncContextPropagationScenarioExample.java"
         ```
 
+### Production incident: after an authentication error, unrelated users intermittently receive another tenant's invoice; retries often succeed. How do you investigate and contain it? { #q45 }
+
+??? question "Reveal answer"
+
+    **Short Answer:** Treat this as a tenant-isolation security incident. Contain the affected path, preserve sanitized evidence, and fail closed when verified request identity is absent. A reused servlet worker carrying the previous request's ThreadLocal tenant is a concrete hypothesis, not a conclusion from symptoms alone.
+
+    **Deep Explanation:** Correlate request IDs, authenticated principal, authorized tenant, selected data partition, and worker identity without logging secrets. Reproduce on a single-worker executor: process tenant A, trigger the exceptional/early-return path, then process B or an unauthenticated request. Compare with cache-key, session, and database row-security hypotheses. The existing [context practice question](/topics/concurrency/questions.md#how-do-threadlocal-and-mdc-leak-across-requests-or-disappear-across-async-work) introduces the general failure; this scenario drills into exceptional lifetimes and retention.
+
+    **Internal Mechanism:** A servlet worker outlives the request. Missing cleanup leaves a live key/value available to subsequent requests; a fallback to the existing value turns retention into data exposure. With a collected key, a stale entry still strongly retains its value until opportunistic expunging ([Q40](#q40), [Q41](#q41)); a stale null-key entry alone is not returned by a new, distinct ThreadLocal key. A value that directly references its key, or reaches an application classloader retaining a static key, can keep the weak referent alive and obstruct redeployment cleanup.
+
+    **Example:** The dedicated example checks safe binding, exception cleanup, tenant-switch restoration, and a rejected request with no identity on the same worker; it deliberately does not add a broken servlet implementation outside `broken-examples`.
+
+    ??? example "Example"
+
+        ```java
+        --8<-- "modules/03-concurrency/src/examples/java/lab/concurrency/questions/Q45TenantContextIsolationScenarioExample.java"
+        ```
+
+    **Common Mistake:** Clearing only on the successful path, treating MDC as authorization, trusting a client tenant header without checking principal membership, or merely restarting workers. `InheritableThreadLocal` is not propagation: new/lazily expanded/replacement pool threads may copy stale values at construction, and parent removal does not clear their bindings. Existing workers do not get fresh task context.
+
+    **Production Consideration:** Bind only an immutable, authorized context in the outer filter boundary and remove it in `finally`, including error paths; nested trusted scopes restore their prior binding. Servlet async redispatch/offload needs an explicit boundary policy and [task propagation](#q42); never share a mutable request/security object. Reject absent identity and enforce tenant predicates/row-level authorization independently of context storage. Regression-test exceptions, early returns, redispatch, worker reuse, and async execution; inspect sanitized heap paths for retained values. Virtual threads avoid cross-request reuse when created per request but can multiply per-thread maps, initialized caches, and inherited map copies at high concurrency; inherited values are normally references, not deep copies. Bound admission and keep context small.
+
+    **Follow-up Questions:** Would TransmittableThreadLocal help? It is a third-party capture/replay/restore mechanism requiring correctly instrumented executors, not an authorization or cleanup cure; assess stale snapshots, mutable references, and queue retention before adopting (no dependency added here). Would ScopedValue help? Immutable scoped bindings automatically unbind and can propagate through supported structured-child scopes, but do not automatically cross arbitrary executors or servlet callbacks. It is preview in Java 21 and final in Java 25; this baseline example uses only stable JDK 21 APIs. What happens during hot redeploy, pool expansion, nested impersonation, or a canceled queued task retaining its snapshot?
+
+    **Links:** [Context lifecycle](/topics/concurrency/concepts.md#11-threadlocal-lifecycle-and-context) · [Virtual-thread context trade-offs](#why-are-threadlocal-variables-hazardous-with-virtual-threads-and-thread-pools-and-how-does-scopedvalue-address-this) · [Async-loss scenario Q30](#production-incident-mdc-trace-context-and-securitycontext-silently-lost-across-completablefuture-pipeline-stages).
+
 <!-- --8<-- [end:scenarios] -->
 
 ## Practice Q&A
@@ -821,6 +997,24 @@ Canonical: [JMM rules](#what-is-the-java-memory-model-jmm-happens-before-relatio
     - **Trade-off:** immutable values reduce synchronization; mutable graphs require a documented ownership protocol.
     - **Follow-up:** Why is double-checked locking invalid without volatile?
     - **Takeaway:** Explain the publication path, not just the field modifier.
+
+### What is printed when a thread is started right before `println("Done")`?
+
+```java
+Thread t = new Thread(() -> System.out.println("Running"));
+t.start();
+System.out.println("Done");
+```
+
+Canonical: [Thread lifecycle](#what-are-the-six-thread-lifecycle-states-in-java)
+
+??? question "Reveal answer"
+    - **Either order — the two prints race.**
+    - `start()` only *schedules* the new thread; the main thread keeps running.
+    - Observed outputs: `Done` then `Running`, or `Running` then `Done`.
+    - **Rare case:** `t.run()` instead of `start()` executes on the **current** thread — `Running` always prints first, no concurrency at all.
+    - **Fix:** `t.join()`, a `Future`, or a `CountDownLatch` when ordering matters.
+    - **Takeaway:** ordering needs a happens-before edge — `start()` creates one for thread start, not for completion.
 
 ### Which lock should protect a read-heavy shared structure?
 
