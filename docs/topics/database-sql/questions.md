@@ -585,3 +585,121 @@ Merged from: §10 HA + §15 failover and split-brain follow-ups
     - **Trade-off:** cursors handle deep pages well but do not provide arbitrary page numbers or snapshot consistency during concurrent mutation.
     - **Follow-up:** Why can a newer snapshot safely skip versions while an inventory delta cannot?
     - **Takeaway:** SQL review is concurrency and data-contract review.
+
+### How does a B+ tree index work?
+
+??? question "Reveal answer"
+    - **A self-balancing, high-fanout tree: internal pages hold separator keys, leaf pages hold sorted keys + row pointers — lookups, ranges, and sorts are O(log n) page reads.**
+    - **Structure:** fanout in the hundreds → millions of rows in 3–4 levels; leaves are **linked left-to-right**, which is what makes range scans and `ORDER BY` cheap (seek once, then scan the linked leaves).
+    - **Lookups:** root→leaf comparisons; equality → one leaf entry; `BETWEEN`/`>`/`LIKE 'abc%'` → leaf seek + linked scan.
+    - **Writes:** inserts keep the tree balanced via page splits — random inserts (UUID keys) cause splits, fragmentation, and write amplification vs append-friendly sequential keys.
+    - **Consequence:** an index is a sorted structure — a query can use it only when it respects the sort order (this explains the leftmost-prefix rule).
+    - **Takeaway:** a B+ tree is a sorted phone book, not a hash — great for ranges and ordering, and the sortedness is both its power and its constraint.
+
+### How do composite indexes work, and what is the leftmost-prefix rule?
+
+??? question "Reveal answer"
+    - **An index on `(a, b, c)` is sorted by `a`, then `b` within equal `a`s, then `c` — usable only when the query constrains a left-to-right prefix.**
+    - **Usable:** `WHERE a=?`, `a=? AND b=?`, `a=? AND b=? AND c=?`, `a=? AND b>?` (equality prefix then one range).
+    - **Not usable (as a lookup):** `WHERE b=?` alone, `WHERE c=?` — the tree isn't sorted by `b` globally, so the planner falls back to scan.
+    - **Boundary:** a range condition on `a` (`a > 5`) stops prefix usage — `b` is only sorted *within* each `a`, so `b` conditions after a range can't seek.
+    - **Column order:** put equality columns first, then the most selective/range column; order in the index ≠ order in the `WHERE` clause (planner reorders).
+    - **Failure:** creating `(a,b,c)` when queries filter `b,c` alone — index ignored; duplicating `(a,b)` when `(a,b,c)` exists — `(a,b)` is redundant as a lookup index.
+    - **Takeaway:** a composite index answers "sorted by a, then b within a" — match your queries to that shape.
+
+### What is a covering index?
+
+??? question "Reveal answer"
+    - **An index containing every column the query needs — the query resolves from index pages alone, no heap/table access.**
+    - **Mechanism:** `SELECT b FROM t WHERE a=?` with index `(a, b)` reads only the index — an *index-only scan*; in PostgreSQL it's fastest when the visibility map lets it skip heap checks (needs vacuum).
+    - **`INCLUDE`:** `(a) INCLUDE (b)` stores `b` in leaf pages without making it part of sort/search — covers the query without widening the key.
+    - **Trade-off:** every covering column is write amplification — indexes cost on every INSERT/UPDATE; cover only hot, high-selectivity queries.
+    - **Takeaway:** the best index is one the query never leaves — verify with `EXPLAIN` showing "Index Only Scan".
+
+### Why might PostgreSQL choose a sequential scan instead of an index scan?
+
+??? question "Reveal answer"
+    - **The planner is cost-based: it uses the index only when random page reads are estimated cheaper than scanning.**
+    - **Low selectivity:** if the predicate matches ~>5–10% of the table, random I/O per row costs more than sequential reading — seq scan is *correct*.
+    - **Stale/missing stats:** `pg_stats` out of date → wrong row-count estimates → wrong plan; `ANALYZE` fixes.
+    - **Non-sargable predicates:** `WHERE lower(email)=?`, `col+1=?`, functions/casts on the column can't use the index — rewrite or use a functional index.
+    - **Small table / cold cache:** scanning 50 pages beats index overhead; `random_page_cost` vs `seq_page_cost` (and effective_cache_size) shape the choice.
+    - **Correlated columns:** `WHERE a=? AND b=?` with correlated values misestimates selectivity → `CREATE STATISTICS`.
+    - **Takeaway:** a seq scan isn't a bug — read `EXPLAIN ANALYZE` row estimates vs actuals first; the fix is usually stats, sargability, or a better index, not forcing the index.
+
+### How do you use `EXPLAIN ANALYZE` to optimize a query?
+
+??? question "Reveal answer"
+    - **Read the plan top-down for structure and bottom-up for cost — compare estimated vs actual rows to find where the planner guessed wrong.**
+    - **Key signals:** `actual time` per node, `rows` estimated vs actual (a 1000× mismatch = stale stats or bad cardinality), `loops` (inner node re-executed per outer row — nested-loop amplification), `Buffers` (shared hit vs read → cache vs disk), `Rows Removed by Filter` (index not selective).
+    - **Method:** find the most expensive node; check if an index is used and whether it covers the predicate + ordering; look for sorts spilling to disk (`external merge`), sequential scans on large tables, nested loops over many rows.
+    - **Caution:** `ANALYZE` **executes** the query — don't run it blindly on writes in production; use `EXPLAIN (ANALYZE, BUFFERS)` on replicas or wrapped in a rolled-back transaction.
+    - **Takeaway:** estimated-vs-actual divergence → stats problem; plan fine but slow → I/O or lock problem; wrong join order → cardinality problem.
+
+### How do offset pagination and cursor-based pagination compare?
+
+??? question "Reveal answer"
+    - **Offset rescans and discards `OFFSET n` rows per page — O(n) deepening cost and inconsistent results under concurrent writes; cursor (keyset) seeks directly to `WHERE key > last_seen`.**
+    - **Offset:** `LIMIT 20 OFFSET 10000` reads and discards 10000 rows each request; new inserts/deletes shift windows → duplicates/skips across pages.
+    - **Cursor/keyset:** `WHERE (created_at, id) < (?, ?) ORDER BY created_at, id DESC LIMIT 20` — constant cost at any depth, stable under concurrent inserts; needs a unique, indexed, monotonic sort key (composite `(created_at, id)` index, id as tiebreaker).
+    - **Trade-off:** cursors don't support "jump to page 37" or total page counts; offset is simpler and user-friendly for shallow UIs.
+    - **Takeaway:** offset for small admin tables; keyset for feeds, exports, and anything deep or high-traffic.
+
+### How do you investigate deadlocks and lock contention in PostgreSQL?
+
+??? question "Reveal answer"
+    - **Deadlocks: read the log's cycle; contention: `pg_locks` × `pg_stat_activity` for who's blocked on whom.**
+    - **Deadlock:** PostgreSQL detects a wait cycle (~1s), kills one transaction with `deadlock detected` + the full lock cycle in logs — look for two transactions updating the same rows in different order.
+    - **Blocking chains:** `pg_stat_activity` (`wait_event_type='Lock'`, `blocked_by` via `pg_blocking_pids`) shows waiter→blocker trees; check for long transactions, `idle in transaction` sessions holding locks (the classic app bug — opened a tx and waited on HTTP).
+    - **Prevention:** consistent lock ordering (touch rows in a canonical order), short transactions, `lock_timeout`/`statement_timeout`, `SELECT ... FOR UPDATE NOWAIT`/`SKIP LOCKED` for queue patterns.
+    - **Fix:** kill blockers only after identifying them (`pg_terminate_backend`); the durable fix is ordering + shorter critical sections.
+    - **Takeaway:** deadlocks are an application-ordering bug surfaced by the database — log inspection first, lock hygiene second.
+
+### How does HikariCP work, and how do you size its pool?
+
+??? question "Reveal answer"
+    - **A fixed pool of physical connections loaned per borrow — sizing balances DB capacity against queuing delay, not "bigger is better".**
+    - **Mechanism:** `getConnection()` borrows (bounded by `connectionTimeout`, default 30s); the proxy wraps JDBC calls; `maximumPoolSize` caps concurrent DB work; `minimumIdle` keeps warm spares; `maxLifetime` retires connections (must be < DB/LB idle timeout); `leakDetectionThreshold` logs unreturned connections.
+    - **Sizing:** Little's Law — `connections ≈ throughput × avg query seconds`. The PostgreSQL formula `connections ≈ (core_count × 2) + effective_spindle_count` (~10–20 per DB node for SSDs) — more connections than cores mostly *adds* contention, not throughput.
+    - **Failure:** pool sized 100 while the DB has 4 cores — queued requests inside the DB, context-switch storm; pool too small → queueing at `getConnection`.
+    - **Sizing all tiers:** total demand = `replicas × maximumPoolSize` must fit `max_connections` with headroom (see next question).
+    - **Takeaway:** the pool is an admission controller — size it to the database's concurrency, then queue in the app, not in PostgreSQL.
+
+### What happens when you scale application replicas without considering database connections?
+
+??? question "Reveal answer"
+    - **Total connections = replicas × pool size — scaling replicas multiplies demand until `max_connections` rejects new borrows.**
+    - **Example:** 10 replicas × pool 20 = 200 connections vs `max_connections=100` → `FATAL: sorry, too many clients` or hangs during deploys (old+new pods running).
+    - **Second-order:** even under the limit, more connections mean more contention (each connection = backend process + memory ~5–10MB + lock contention); PG degrades superlinearly past ~4×cores active.
+    - **Fix:** divide the connection budget across expected replicas (pool = `floor(budget / max_replicas)`), use a transaction-mode pooler (PgBouncer/RDS Proxy) to multiplex, and account for rolling-deploy overlap.
+    - **Takeaway:** the connection budget is a *fleet-level* invariant — per-pod config must be computed from replica count, not vice versa.
+
+### When would you choose partitioning, replication, or sharding?
+
+??? question "Reveal answer"
+    - **Partitioning splits one table within a database; replication copies the whole database; sharding distributes data across databases — they solve different problems.**
+    - **Partitioning:** one logical table split by range/list/hash (e.g. orders by month) — faster pruning, cheap retention (`DROP PARTITION`), smaller indexes. Same server: doesn't scale writes, and helps only queries that include the partition key.
+    - **Replication:** read replicas for read scaling + HA failover — cheap to add, but async lag means stale reads and writes still go to one primary.
+    - **Sharding:** horizontal write+storage scaling by shard key (tenant_id, region) — the only option when one primary can't hold the data or write load; costs you cross-shard joins, transactions, rebalancing, and global queries.
+    - **Order of escalation:** indexes → partition → read replicas → (cache/queue) → shard last — sharding is a permanent complexity commitment.
+    - **Takeaway:** partition for lifecycle and locality, replicate for reads and availability, shard only when a single writer is the hard ceiling.
+
+### What are the trade-offs between normalization and denormalization?
+
+??? question "Reveal answer"
+    - **Normalization optimizes write integrity (one fact in one place); denormalization optimizes read shape (precomputed joins) at the price of update anomalies and duplication.**
+    - **Normalized (3NF):** updates are single-point and consistent, storage minimal; reads pay join cost and can't always hit one index.
+    - **Denormalized:** read = single lookup, great for hot paths (order summary with embedded customer name); but the same fact lives in N rows — updates must touch all copies (anomaly risk), storage grows, and "which copy is truth" needs an owner.
+    - **Practical rule:** normalize the system of record; denormalize projections (read models, cache, search index) fed by events/CDC — CQRS formalizes exactly this split.
+    - **Failure:** denormalizing the source of truth; or dogmatic normalization forcing 6-table joins on the hottest read path.
+    - **Takeaway:** normalize for correctness, denormalize *derived* copies for read performance — never denormalize without naming who owns the update.
+
+### An API's database query consumes 20% CPU on every execution — how would you approach it?
+
+??? question "Reveal answer"
+    - **Quantify, then fix the query shape — cache only after you've confirmed the query itself can't be cheap.**
+    - **Step 1 — capture:** `EXPLAIN (ANALYZE, BUFFERS)` on a representative call; check rows scanned vs returned, per-execution time, and frequency (pg_stat_statements `calls`/`total_exec_time` — a 20%-CPU query run 100×/s is different from 1×/min).
+    - **Step 2 — classify:** full scan on big table → index; index exists but unused → sargability/stats; huge intermediate result → predicate pushdown or aggregation in DB vs in-app; N+1 fan-out → batch/join; report-style aggregation → materialized view or precomputed summary table.
+    - **Step 3 — reduce frequency:** response cache with explicit TTL, request coalescing, or `@Cacheable` if results tolerate staleness; DB-side: covering index or materialized view refreshed on a schedule.
+    - **Step 4 — verify:** re-measure CPU and `pg_stat_statements` deltas; watch p99, not just average.
+    - **Takeaway:** expensive-query playbook: make the query cheaper, make the result reusable, or make the data precomputed — in that order.

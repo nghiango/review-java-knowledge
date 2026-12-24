@@ -494,6 +494,56 @@ versions of these questions, with runnable example classes, live in the sections
     - **Follow-up:** How should async work receive request data without retaining a request-scoped bean?
     - **Takeaway:** Scope is a lookup and lifetime contract, not a concurrency guarantee.
 
+### What is the Spring bean lifecycle?
+
+??? question "Reveal answer"
+    - **Instantiate → populate → aware callbacks → post-process → init → use → destroy.**
+    - **Mechanism:** 1) instantiate (constructor/factory), 2) dependency injection, 3) `Aware` interfaces (`BeanNameAware`, `ApplicationContextAware`), 4) `BeanPostProcessor.postProcessBeforeInitialization`, 5) `@PostConstruct` → `InitializingBean.afterPropertiesSet` → custom `initMethod`, 6) `BeanPostProcessor.postProcessAfterInitialization` (**where AOP proxies are created**), 7) bean in use, 8) on shutdown `@PreDestroy` → `DisposableBean.destroy` → `destroyMethod` (singletons only).
+    - **Key consequence:** the injected bean is usually the *proxy*, not your instance — proxy wrapping happens after initialization, which is why self-invocation bypasses advice.
+    - **Failure:** doing work in a constructor before dependencies are set; expecting `@PreDestroy` on prototype beans (container doesn't manage their full lifecycle).
+    - **Takeaway:** `BeanPostProcessor` hooks are the extension points — AOP, `@Transactional`, `@Cacheable` all plug in there.
+
+### What is the difference between `@Component`, `@Service`, `@Repository`, and `@Bean`?
+
+??? question "Reveal answer"
+    - **First three are classpath-scan stereotypes with identical wiring semantics; `@Bean` registers instances you construct yourself.**
+    - **`@Component`:** generic stereotype picked up by component scanning.
+    - **`@Service`:** same mechanism — semantic marker for the service layer; may be targeted by future tooling/AOP.
+    - **`@Repository`:** same mechanism **plus** persistence-exception translation (`PersistenceExceptionTranslationPostProcessor` converts vendor exceptions to Spring's `DataAccessException` hierarchy).
+    - **`@Bean`:** method-level declaration inside `@Configuration` — used for third-party classes you can't annotate, conditional construction, or customizing the created instance. Default method calls go through the CGLIB configuration-class proxy so `@Bean` methods return the *same* singleton (`@Configuration(proxyBeanMethods = true)`).
+    - **Failure:** calling a `@Bean` method on a lite (`@Component`) config class returns a fresh instance each call, not the container singleton.
+    - **Takeaway:** stereotypes = annotation on *your* class; `@Bean` = factory method for *any* class — choose by who owns the source.
+
+### How does Spring AOP work internally, and when are JDK dynamic proxies versus CGLIB proxies used?
+
+??? question "Reveal answer"
+    - **A `BeanPostProcessor` wraps the bean in a proxy at startup; advice runs as an interceptor chain around the proxied method.**
+    - **Mechanism:** `AnnotationAwareAspectJAutoProxyCreator` matches pointcuts (`AspectJ` expressions) to beans; matching beans are replaced by a proxy whose invocation handler runs the advice chain (`@Around` → `@Before` → target → `@AfterReturning`/`@AfterThrowing`/`@After`).
+    - **JDK dynamic proxy:** implements the bean's interfaces — used when the bean implements an interface *and* `proxyTargetClass=false`. Callers must depend on the interface.
+    - **CGLIB:** subclasses the bean's class at runtime — used for class-only proxies (Boot 2+ default: `proxyTargetClass=true`). Cannot proxy `final` classes/methods; `this` inside the target is the raw object.
+    - **Failure:** self-invocation (`this.method()`) bypasses the proxy; `final` methods can't be advised under CGLIB; aspects only apply to Spring beans, not `new`-created objects.
+    - **Trade-off:** proxy AOP is runtime and cheap vs AspectJ compile/load-time weaving which covers self-invocation, `final`, and non-Spring objects but adds build/agent complexity.
+    - **Takeaway:** Spring AOP = proxy + interceptor chain — every limitation (self-invocation, final, non-beans) follows from that.
+
+### Are singleton Spring beans thread-safe?
+
+??? question "Reveal answer"
+    - **Only if they are stateless or guard their state — singleton scope means one shared instance, not safety.**
+    - **Mechanism:** one instance is injected into every consumer and serves all threads concurrently; scope controls *creation/lifetime*, not access.
+    - **Safe by default:** stateless services (injected collaborators, no mutable fields) — the common Spring style.
+    - **Unsafe:** mutable instance fields (counters, request state, non-thread-safe helpers like `SimpleDateFormat`); a singleton holding per-request data races across requests.
+    - **Fix:** keep beans stateless; use immutable config, `ThreadLocal` (carefully — leaks in pools), local variables, or synchronized/atomic fields; if per-caller state is required, use request/prototype scope with a scoped proxy.
+    - **Takeaway:** singleton + mutable field = bug waiting for concurrency; statelessness is the convention for a reason.
+
+### What happens when two Spring beans have circular dependencies?
+
+??? question "Reveal answer"
+    - **Constructor injection of a cycle fails at startup with `BeanCurrentlyInCreationException`.**
+    - **Mechanism:** creating A needs B; creating B needs A already fully constructed — impossible, so startup fails fast (Boot 2.6+ also disables *setter/field* cycles by default: `spring.main.allow-circular-references=false`).
+    - **Legacy behavior:** with cycles allowed, Spring exposes an early reference via the three-level singleton cache (`singletonFactories` → `earlySingletonObjects` → `singletonObjects`) so setter-injected beans can wire a partially-initialized instance — but AOP proxies complicate what the early reference actually is.
+    - **Fix (real answer):** the cycle is a design smell — split the bean (extract the shared responsibility), use `@Lazy` to defer one side, inject `ObjectProvider<T>`, or decouple via events (`ApplicationEventPublisher`).
+    - **Takeaway:** constructor injection turns hidden cycles into startup failures — that's a feature; fix the design, don't re-enable cycles.
+
 
 ## Related
 

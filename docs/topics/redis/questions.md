@@ -371,6 +371,27 @@ Quick-recall questions. Answers are collapsed; think before revealing.
     - **Follow-up:** How do writers learn the current namespace without racing a reset?
     - **Takeaway:** Operationally cheap invalidation still needs concurrency semantics.
 
+### Why use Redis instead of PostgreSQL for frequently accessed data?
+
+??? question "Reveal answer"
+    - **In-memory latency + read offload: ~100µs vs ~1ms+ per read, and every cached hit is a query PostgreSQL never executes.**
+    - **Mechanism:** Redis serves from memory with O(1) structures; PostgreSQL pays parser/planner + buffer/disk I/O per query. A cache tier absorbs the hot-read skew (top 5% of keys often = 80% of reads).
+    - **Beyond cache:** atomic ops (`INCR`, `DECR`), TTLs, sorted sets, pub/sub, rate limiters, distributed locks — structures PostgreSQL can't match for that cost.
+    - **What you give up:** durability (Redis persistence is best-effort: RDB snapshots/AOF can lose seconds of writes), rich queries/joins, transactions, and you now own a consistency boundary (cache vs DB drift).
+    - **Rule of thumb:** PostgreSQL is the system of record; Redis is a *derived, disposable* tier — never the only copy of anything you can't recompute.
+    - **Takeaway:** Redis trades durability and query power for latency and offload — use it for hot reads and ephemeral state, keep truth in the DB.
+
+### How do you implement a distributed lock with Redis, and what are its limitations?
+
+??? question "Reveal answer"
+    - **`SET key value NX PX ttl` + Lua-checked release — correct for optimization, unsafe as a correctness guarantee.**
+    - **Acquire:** `SET lock:res uuid NX PX 30000` — atomic set-if-absent with TTL; the `uuid` identifies the owner so only the owner can release.
+    - **Release:** compare-and-delete via Lua (`if get(k)==uuid then del(k) end`) — a plain `DEL` can delete a *new owner's* lock after your TTL expired.
+    - **Limitations:** TTL expiry mid-work → two holders; GC pause / slow call → lock expires silently under you; failover on async replication can lose the lock record (classic Redlock debate); no fencing token → old holder can still write.
+    - **Mitigations:** fencing tokens (monotonic counter checked by the resource), keep critical sections ≪ TTL, renewal/watchdog (Redisson), and treat locks as *efficiency*, not safety — enforce invariants at the DB (unique constraint, optimistic version) too.
+    - **Alternatives:** PostgreSQL advisory locks, `SELECT FOR UPDATE`, or a DB-based lease when correctness matters more than throughput.
+    - **Takeaway:** a Redis lock without fencing is a best-effort mutex — fine for deduplicating work, not for guarding invariants.
+
 ---
 
 ## Related

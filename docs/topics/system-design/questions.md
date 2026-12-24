@@ -1135,3 +1135,94 @@ Explain vector clocks, Last-Write-Wins (LWW) clock skew vulnerabilities, and con
     }
     ```
 <!-- --8<-- [end:scenarios] -->
+
+## Practice Q&A
+
+Quick-recall design prompts. Answers are collapsed; walk the interviewer through requirements → flow → data model → failure modes before revealing.
+
+### Design an Order Management System
+
+??? question "Reveal answer"
+    - **Model the order as a state machine with idempotent transitions, own its data in one service, and publish events for everything downstream.**
+    - **Lifecycle:** `CREATED → PENDING_PAYMENT → PAID → FULFILLING → SHIPPED → DELIVERED` (+ `CANCELLED`, `REFUNDED`); every transition guarded (valid from-states), idempotent by order ID + transition key.
+    - **Flow:** place order → validate + price → reserve inventory → create payment intent → confirm on webhook → emit `OrderPaid` → fulfillment consumes.
+    - **Consistency:** inventory reservation + payment are sagas — failure at payment → release reservation (compensation); DB+event atomicity via outbox.
+    - **Idempotency:** unique constraint on `(customerId, idempotencyKey)`; payment webhooks deduplicated; every mutation is a transition, not a blind update.
+    - **Data:** orders table (single writer) + order_events (audit trail); read model/projection for list views.
+    - **Takeaway:** an OMS is a state machine + saga + outbox — the interesting answers are in failure paths and idempotent transitions, not CRUD.
+
+### Design a Flash Sale System
+
+Also relevant: [Practice: Flash Sale](practice-flash-sale.md)
+
+??? question "Reveal answer"
+    - **Protect the database: admission control at the edge, atomic stock decrement in Redis, async order creation through Kafka.**
+    - **Bottleneck first:** 100k RPS can't hit the DB — the design is a *funnel*: CDN/static page → queue/waiting room → rate-limited purchase API → Redis stock check+decrement (`DECR`/`INCRBY` atomic, or Lua claim) → enqueue order event → workers create orders at DB pace.
+    - **No oversell:** stock lives in Redis for the sale (preloaded); atomic decrement — negative = reject. Order creation is asynchronous → "purchase accepted" response, then confirm.
+    - **Admission control:** per-user one-request dedup, token bucket at the gateway, sold-out flag checked before Redis; bot mitigation upstream.
+    - **Recovery:** Redis is the hot path but not the truth — reconcile Redis stock vs DB on completion; on Redis failure, fail closed (stop selling) rather than oversell.
+    - **Takeaway:** flash sale = oversell prevention via atomic decrement + absorbing the spike with queues — never let request rate reach the database.
+
+### Design a Payment Processing System
+
+??? question "Reveal answer"
+    - **Payments are effects, not requests: idempotency keys, a payment-intent state machine, provider webhooks, and reconciliation — never trust the request/response alone.**
+    - **Flow:** client → `POST /payments` with idempotency key → create `PaymentIntent` (PENDING) → call provider → return client_secret → provider webhook confirms → mark SUCCEEDED → emit event.
+    - **Duplicates:** idempotency key unique-constrained; retries return the stored intent; provider retries/webhook replays deduplicated by provider event ID.
+    - **Boundary:** DB transaction commits the intent + outbox event; the provider call is outside the transaction; unknown outcomes (timeout after charge?) resolved by status polling + reconciliation jobs.
+    - **Reconciliation:** nightly job matches provider settlement records vs intents → flag mismatches; the ledger is append-only (double-entry rows, never mutate amounts).
+    - **Failure modes:** charge succeeded + DB write failed (webhook heals it); webhook lost (poller heals it); duplicate refund (provider-level idempotency + your own).
+    - **Takeaway:** every payment operation must be safe to retry — idempotent API, webhook+poll for truth, append-only ledger, daily reconciliation.
+
+### Design a Loyalty Points System
+
+??? question "Reveal answer"
+    - **Points are money-like: an append-only ledger of earn/redeem/expire entries, balance derived or maintained with atomic guards — auditable by construction.**
+    - **Ledger:** `points_ledger(accountId, delta, reason, refId, expiresAt)` — balance = SUM(delta) or a materialized `balance` row updated in the same transaction (`CHECK balance >= 0` or conditional `UPDATE ... WHERE balance + ? >= 0` → atomic no-overdraw).
+    - **Earning:** event-driven (order paid → earn), deduplicated by `refId` unique constraint — reprocessing a payment event can't double-award.
+    - **Redemption:** reserve-then-confirm (PENDING redemption entry so concurrent redemptions can't overspend), expire reservations on timeout.
+    - **Expiration:** scheduled job writes negative `expire` entries per batch of expiring points; FIFO consumption of expiring-soonest points.
+    - **Concurrency:** per-account row lock or optimistic version on the balance row; scale = partition by account (one writer per account).
+    - **Takeaway:** treat points as an accounting problem — immutable ledger, guarded balance, dedupe keys — auditability comes free.
+
+### Design an Inventory Management System
+
+??? question "Reveal answer"
+    - **Stock is a contested invariant: one writer per SKU location, atomic conditional decrement, reservation records, and replicated read copies.**
+    - **Model:** `stock(sku, location, onHand, reserved)` — available = onHand − reserved; reservation rows (`PENDING/CONFIRMED/RELEASED`) with TTL.
+    - **Reserve:** `UPDATE stock SET reserved = reserved + ? WHERE sku=? AND onHand - reserved >= ?` — atomic, no oversell; or optimistic version. High-contention SKUs: Redis atomic decrement + async reconcile (flash-sale pattern).
+    - **Multi-warehouse:** stock partitioned by location; allocation policy (nearest, split shipment) reads a denormalized availability projection; warehouse sync via events with eventual consistency between sites.
+    - **Edge cases:** reservation expiry job (release abandoned carts), return/restock as ledger entry, physical stock corrections (cycle counts) via adjustment events — never silent overwrites.
+    - **Takeaway:** availability is `onHand − reservations`, enforced by one atomic conditional write — everything else (sync, projections) is derived.
+
+### Design a Distributed Delayed Job System (cancel unpaid orders after 30 min)
+
+??? question "Reveal answer"
+    - **Persisted delay, not in-memory timers: a due-at column + polling workers (or delayed-queue semantics), lease-based claiming, and idempotent execution.**
+    - **Simplest correct:** `orders.expire_at` + worker polling `SELECT ... WHERE status='PENDING' AND expire_at <= now() FOR UPDATE SKIP LOCKED LIMIT 100` — SKIP LOCKED gives distribution without extra infra.
+    - **Alternatives:** Kafka delayed retry topics, RabbitMQ delayed plugin / TTL+DLX, Redis `ZSET` sorted by due time + `ZRANGEBYSCORE`, Quartz cluster — pick by volume and existing infra.
+    - **Race safety:** expiring and paying race — the cancel is `UPDATE ... WHERE status='PENDING'` (conditional), so a payment that landed first wins; emit compensate if payment arrives after cancel.
+    - **Recovery:** jobs are rows, so worker death just delays execution; lease/claim expiry lets another worker take over; make execution idempotent (cancel is a no-op if already cancelled).
+    - **Takeaway:** durable `due_at` + SKIP LOCKED claiming + conditional/idempotent execution — the scheduler is a queue problem, not a timer problem.
+
+### Design a Notification System
+
+??? question "Reveal answer"
+    - **A fan-out pipeline: request → dedup/preferences → per-channel workers with provider-specific rate limits + retries → delivery tracking.**
+    - **Pipeline:** API accepts notification (idempotency key) → resolve user preferences + quiet hours → enqueue per channel (email/SMS/push) → channel workers throttle per provider, retry with backoff, mark status.
+    - **Scheduling:** delayed delivery via due-time queue (same SKIP LOCKED/ZSET pattern); batching for digests (aggregate events per user before send).
+    - **Delivery guarantees:** at-least-once from queue + provider idempotency where available (SES client token, FCM collapse keys); store provider message IDs for status webhooks.
+    - **Dedup:** dedupe by `(userId, type, dedupeKey)` window — a user shouldn't get 3 "order shipped" emails for one shipment.
+    - **Failure handling:** provider outage → circuit breaker + fallback channel (push fails → SMS?) only for critical classes; poison messages → DLQ with alerting, not silent drops.
+    - **Takeaway:** notifications = reliable pipeline + preference/dedup layer + per-provider rate limiting — the delivery semantics live at the provider boundary.
+
+### Design a Product Search System
+
+??? question "Reveal answer"
+    - **PostgreSQL stays the truth; Elasticsearch serves reads — synced by CDC/outbox, with documented staleness.**
+    - **Write path:** product service writes PG → outbox → Kafka → indexer consumes → bulk-index into ES. CDC/Debezium is the alternative to app-level events.
+    - **Index design:** denormalized document (title, attributes, price, stock flag, seller); analyzers per field (edge-ngram for suggest, standard for search); alias-based reindexing (build new index → atomic alias swap).
+    - **Query path:** API → ES bool query (must/filter/should) → filters use `filter` context (cached, no scoring); pagination via `from/size` shallow, `search_after`/PIT for deep.
+    - **Consistency:** indexed data is eventually consistent — price/stock shown in search may lag; resolve authoritative state on the product page/checkout. Track lag metric (event→indexed).
+    - **Failure:** indexer lag → stale results (monitor consumer lag); mapping change → full reindex via new-index+alias; ES down → degrade to limited DB search or cached responses.
+    - **Takeaway:** search = write model in PG + derived read model in ES + explicit staleness contract — the design is the sync pipeline, not the query DSL.

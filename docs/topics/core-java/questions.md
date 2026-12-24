@@ -2105,6 +2105,39 @@ Canonical: [Checked versus unchecked exceptions](#checked-versus-unchecked-excep
     - **Fix:** guard zero divisors explicitly; catch `ArithmeticException` (or `RuntimeException`) when that is the real signal.
     - **Takeaway:** division-by-zero behavior depends on the operand types.
 
+### What is the contract between `equals()` and `hashCode()`, and what breaks if you override only one?
+
+Canonical: [Equality contract](#what-contract-connects-equals-and-hashcode)
+
+??? question "Reveal answer"
+    - **Equal objects must have equal hash codes; overriding only one method breaks hash-based collections.**
+    - **Contract:** `a.equals(b)` ⇒ `a.hashCode() == b.hashCode()`; equal hashes do **not** imply equality; both must be consistent and stable while used as keys.
+    - **Only `equals`:** equal objects land in different buckets → `HashMap.get`/`HashSet.contains` miss entries that exist.
+    - **Only `hashCode`:** equal objects collide in the same bucket but are treated as distinct → duplicate keys/elements.
+    - **Failure:** mutable fields used in both methods move an existing key to the "wrong" bucket — the object is stored but unfindable.
+    - **Fix:** implement both from the same immutable fields (IDE/`Objects.hash`), or use records; never mutate key state after insertion.
+    - **Takeaway:** `hashCode` picks the bucket, `equals` decides identity inside it — they are one contract.
+
+### What is the difference between an immutable and an unmodifiable object?
+
+??? question "Reveal answer"
+    - **Immutable objects cannot change; unmodifiable objects only block mutation through that reference.**
+    - **Immutable:** state fixed at construction — no mutators, defensive copies of mutable components, `final` class (e.g. `String`, records with immutable components, `List.of`).
+    - **Unmodifiable:** a *view* such as `Collections.unmodifiableList(list)` — `add` throws `UnsupportedOperationException`, but the **backing list can still change** and the view reflects it.
+    - **Failure:** caching an unmodifiable view while the owner keeps mutating the source → readers see surprising changes; it is not thread-safe either.
+    - **Fix:** for a true snapshot use `List.copyOf` (copies, rejects nulls); reserve views for "read-only API over owned state".
+    - **Takeaway:** unmodifiable restricts the caller; immutable restricts everyone.
+
+### How can inheritance break the symmetry of `equals()`?
+
+??? question "Reveal answer"
+    - **A subclass that compares on extra fields makes `a.equals(b) != b.equals(a)`.**
+    - **Mechanism:** `Point.equals` checks `instanceof Point` + x/y; `ColorPoint.equals` additionally checks color. `p.equals(cp)` is `true` (color ignored) but `cp.equals(p)` is `false` — symmetry violated.
+    - **Also broken:** `instanceof`-based equals lets a subclass pass the parent's test; `getClass()`-based equals preserves symmetry but rejects subclasses (Liskov tension).
+    - **Consequence:** collections behave erratically — `contains`/`remove` depend on which side's `equals` runs.
+    - **Fix:** prefer composition (a `ColorPoint` *has* a `Point`), make classes `final`, or compare only against a well-defined abstraction (the `java.util` collection interfaces do this deliberately).
+    - **Takeaway:** there is no way to extend an instantiable class and add a value component while keeping `equals` symmetric — that is a known theorem, not a style preference.
+
 
 ## Related
 

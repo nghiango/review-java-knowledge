@@ -428,6 +428,28 @@ Merged from: §5 outage + §15 Redis-down follow-up
     - **Takeaway:** Demonstrating eviction is simpler than engineering a cache.
 
 ---
+### How does Spring `@Cacheable` work internally?
+
+??? question "Reveal answer"
+    - **An AOP proxy intercepts the method, builds a key, checks the `CacheManager`, and either returns the cached value or executes and stores the result.**
+    - **Mechanism:** `CacheInterceptor` (advice on a proxy) resolves caches by name, generates the key (default: all params via `SimpleKey`; override with `key`/`keyGenerator`/SpEL), then `cache.get(key)` → on miss, invoke + `put`.
+    - **Annotations:** `@Cacheable` (read-through), `@CachePut` (always execute, then store — for writes), `@CacheEvict` (invalidate, `allEntries` or by key), `@Caching` to combine.
+    - **Same proxy limits as `@Transactional`:** self-invocation bypasses caching; `private`/`final` methods can't be intercepted; only Spring beans are advised.
+    - **Failure:** caching `Optional`/nulls needs `unless`/config; exceptions are never cached (good — but retries hammer the DB); mutable cached objects are shared across callers — cache immutable values or serialized copies.
+    - **Trade-off:** `sync=true` on `@Cacheable` guards against stampedes only on local (Caffeine) managers — Redis-backed stampedes need different tools.
+    - **Takeaway:** `@Cacheable` is method-level cache-aside implemented by a proxy — the same proxy semantics (and limits) as transactions.
+
+### How would you cache a paginated user list with many filter combinations?
+
+??? question "Reveal answer"
+    - **The filter space is the enemy: normalize the key, bound the cacheable combinations, and cache hot pages — or rethink whether pagination belongs in cache at all.**
+    - **Key design:** canonicalize params (sort filters, lowercase, defaults applied) so `?a=1&b=2` and `?b=2&a=1` share a key; hash the normalized query into the key (`users:page:<sha256>`) — don't put raw PII in keys.
+    - **Bound the space:** cache only page 1–N and the top filter combinations; let deep pages and rare filters hit the DB — combinatorial filters × pages can exceed memory and hit-ratio never rewards you.
+    - **Invalidation:** a user write can't enumerate affected pages → use short TTLs for lists, a versioned namespace (`users:v3:...`, bump on write), or event-driven eviction.
+    - **Alternative:** cache the *entities* (`user:{id}`) and let pages query by ID lists — hit ratio survives pagination better; or materialize the filtered list as a read model.
+    - **Takeaway:** pagination caching is key design + cardinality control — canonicalize, bound, and prefer entity-level or versioned-namespace strategies over exact-page-key sprawl.
+
+---
 
 ## Related
 

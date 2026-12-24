@@ -1131,6 +1131,18 @@ Merged from: §3 virtual threads + §15 virtual-thread follow-up
     - **Takeaway:** Backpressure and durability are separate properties.
 
 
+### How do you choose between `synchronized`, `ReentrantLock`, `AtomicInteger`, and `Semaphore`?
+
+??? question "Reveal answer"
+    - **Use the weakest mechanism that covers the invariant: atomic for one value, lock for compound state, semaphore for resource permits.**
+    - **`AtomicInteger`:** lock-free CAS on a single value — counters, flags, sequence generation. Cannot coordinate *multiple* fields.
+    - **`synchronized`:** mutual exclusion + happens-before via monitor enter/exit; JVM-managed unlock (no forget-to-unlock), supports `wait`/`notify`. Prefer when it suffices — simplest, hardest to misuse.
+    - **`ReentrantLock`:** same semantics plus `tryLock(timeout)` (deadlock avoidance), `lockInterruptibly()`, fairness option, multiple `Condition`s. Must unlock in `finally`; protects the *critical section*, whereas a semaphore's permit may cross threads.
+    - **`Semaphore`:** bounds concurrent access to N permits — connection throttling, rate shaping, not a mutual-exclusion lock per se.
+    - **Failure:** using `AtomicInteger` for a multi-field invariant (only one field is atomic); holding one lock per counter where a single lock covers the real invariant.
+    - **Trade-off:** atomics win under low contention but spin under high contention (`LongAdder` helps); fair locks reduce throughput; virtual threads pin on `synchronized` blocking in older JDKs (fixed in JDK 24).
+    - **Takeaway:** match the primitive to the shape of the invariant — single value → atomic, compound invariant → lock, bounded resource → semaphore.
+
 ## Related
 
 - [Concurrency Concepts](concepts.md)

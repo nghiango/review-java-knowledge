@@ -727,6 +727,26 @@ assertThrows(RuntimeException.class, () -> service.run());
     - **Takeaway:** Framework scope should match the assertion's promise.
 
 
+### How do you test a service that depends on an unreliable third-party API?
+
+??? question "Reveal answer"
+    - **Test the failure modes, not just the happy path: WireMock for HTTP behavior, contract tests for the schema, chaos-style fault injection for the rest.**
+    - **WireMock / MockServer:** stub real HTTP — assert *your* request shape (headers, body, auth), simulate 500s, timeouts, malformed bodies, slow responses — a Mockito-mocked client can't produce these.
+    - **What to verify per failure:** timeout → your timeout applies and cleans up; 5xx → retry policy (count attempts, verify backoff); poison response → parse error surfaces as your domain error; circuit breaker → trips after N failures and recovers.
+    - **Contract tests:** provider-side schema drift is the silent killer — consumer-driven contracts (Pact/Spring Cloud Contract) catch it before deploy.
+    - **Don't mock what you don't own blindly:** mock the *port/adapter boundary*, keep one sandbox/smoke test against the real API (scheduled, not in CI gate).
+    - **Takeaway:** unreliable-dependency testing = stub the transport, verify your resilience policy, contract-test the schema.
+
+### Is 100% code coverage desirable?
+
+??? question "Reveal answer"
+    - **No — coverage measures which lines ran, not whether behavior was verified; chasing 100% produces assertion-free tests.**
+    - **What coverage hides:** a line can execute with no assertion (coverage without verification); edge cases (empty, null, boundary, concurrency) don't need more lines, they need more cases.
+    - **Real cost:** to hit the last 20% you test getters/framework code/DTOs — low-value tests that add maintenance weight; teams game the metric.
+    - **Better targets:** critical-path and mutation testing (do tests actually catch injected bugs?), risk-based coverage (100% on money paths, less on plumbing), and mutation score > line %.
+    - **Reasonable gate:** ~70–85% enforced on *changed* code (diff coverage) — catches the "no tests at all" PR without rewarding junk tests.
+    - **Takeaway:** coverage is a floor-check for untested code, not a quality metric — assert behavior, don't decorate lines.
+
 ## Related
 
 - [Testing concepts](/topics/testing/concepts.md)

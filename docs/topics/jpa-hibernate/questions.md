@@ -537,3 +537,65 @@ Also relevant: [Database / SQL](../database-sql/index.md)
     - **Trade-off:** join multiplication increases bytes and memory; batching trades round trips for bounded extra queries. Assert behavior for both small and large collections.
     - **Follow-up:** How do you preserve parent page order after a two-phase fetch?
     - **Takeaway:** Optimize total work and result correctness, not merely query count.
+
+### What are the JPA entity lifecycle states?
+
+??? question "Reveal answer"
+    - **Transient → Managed (persistent) → Detached → Removed — the persistence context defines which.**
+    - **Transient/new:** instantiated with `new`, no identifier association, not tracked.
+    - **Managed/persistent:** attached to an open `EntityManager` (via `persist`, `find`, `merge` result, or a query); dirty-checked and synchronized at flush; lazy associations work **only** here.
+    - **Detached:** was managed, but the persistence context closed or the entity was `detach`ed/`clear`ed — changes are no longer tracked; accessing lazy fields throws `LazyInitializationException`.
+    - **Removed:** `remove()` scheduled it for `DELETE` at flush.
+    - **Consequence:** "who manages this object" determines whether changes persist, lazy loading works, and identity (`==`) holds within one context.
+    - **Takeaway:** almost every JPA bug — LazyInitializationException, lost updates, unexpected UPDATEs — is a lifecycle-state confusion.
+
+### What is the difference between `persist()`, `merge()`, `flush()`, and `commit()`?
+
+??? question "Reveal answer"
+    - **`persist` attaches new entities, `merge` copies detached state onto a managed entity, `flush` pushes SQL to the DB, `commit` ends the transaction.**
+    - **`persist(e)`:** makes a *transient* entity managed — INSERT deferred to flush; the same instance is managed (cascades via `PERSIST`). Calling it on a detached entity is an error (`PersistentObjectException`/`EntityExistsException`).
+    - **`merge(e)`:** copies a *detached* entity's state onto a managed instance **it returns** — the argument stays detached. Convenient for "save whatever came from the client" but can silently overwrite concurrent changes (lost update) if used blindly.
+    - **`flush()`:** synchronizes the persistence context to the database — executes pending INSERT/UPDATE/DELETE inside the **still-open** transaction. Hibernate auto-flushes before commit and before queries whose results could be affected.
+    - **`commit()`:** flushes, then commits the DB transaction — the only point data becomes durable and visible to others.
+    - **Failure:** using `merge` return-value confusion (mutating the detached argument → changes lost); assuming `persist` = immediate INSERT (it isn't — no SQL until flush).
+    - **Takeaway:** persist = attach, merge = copy-back, flush = write SQL now, commit = make it durable.
+
+### How does Hibernate dirty checking work?
+
+??? question "Reveal answer"
+    - **At flush, Hibernate compares each managed entity's current state to the snapshot taken at load — differences generate UPDATEs automatically.**
+    - **Mechanism:** when an entity is loaded, Hibernate keeps its original state (snapshot). On flush, every managed entity is compared field-by-field; changed entities are queued for `UPDATE`.
+    - **Consequence:** you never call "update" — mutating a managed entity inside a transaction is enough. This is also the classic surprise: a setter called for convenience produces a real UPDATE.
+    - **Failure:** dirty checking on huge entities/collections costs CPU and memory (snapshot doubles state); unnecessary updates trigger DB triggers, audit rows, and replication traffic. `@DynamicUpdate` helps only partially.
+    - **Fix:** read-only transactions/`@Transactional(readOnly = true)` or `setHint(HINT_READ_ONLY)` skip snapshots; use DTO projections for pure reads; batch with `hibernate.jdbc.batch_size`.
+    - **Takeaway:** dirty checking trades convenience for an implicit write — know when it's enabled and opt out for read paths.
+
+### How do optimistic and pessimistic locking differ in JPA?
+
+Also relevant: [Database SQL](../database-sql/index.md)
+
+??? question "Reveal answer"
+    - **Optimistic = verify at write via `@Version`; pessimistic = hold a DB lock during the transaction.**
+    - **Optimistic:** `@Version` column; update emits `UPDATE ... WHERE id=? AND version=?` — a concurrent change makes row count 0 → `OptimisticLockException`, and you retry. No locks held → best for read-mostly, low-contention data; works across detached entities and long conversations.
+    - **Pessimistic:** `entityManager.lock(e, PESSIMISTIC_WRITE)` or `@Lock` on a query → `SELECT ... FOR UPDATE`; blocks concurrent writers until commit. Needed for high-contention invariants (stock decrement), but holds DB locks — deadlock-prone and doesn't span requests.
+    - **Failure:** optimistic retry without an idempotency plan replays side effects; pessimistic locking inside a long transaction extends contention — combine with short transactions and lock ordering.
+    - **Takeaway:** optimistic assumes conflict is rare and detects it; pessimistic assumes conflict is likely and serializes it.
+
+### What is the difference between the first-level and second-level cache?
+
+??? question "Reveal answer"
+    - **L1 = the persistence context (per `EntityManager`/transaction, mandatory); L2 = a shared cache across sessions (optional, e.g. Ehcache/Redis via Hibernate regions).**
+    - **L1:** guarantees identity (`find` twice in one session → same `==` instance), buffers writes for dirty checking — always on, scoped to one transaction; cleared on close.
+    - **L2:** caches entities/collections/query results across sessions and requests; entities stored as dehydrated data, re-materialized per session (so no shared-mutable-entity problem).
+    - **Failure:** L2 staleness when other applications/replicas write the same tables — invalidate via TTL, versioning, or only cache read-mostly reference data; `@Cacheable` alone doesn't handle multi-node coherence.
+    - **Takeaway:** L1 is a correctness mechanism (identity + write batching); L2 is a performance tool with a consistency price.
+
+### How would you insert or update one million records efficiently with Hibernate?
+
+??? question "Reveal answer"
+    - **Bypass the persistence context's per-entity machinery: batch JDBC statements, size batches, flush/clear periodically — or skip Hibernate for bulk paths.**
+    - **Batching:** `hibernate.jdbc.batch_size=30-50` + `order_inserts`/`order_updates` (required or batching silently breaks); sequences must use `pooled`/`pooled-lo` optimizers — `IDENTITY` disables insert batching entirely.
+    - **Memory:** every `persist`ed entity accumulates in the L1 context → `flush()` + `clear()` every N entities, else OOM and slow snapshot scans (flush cost grows with context size).
+    - **Cheaper still:** stateless session (`StatelessSession` — no dirty checking/L1), JPQL `INSERT`/`UPDATE` for bulk ops, `JdbcTemplate.batchUpdate`, or `COPY` for true bulk loads.
+    - **Failure:** naive `for (e : list) em.persist(e)` = 1M round trips + a 1M-entry persistence context — minutes instead of seconds.
+    - **Takeaway:** ORM is for unit-of-work granularity; bulk data movement wants JDBC batching or set-based SQL.

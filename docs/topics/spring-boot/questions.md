@@ -641,3 +641,14 @@ versions of these questions, with runnable example classes, live in the sections
     - **Trade-off:** remaining ready to degrade is appropriate only for useful available operations; do not report healthy success for incorrect business effects.
     - **Follow-up:** What happens if a payment call outlives the shutdown budget?
     - **Takeaway:** Lifecycle correctness must be tested, not inferred from YAML.
+
+### How does Spring Boot auto-configuration work?
+
+??? question "Reveal answer"
+    - **Conditional bean registration driven by the classpath: candidates are discovered, filtered by `@Conditional*`, and applied after user beans.**
+    - **Discovery:** `@EnableAutoConfiguration` (inside `@SpringBootApplication`) imports `AutoConfigurationImportSelector`, which reads `META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports` from every jar — the list of candidate auto-configuration classes.
+    - **Filtering:** each class is gated by conditions — `@ConditionalOnClass`/`@ConditionalOnMissingClass` (classpath), `@ConditionalOnMissingBean` (user hasn't defined one), `@ConditionalOnProperty`, `@ConditionalOnWebApplication`. Most candidates are evaluated but skipped.
+    - **Ordering:** `@AutoConfigureBefore/After` + `ConfigurationClassParser`; user-defined beans win because `@ConditionalOnMissingBean` backs off — **convention over configuration with an escape hatch**.
+    - **Example:** `DataSourceAutoConfiguration` creates a HikariCP pool only if `javax.sql.DataSource` is on the classpath, `spring.datasource.*` properties exist, and no `DataSource` bean is defined.
+    - **Failure:** an unexpected bean usually means a condition you didn't notice (a transitive dependency triggers `@ConditionalOnClass`); debug with `--debug` or `ConditionEvaluationReport` / actuator `conditions` endpoint.
+    - **Takeaway:** auto-configuration is classpath detection + conditional registration + user-bean back-off — nothing is magic, everything is overridable.

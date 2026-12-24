@@ -710,3 +710,24 @@ Merged from: §15 outbox growth + §14 retention concerns
     - **Trade-off:** partitioning simplifies retention but adds migration and operational complexity; a partial unpublished index reduces search scope, not total table growth.
     - **Follow-up:** How do long-lived leases and delayed retries interact with retention?
     - **Takeaway:** Age is not proof that an event is disposable.
+
+### How would you implement Change Data Capture (CDC)?
+
+??? question "Reveal answer"
+    - **Read the database's write-ahead log and turn committed changes into events — Debezium + Kafka Connect is the standard stack.**
+    - **Mechanism:** Debezium attaches to PostgreSQL's logical replication slot (or MySQL binlog) and emits an event per committed row change — insert/update/delete with before/after images — to Kafka topics. No polling queries, no app code changes.
+    - **vs outbox:** CDC captures *every* committed change including ones the app didn't intend to publish; outbox publishes only declared events with explicit contracts. Common hybrid: outbox table + CDC relay.
+    - **Consumers:** receive at-least-once events → deduplicate; snapshot mode backfills existing rows, then streams deltas; schema registry keeps event contracts.
+    - **Failure:** replication slot backlog when Kafka/connect is down (WAL grows, disk pressure); deletes/tombstones, schema drift, and event ordering per key need handling.
+    - **Use cases:** feeding search indexes, read models, cache invalidation, audit, data pipelines.
+    - **Takeaway:** CDC converts the WAL into an event stream — reliable, zero app-code coupling, but operationally you now own a replication pipeline.
+
+### How do you design an idempotent API?
+
+??? question "Reveal answer"
+    - **Give the client a stable idempotency key and make re-executing it return the first result instead of a second effect.**
+    - **Mechanism:** client sends `Idempotency-Key: <uuid>` per logical operation; server stores `key → (response, status)`; on retry with the same key, return the stored response without re-executing.
+    - **Storage options:** unique constraint on the key (insert-first pattern — second concurrent request conflicts → return stored or 409); Redis key with TTL for short windows; DB table for durable dedup.
+    - **Natural keys:** better than client-generated where possible — `orderId`, `paymentIntentId` — a unique constraint gives correctness even if the client forgets the key.
+    - **Edge cases:** same key + different payload = reject (409), don't execute; concurrent same-key requests need atomic claim (`INSERT ... ON CONFLICT` or row lock); define key scope (per account/endpoint) and TTL.
+    - **Takeaway:** idempotency = deduplication of effects via a key — the retry becomes a lookup, so at-least-once delivery becomes effectively-once behavior.

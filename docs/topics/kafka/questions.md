@@ -719,3 +719,23 @@ Merged from: §15 partition sizing + §18.8
     - **Trade-off:** too few partitions constrain growth; too many impose recovery and management cost.
     - **Follow-up:** How would a blue/green projection avoid rewinding the live group?
     - **Takeaway:** Partition and offset management are correctness-sensitive operations.
+
+### What are Kafka's delivery semantics?
+
+??? question "Reveal answer"
+    - **At-most-once, at-least-once, and effectively-once are *commit/checkpoint choices* — Kafka itself stores durably; the semantics come from when you commit offsets vs apply effects.**
+    - **At-most-once:** commit the offset *before* processing → crash = lost message. Producer side: `acks=0`/`acks=1`, retries off.
+    - **At-least-once (default practical choice):** process first, commit offset *after* → crash = redelivery → **consumers must be idempotent** (dedup by key, upserts, inbox table).
+    - **Exactly-once (EOS):** producer idempotence (`enable.idempotence=true`) dedupes retries per partition; **transactions** (`isolation.level=read_committed`, `transactional.id`) make "consume → produce → commit offsets" atomic within Kafka.
+    - **The honest caveat:** EOS covers Kafka↔Kafka flows. When the consumer writes to **PostgreSQL**, the offset and the DB write can't share a transaction → you're back to at-least-once + idempotent consumer (or store offsets in the same DB transaction).
+    - **Takeaway:** "exactly-once" is scoped to Kafka state; end-to-end exactly-once is really *at-least-once delivery + idempotent processing*.
+
+### What happens when a consumer crashes before committing its offset?
+
+??? question "Reveal answer"
+    - **On rebalance, another group member re-reads from the last committed offset — everything processed-but-uncommitted is reprocessed.**
+    - **Mechanism:** the coordinator detects the dead member (session timeout / missed heartbeat) → partitions reassigned → the new owner resumes at the last committed offset for that partition.
+    - **Consequence:** any side effects between last commit and crash happen twice — hence **idempotent consumers** are mandatory, not optional.
+    - **Auto-commit trap:** `enable.auto.commit=true` commits on a timer, not on processing completion — you can commit *before* handling (loss) or long after (big replay). Manual `commitSync`/`commitAsync` after the effect is applied is the control point.
+    - **Ordering within the fix:** apply the DB write → then commit the offset. Reversed order = at-most-once.
+    - **Takeaway:** "crash before commit" = guaranteed redelivery in at-least-once mode — the design question is never *if* duplicates happen, but whether your consumer tolerates them.

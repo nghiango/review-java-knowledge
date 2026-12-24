@@ -609,6 +609,97 @@ versions of these questions, with runnable example classes, live in the sections
     - **Takeaway:** Name the operation, consistency model, and failure assumptions.
 
 
+### When would you choose a modular monolith over microservices?
+
+??? question "Reveal answer"
+    - **Default to a modular monolith; split when independent scaling, deployment, or team ownership truly requires it — not for "clean architecture".**
+    - **Modular monolith wins when:** small team, early product (boundaries still moving), same release cadence, one data store suffices — you get refactorable boundaries without paying distributed-systems tax (network failures, eventual consistency, distributed tracing, per-service ops).
+    - **Microservices win when:** parts scale 10× differently (search vs checkout), teams must ship independently, fault isolation is required, or parts need different stacks/lifecycles.
+    - **Key insight:** module boundaries matter more than deployment units — a badly-bounded monolith becomes a badly-bounded microservice mess (distributed monolith: coupled deploys *and* network latency).
+    - **Migration path:** enforce modules (Spring Modulith, package rules, no cross-module DB tables) — extracting a service later is then a boundary change, not an excavation.
+    - **Takeaway:** microservices solve organizational and scaling problems, not code-quality ones — pay the distribution cost only when the benefit is concrete.
+
+### How do you define service boundaries?
+
+??? question "Reveal answer"
+    - **Around business capabilities and data ownership — a service owns its data and its invariants, and is the only writer of them.**
+    - **Method:** map domain events and aggregates (event storming, DDD bounded contexts); a boundary is where consistency can become eventual without breaking the business.
+    - **Tests for a good boundary:** the service can be deployed alone, owns its tables (other services go through its API/events), and a single team can own it.
+    - **Anti-patterns:** per-table services (CRUD slicing → every use case orchestrates 5 services), shared database (schema coupling in disguise), boundaries drawn by technical layer ("the validation service").
+    - **Failure:** a boundary that requires synchronous calls for every operation isn't a boundary — it's a distributed monolith.
+    - **Takeaway:** boundaries follow transactional consistency needs: what must be consistent atomically stays together; what tolerates eventual consistency can split.
+
+### How do you maintain data consistency across services?
+
+Also relevant: [Distributed Data Patterns](../distributed-data-patterns/index.md)
+
+??? question "Reveal answer"
+    - **Accept eventual consistency across boundaries: local ACID per service + durable event delivery + compensations.**
+    - **The dual-write problem:** writing to DB *and* publishing an event can't be atomic — solve with the **transactional outbox** (event row committed with state; relay publishes) or **CDC** on the write-ahead log.
+    - **Sagas:** multi-step flows become local transactions + compensating actions; choose orchestration for complex flows, choreography for simple chains.
+    - **Idempotency everywhere:** delivery is at-least-once — consumers deduplicate (inbox table, idempotency keys) and produce deterministic effects.
+    - **Consistency needs drive design:** if two writes *must* be atomic, they belong in the same service/database — the boundary was drawn wrong otherwise.
+    - **Takeaway:** there is no distributed rollback — there's local transactions, reliable event propagation, and business-level compensation.
+
+### How do you prevent cascading failures between services?
+
+Also relevant: [Resilience](../resilience/index.md)
+
+??? question "Reveal answer"
+    - **Bound every dependency: timeouts, bounded retries, circuit breakers, bulkheads — and make non-critical paths degrade instead of block.**
+    - **Timeout everything:** every external call has an explicit deadline; propagate a deadline budget end-to-end (a 30s default timeout × 3 hops is not a budget).
+    - **Contain blast radius:** bulkheads (per-dependency thread/connection pools) so one slow dependency can't consume all capacity; circuit breakers stop hammering a sick dependency; load shedding when saturated.
+    - **Decouple where possible:** async/messaging for non-critical work — the dependency's downtime becomes a lag problem, not an outage.
+    - **Retry discipline:** retry only transient, idempotent failures, capped with backoff+jitter; retry storms are a cascading failure *you* generate.
+    - **Failure shape:** a slow dependency exhausts your threads → your callers exhaust theirs → fleet-wide stall from one sick node.
+    - **Takeaway:** in a chain of synchronous calls, availability multiplies — either bound the chain or break it.
+
+### How do you prevent retry storms?
+
+Also relevant: [Resilience](../resilience/index.md)
+
+??? question "Reveal answer"
+    - **Cap total retry amplification: retry at one layer only, with bounded backoff, jitter, and a global retry budget.**
+    - **Amplification:** retries at client + gateway + service + DB driver multiply — 3 retries at 3 layers = up to 27 attempts per request.
+    - **Backoff + jitter:** exponential backoff spreads load; jitter desynchronizes clients that all failed together (thundering herd after a blip).
+    - **Budget/circuit:** a retry budget (e.g. ≤10% extra requests) or circuit breaker stops retries when the dependency is down — failing fast *is* the recovery.
+    - **Idempotency:** only retry idempotent operations or attach idempotency keys — a retried non-idempotent POST is a duplicate, not a retry.
+    - **Deadline propagation:** don't retry when the caller's deadline already expired — you're retrying work nobody waits for.
+    - **Takeaway:** retries convert transient failure into load; bound the amplification or your recovery mechanism becomes the outage.
+
+### How do you maintain backward compatibility between independently deployed services?
+
+??? question "Reveal answer"
+    - **Contracts version asymmetrically: producers must not break consumers they can't see — additive changes, tolerant readers, expand-contract for breaking changes.**
+    - **Additive-only rule:** new optional fields are safe; removing/renaming/renarrowing a field is breaking. Tolerant readers ignore unknown fields (JSON, protobuf).
+    - **Schema management:** a schema registry + compatibility policy (backward/forward) for Kafka; consumer-driven contract tests (Pact) for REST.
+    - **Breaking changes need expand-contract:** add new field/endpoint → deploy consumers → remove old — never deploy a removal while old consumers exist.
+    - **API versioning:** /v2 endpoints or content negotiation as the last resort; parallel-running old versions is itself a cost.
+    - **Takeaway:** deploy order and schema evolution replace the monolith's compile-time safety — you re-create it with contracts and discipline.
+
+### How do you implement distributed tracing?
+
+Also relevant: [Observability](../observability/index.md)
+
+??? question "Reveal answer"
+    - **Propagate a trace context through every hop and emit spans; assemble in a backend (Tempo/Jaeger) from a shared trace ID.**
+    - **Standards:** OpenTelemetry SDK/agent auto-instruments HTTP, JDBC, Kafka; W3C `traceparent` header carries trace/span IDs; Micrometer Tracing bridges Spring's Observation API.
+    - **The hard part is propagation:** context is `ThreadLocal`-based — async hops, `@Async`, message consumers, and thread pools drop it unless instrumented (OTel agent, or manual context propagation for custom executors).
+    - **Sampling:** head-based sampling (e.g. 10%) controls volume; tail-based keeps interesting traces (errors, slow) but costs buffering.
+    - **Baggage:** small key-values (tenant, order-id) ride the trace for cross-service correlation — mind size and PII.
+    - **Takeaway:** tracing is 20% instrumentation, 80% context propagation discipline — a broken hop makes the whole trace useless.
+
+### What is eventual consistency, and when is it unacceptable?
+
+??? question "Reveal answer"
+    - **Replicas/readers converge *given enough time*, but intermediate states are observable — unacceptable where stale reads break money, safety, or user trust.**
+    - **Where it's fine:** search indexes, analytics, recommendations, inventory display — lag is a UX detail.
+    - **Where it's not:** payment authorization, stock reservation at checkout (oversell), authZ revocation — these need linearizability (single-writer, consensus, or synchronous paths).
+    - **Middle ground — session guarantees:** read-your-writes for the acting user (route their reads to the writer, or carry a version token), bounded staleness elsewhere.
+    - **Design consequence:** eventual consistency must be *modeled* — pending states in APIs and UI ("order confirming"), not silently wrong reads.
+    - **Takeaway:** eventual consistency is a business decision with a consistency budget per use case — not a database setting.
+
+
 ## Related
 
 - [Concepts](concepts.md)

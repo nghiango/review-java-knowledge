@@ -1083,3 +1083,35 @@ versions of these questions, with runnable example classes, live in the sections
     - **Trade-off:** roll-forward may be safer than rollback for irreversible changes. Progressive delivery reduces blast radius but needs correct SLI gates and no-data handling.
     - **Follow-up:** Which checks automatically stop a canary before full promotion?
     - **Takeaway:** Every release needs a compatibility-aware recovery path.
+
+### How do rolling, blue-green, and canary deployments compare?
+
+??? question "Reveal answer"
+    - **Same goal — no user-visible downtime — different blast radius and infra cost.**
+    - **Rolling:** replace pods in batches (k8s default); cheapest, but old+new versions serve traffic simultaneously → requires backward/forward compatibility; bad pods surface gradually but so do bad deploys.
+    - **Blue-green:** two full environments; switch traffic at the LB — instant cutover and instant rollback (switch back), but 2× infra and the switch is all-or-nothing.
+    - **Canary:** route a % of traffic to the new version, watch SLIs (error rate, latency), auto-promote or abort; smallest blast radius, needs metric gates + traffic splitting (service mesh/Ingress weights).
+    - **Hidden constraint — the database:** all strategies assume old and new code can run against the same schema — schema changes must be expand-contract (additive first, cleanup later), which is what actually determines deploy safety.
+    - **Takeaway:** pick by blast radius and rollback speed — canary for risky user-facing changes, blue-green for fast cutovers, rolling when compat is guaranteed.
+
+### How do you manage secrets and sensitive configuration?
+
+??? question "Reveal answer"
+    - **Secrets live in a secrets manager, never in code or plain env files; config is layered, rotated, and auditable.**
+    - **Storage:** AWS Secrets Manager / Vault / k8s Secrets (with encryption at rest + RBAC); apps fetch at startup or via SDK — no secrets in `application.yml`, git, or CI logs.
+    - **Rotation:** scheduled rotation with dual-credential overlap (old+new valid during rollout); the app re-reads on expiry — design clients to reload.
+    - **Separation:** non-secret config → env vars/`application-{profile}.yml`; secret → injected reference (`spring.datasource.password=${DB_PASSWORD}` resolved at runtime).
+    - **Failure:** secrets in git history (rotate immediately — deletion doesn't un-leak), logging config on startup, shared "one password" across environments.
+    - **Takeaway:** secret = managed store + rotation + no log/git presence; configuration = explicit layering — never let the two merge into a properties file.
+
+### How do you roll back a deployment that includes database schema changes?
+
+Also relevant: [Database SQL](../database-sql/index.md)
+
+??? question "Reveal answer"
+    - **You usually can't "roll back" a schema — you roll forward: every migration must be safe for both old and new code (expand-contract).**
+    - **Expand-contract:** phase 1 — add new column/table (nullable or defaulted), code writes to both; phase 2 — backfill + read from new; phase 3 — drop old *in a later release*. Every intermediate state is deployable and reversible.
+    - **What makes a migration un-rollbackable:** `DROP COLUMN`, `RENAME`, type narrowing — once deployed and data written, binary rollback breaks old code. So: never ship those with the dependent code change.
+    - **Rollback decision tree:** additive migration + bad code → roll back code (migration harmless); destructive migration shipped → restore from backup / forward-fix, don't pretend rollback exists.
+    - **Operational rules:** migrations run before app rollout (not during), in their own step; keep them small and fast (table rewrites on big tables = lock risk → use `pg_repack`/chunked backfill).
+    - **Takeaway:** schema changes are a multi-release compatibility project — the rollback plan is designed into the migration, not improvised at 2 a.m.

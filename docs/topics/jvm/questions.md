@@ -1012,6 +1012,37 @@ Merged from: §3 CPU diagnosis + §19.4
     - **Follow-up:** Why can a microbenchmark optimize away the work being measured?
     - **Takeaway:** Readiness, warm-up, and steady-state performance are different contracts.
 
+### What are heap, stack, and metaspace, and how does each fail?
+
+??? question "Reveal answer"
+    - **Heap holds objects, each thread's stack holds call frames, metaspace holds class metadata — each has a distinct OOM.**
+    - **Heap:** all object instances; managed by GC; sized by `-Xms`/`-Xmx`; fails with `OutOfMemoryError: Java heap space` (leak or undersized heap).
+    - **Stack:** one per thread — frames with locals, operand refs, return addresses; a *reference* lives on the stack, the *object* on the heap. Fails with `StackOverflowError` (deep/unbounded recursion) or `OutOfMemoryError: unable to create native thread`.
+    - **Metaspace:** class metadata (names, methods, constant pools) in native memory, bounded by `MaxMetaspaceSize`; grows with classloading — fails on classloader leaks (hot redeploys, dynamic proxies, script engines).
+    - **Failure:** assuming `-Xmx` caps JVM memory — metaspace, thread stacks, direct buffers, JIT code cache, and GC internals all sit **outside** the heap, which is why RSS exceeds `-Xmx`.
+    - **Takeaway:** pick the region before picking the flag — heap tuning cannot fix a metaspace or thread-stack leak.
+
+### How does garbage collection actually work?
+
+??? question "Reveal answer"
+    - **GC reclaims objects unreachable from GC roots, mostly using the generational hypothesis.**
+    - **Roots:** live references — thread stack locals, statics, JNI handles, active threads. Reachability, not reference counting, defines garbage (handles cycles).
+    - **Generations:** most objects die young → **young gen** (eden + survivors) collected cheaply and often (minor GC); survivors age into **old gen**, collected rarely and expensively (major/full GC).
+    - **Mechanics:** tracing collectors mark live objects, then sweep/compact; copying collectors move survivors between regions. Pauses exist (stop-the-world at safepoints) — modern collectors do most work concurrently.
+    - **Failure:** allocation rate, not heap size alone, drives GC frequency; a single oversized live set or premature promotion turns minor GCs into full GCs.
+    - **Takeaway:** GC cost ≈ live-object graph traversal + allocation churn — reduce garbage and steady live set, don't just raise `-Xmx`.
+
+### How do you investigate an `OutOfMemoryError` in production?
+
+??? question "Reveal answer"
+    - **Read the OOM *type*, capture a heap dump, then find what retains memory — don't just restart.**
+    - **Step 1 — classify:** `Java heap space` (leak/undersized), `Metaspace` (classloader leak), `unable to create native thread` (thread leak/OS limits), `Direct buffer memory` (off-heap), `GC overhead limit exceeded` (heap nearly full, GC thrashing).
+    - **Step 2 — capture:** run with `-XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=...` *before* the incident; post-incident use `jmap -dump:live` or `jcmd GC.heap_dump`.
+    - **Step 3 — analyze:** open in MAT/VisualVM — dominator tree for the largest retainer, path-to-GC-roots for *why* it's held (classic: unbounded caches, `ThreadLocal` in pooled threads, listeners never removed, static maps).
+    - **Step 4 — correlate:** GC logs (`-Xlog:gc*`), container RSS vs heap (native leak if RSS ≫ heap+metaspace), recent deploys.
+    - **Failure:** restarting without a dump loses the evidence and the leak returns; raising `-Xmx` only delays it.
+    - **Takeaway:** the OOM message names the region; the heap dump's dominator tree names the culprit.
+
 
 ## Related
 

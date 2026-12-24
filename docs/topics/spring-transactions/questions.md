@@ -538,3 +538,60 @@ Merged from: §2 checked exceptions + §18.2
     - **Trade-off:** synchronous listeners add response latency; async listeners require bounded execution and context propagation. Neither is inherently recoverable after a crash.
     - **Follow-up:** How do you prevent a failed listener from making the client retry an already-committed order?
     - **Takeaway:** Correct timing is not durable delivery.
+
+### What do transaction isolation levels trade off, and which does PostgreSQL actually enforce?
+
+Also relevant: [Database SQL](../database-sql/index.md)
+
+??? question "Reveal answer"
+    - **Higher isolation prevents more anomalies at the cost of more locking/contention — and PostgreSQL's levels are stricter than the SQL standard names suggest.**
+    - **READ UNCOMMITTED:** dirty reads allowed in theory; PostgreSQL treats it as READ COMMITTED.
+    - **READ COMMITTED (PG default):** each *statement* sees a snapshot of committed data — prevents dirty reads; allows non-repeatable reads and phantoms, plus write-skew under concurrent updates.
+    - **REPEATABLE READ:** one snapshot per transaction — prevents non-repeatable reads; in PostgreSQL (MVCC/Snapshot Isolation) also prevents phantoms, but permits **serialization anomalies** (write skew) → may throw `could not serialize` errors you must retry.
+    - **SERIALIZABLE:** correctness as if transactions ran one at a time; PG implements it via SSI — safest, but transactions must be retried on serialization failures and throughput drops under contention.
+    - **Trade-off:** isolation is a spectrum of correctness vs concurrency — pick per use case (e.g. SERIALIZABLE only for funds movement), and always code retry-on-serialization-failure above READ COMMITTED.
+    - **Takeaway:** in Spring, `isolation` on `@Transactional` maps to `Connection` isolation — know your database's real semantics, not the ANSI names.
+
+### What happens when you combine `@Async` with `@Transactional`?
+
+??? question "Reveal answer"
+    - **The transaction belongs to the calling thread — the async method runs on another thread and either needs its own transaction or runs with none.**
+    - **Mechanism:** `TransactionSynchronizationManager` binds the `Connection` in a `ThreadLocal`. `@Async` dispatches the method to a pool thread; the caller's transaction does **not** propagate.
+    - **Two proxies:** both annotations create proxies — the `@Async` proxy submits to the executor, the `@Transactional` proxy (on the async method itself, if annotated) starts a *new* transaction on the worker thread.
+    - **Failure:** expecting the async work to roll back with the caller's transaction; committing async work then having the caller's outer transaction roll back → inconsistent state. Exceptions in the async method never reach the caller's transaction.
+    - **Fix:** make the async method its own `@Transactional` boundary; return `CompletableFuture` and handle failure explicitly; never rely on shared-session state (OSIV, L1 cache) across the boundary.
+    - **Takeaway:** `@Async` + `@Transactional` on the *same* method = new thread, new transaction — on different methods it's just a silently missing transaction.
+
+### What are the risks of calling an external API inside a database transaction?
+
+Also relevant: [Resilience](../resilience/index.md)
+
+??? question "Reveal answer"
+    - **You hold a pooled connection and DB locks for the duration of an unpredictable network call — the classic pool-exhaustion pattern.**
+    - **Mechanism:** the `Connection` from HikariCP is checked out for the whole `@Transactional` method; a 5-second HTTP call holds it 5 seconds. Row locks taken before the call are held equally long.
+    - **Failure:** under load, a slow dependency converts latency into **pool exhaustion** → unrelated requests time out (`connection is not available`) → cascading outage. Timeouts: the HTTP client may have no timeout at all (defaults are often infinite).
+    - **Worse:** if the remote call *succeeds* but the transaction then rolls back, you have an irreversible side effect (payment sent, order rolled back) with no compensating action.
+    - **Fix:** move external calls **outside** the transaction (fetch data → call API → short tx to persist), use `@TransactionalEventListener(phase = AFTER_COMMIT)` or an outbox for post-commit effects, always set explicit timeouts.
+    - **Takeaway:** transaction time = lock time + connection time; keep it milliseconds, never network-roundtrip time.
+
+### What happens when you combine `@Retryable` with `@Transactional`?
+
+??? question "Reveal answer"
+    - **Proxy order decides semantics: retry around the transaction re-executes the whole method per attempt; retry inside it replays business logic on a rolled-back session.**
+    - **Correct order:** `@Retryable` on the *outer* caller, `@Transactional` on the inner method → each attempt gets a fresh transaction — correct for transient failures (deadlock victim, serialization failure, optimistic lock).
+    - **Wrong order:** `@Retryable` on the same method as `@Transactional` with the retry proxy *inside* → retries run after rollback on a broken session; the first attempt's `EntityManager`/connection is gone.
+    - **Failure:** retrying non-idempotent operations duplicates side effects; retrying permanent failures (validation errors, `DataIntegrityViolation` from a real constraint) wastes attempts; backoff absent → retry storms.
+    - **Fix:** order proxies deliberately (retry outermost), restrict `retryFor` to transient exceptions, use capped backoff + jitter, and ensure the operation is idempotent or deduplicated.
+    - **Takeaway:** `@Retryable` must wrap the *transaction boundary*, not sit inside it.
+
+### How do you maintain transaction semantics across multiple services?
+
+Also relevant: [Distributed Data Patterns](../distributed-data-patterns/index.md)
+
+??? question "Reveal answer"
+    - **You can't — there is no shared ACID transaction across services; you use sagas and the outbox pattern for eventual consistency.**
+    - **Why not 2PC/XA:** requires all participants to hold locks and a coordinator; unavailable, slow, and largely unsupported by REST/messaging — avoided in microservices.
+    - **Saga:** split the global transaction into local transactions + compensating actions (e.g. reserve stock → charge payment → on failure, refund + release). Orchestration (central coordinator) for complex flows; choreography (events) for simple ones.
+    - **Outbox:** persist the state change *and* the event in one local transaction; a relay publishes to the broker — eliminates the dual-write problem (DB committed but message lost, or vice versa).
+    - **Consequence:** intermediate states are visible (order "PENDING_PAYMENT") — design for them; compensate, don't rollback.
+    - **Takeaway:** cross-service consistency is a workflow design problem, not a transaction property — local ACID + durable events + compensations.

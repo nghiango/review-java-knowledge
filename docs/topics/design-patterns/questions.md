@@ -383,6 +383,58 @@ Comprehensive, battle-tested interview questions exploring creational, structura
         --8<-- "modules/29-design-patterns/src/examples/java/lab/designpatterns/questions/Q30IncidentDoubleCheckedLockingHalfInitializedExample.java"
 <!-- --8<-- [end:scenarios] -->
 
+## Practice Q&A
+
+Quick-recall questions. Answers are collapsed; think before revealing.
+
+### What is SOLID, and what do real violations look like?
+
+??? question "Reveal answer"
+    - **Five maintainability heuristics — each violation is concrete: a class doing two jobs, a hierarchy that lies, an interface that leaks.**
+    - **S — Single Responsibility:** one reason to change. Violation: `OrderService` that validates, persists, prices, and emails — every unrelated change risks the whole class.
+    - **O — Open/Closed:** extend without editing. Violation: a `switch` on `PaymentType` in `process()` — every new payment method edits tested code (fix: strategy per type).
+    - **L — Liskov Substitution:** subclasses honor the contract. Violation: `Square extends Rectangle` where `setWidth` mutates height too — callers break on substitution.
+    - **I — Interface Segregation:** no fat interfaces. Violation: `Worker` with `eat()`/`work()` forced on `RobotWorker` → implement what you can't do.
+    - **D — Dependency Inversion:** depend on abstractions. Violation: `new SmtpClient()` inside business logic → untestable, unswappable (fix: inject `MailSender`).
+    - **Interview tip:** name each principle + one violation + the pattern that fixes it — abstract recitation is a red flag.
+
+### Which design patterns have you actually applied in production?
+
+??? question "Reveal answer"
+    - **Answer with problem → pattern → why it paid off — have 3–4 concrete stories, not a catalog.**
+    - **Strong examples to prepare:**
+      - **Strategy:** interchangeable algorithms behind an interface — pricing rules, payment providers, notification channels; fits Spring injection naturally.
+      - **Template Method / Decorator:** invariant steps with hook methods; composable cross-cutting behavior (auth, caching, metrics around a handler).
+      - **Factory/Builder:** complex construction — report generation, protocol-specific clients, test data builders.
+      - **Observer/Events:** Spring `ApplicationEvent`/`@TransactionalEventListener` for decoupled side effects.
+      - **Adapter:** wrapping a third-party API behind your domain's interface — isolates vendor weirdness.
+    - **Trade-off honesty:** patterns add indirection — a factory for a 2-line object is ceremony, not design.
+    - **Takeaway:** interviewers test judgment ("why there"), not recognition — anchor every pattern to a decision you made.
+
+### How do Strategy, Factory, Template Method, Decorator, and Proxy differ?
+
+??? question "Reveal answer"
+    - **They differ in *what varies*: algorithm choice → Strategy; object construction → Factory; skeleton-with-hooks → Template Method; added behavior → Decorator; access control → Proxy.**
+    - **Strategy:** a family of interchangeable algorithms selected at runtime (`DiscountPolicy`); composition over inheritance; the client picks/parameterizes.
+    - **Factory:** decouples *what* is created from *how* it's used (`PaymentClientFactory.for(provider)`); hides constructor complexity and selection logic.
+    - **Template Method:** inheritance-based skeleton — parent fixes the sequence, subclasses fill hooks; rigid but zero wiring.
+    - **Decorator:** wraps same-interface objects to add behavior without touching the class (`BufferedInputStream`, `MeteredService`); stacking = composition.
+    - **Proxy:** stand-in controlling access — lazy loading (Hibernate), remote calls, transactions/caching (`@Transactional` proxies); looks identical, controls the path.
+    - **Overlap trap:** Decorator adds behavior, Proxy controls access — same wrapping shape, different intent.
+    - **Takeaway:** same mechanics (interface + delegation), different intent — name the intent, not the shape.
+
+### How would you refactor a service with 1,000 lines of business logic?
+
+??? question "Reveal answer"
+    - **Characterize first (tests), then split by responsibility — extract collaborators, break the method pipeline into named steps, kill the god class gradually.**
+    - **Step 0 — safety net:** characterization tests (golden-master/integration) before touching anything — you can't refactor what you can't verify.
+    - **Step 1 — read for seams:** distinct responsibilities hiding in one class (validation, pricing, persistence, notification); each is an extractable collaborator with its own interface.
+    - **Step 2 — extract:** pull cohesive chunks into small classes (`PriceCalculator`, `OrderValidator`); keep the god class as a thin orchestrator temporarily.
+    - **Step 3 — simplify the core:** replace switch-chains with strategy/registry; break the 200-line method into named private steps or a pipeline of stage objects.
+    - **Step 4 — remove what's dead:** duplicated branches, unused fields, stale flags — delete, don't preserve.
+    - **Constraints:** refactor under feature flags or branch-by-abstraction; small PRs, not a 5k-line rewrite.
+    - **Takeaway:** safe refactoring is characterization tests + incremental extraction — "rewrite it" is a project risk, not a refactor.
+
 ## Related
 
 - [Design patterns concepts](concepts.md)

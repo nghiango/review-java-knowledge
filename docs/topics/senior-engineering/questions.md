@@ -953,3 +953,274 @@ versions of these questions, with runnable example classes, live in the sections
     - **Trade-off:** not every incident merits a large process, but recurring low-severity failures can reveal systemic risk. Protect sensitive data in the report.
     - **Follow-up:** How do you know the action item actually reduced incident risk?
     - **Takeaway:** Blameless does not mean actionless.
+
+### What do you look for when reviewing a pull request?
+
+??? question "Reveal answer"
+    - **Correctness and boundaries first, readability second, style last — a review is defect prevention, not formatting patrol.**
+    - **Order of inspection:** does it do the right thing (spec, edge cases, error paths) → is it safe (thread-safety, transaction boundaries, null/empty, PII in logs) → is it maintainable (naming, duplication, right-sized methods) → tests (do they assert behavior, cover the failure path).
+    - **Senior signal:** check what's *not* in the diff — missing migration, missing metric/alert, missing rollback path, missing test for the bug being fixed.
+    - **How to give feedback:** distinguish blockers from nits (`[blocker]` vs `[nit]`); ask questions instead of issuing verdicts ("what happens if X is null?"); review the code, not the author.
+    - **Trade-off:** review latency vs depth — small PRs get real review; a 2000-line PR gets skimming, which is why PR size is itself a review comment.
+    - **Takeaway:** reviews protect the invariants tests can't — boundaries, failure modes, and the things the diff forgot.
+
+### How do you balance technical debt, code quality, and delivery deadlines?
+
+??? question "Reveal answer"
+    - **Treat debt as a budget, not a binary: pay interest deliberately on non-critical paths, never on invariants — and make the trade visible.**
+    - **Framework:** categorize the debt — deliberate+documented shortcut (fine), accidental mess (schedule), reckless debt on money/safety paths (never acceptable).
+    - **Cost framing:** translate debt into business terms — "this shortcut adds ~2 days to every future change in this module" beats "the code is ugly".
+    - **Practical rules:** boy-scout rule (leave it cleaner, small scope); a visible debt register with owners; ~10–20% capacity for debt is a negotiating position, not a law.
+    - **Red lines:** shortcuts on correctness, security, data integrity, or anything you can't retrofit (schema, public API contracts) — these aren't debt, they're defects.
+    - **Takeaway:** you don't "choose quality vs speed" — you choose which corners cost little to cut and say so out loud.
+
+### Walk me through the architecture of your most recent project.
+
+??? question "Reveal answer"
+    - **Structure: business context → one-sentence architecture → data flow → why the stack → the interesting trade-off.**
+    - **Frame in 60–90s:** "HeartLogic sends cardiac-device notifications to patients — Spring Boot service ingesting device events, PostgreSQL for state, scheduled jobs for delivery windows, AWS (SQS/SES/etc.) for channel delivery, third-party API for patient data."
+    - **Draw the flow:** event → validate/enrich → dedup → schedule → send → track status — say where each consistency guarantee lives.
+    - **Name the 2–3 decisions that mattered:** why scheduled-poll vs event-driven, why one service vs two, where idempotency lives.
+    - **End with the honest limitation** — it invites the follow-up you prepared.
+    - **Takeaway:** an architecture answer is a directed story with named trade-offs, not a component list.
+
+### What were your specific responsibilities on that project?
+
+??? question "Reveal answer"
+    - **Own verbs and scope: "I designed/owned/decided" — not "we built"; be precise about team vs personal contribution.**
+    - **Split the answer:** your components vs shared ones; the decisions that were yours vs the ones you executed.
+    - **Evidence of seniority:** cross-team touchpoints you handled (vendor API contract, ops runbook, oncall), the code review role, mentoring.
+    - **Takeaway:** interviewers probe for the diff between "worked on" and "owned" — make the ownership explicit.
+
+### Why did your team choose that technology stack?
+
+??? question "Reveal answer"
+    - **Answer with constraints, not fashion: team expertise, existing infra, delivery timeline, ecosystem fit.**
+    - **Show the alternatives considered:** "we picked PostgreSQL over DynamoDB because we needed relational integrity for X, and the ops team already ran RDS."
+    - **Honest caveat:** some choices were inherited — say which you'd revisit, and what evidence would change your mind.
+    - **Takeaway:** "because we evaluated options under constraints" is the senior answer; "it's modern" is not.
+
+### What was the most technically challenging problem you solved there?
+
+??? question "Reveal answer"
+    - **One deep story beats five shallow ones: symptom → investigation → root cause → fix → what you learned.**
+    - **Pick something with a mechanism:** a race in the scheduling layer, a dedup bug across retries, a latency cliff at a data threshold — something where the *why* is interesting.
+    - **Structure:** the constraint that made it hard, the hypothesis you disproved, the evidence that cracked it.
+    - **Takeaway:** the interviewer is evaluating your debugging method and depth — the problem matters less than the reasoning.
+
+### Which architectural decisions did you personally make?
+
+??? question "Reveal answer"
+    - **Name 2–3 decisions with the rejected alternative and the forcing constraint — that's what makes it *your* decision.**
+    - **Format:** "I chose A over B because C; the cost we accepted was D."
+    - **Good candidates:** sync vs async delivery, dedup location (DB constraint vs app), scheduling model, schema shape for status tracking.
+    - **Takeaway:** a decision without a rejected alternative is a description, not a decision.
+
+### How did you ensure data consistency in that project?
+
+??? question "Reveal answer"
+    - **Identify each consistency boundary and the mechanism at it: DB constraints for local invariants, idempotency for retries, dedupe + status tracking for delivery.**
+    - **Concrete answers:** unique constraint as the last line, status transitions as guarded updates, at-least-once delivery + idempotent send = effectively-once.
+    - **Be honest about the weak spot:** where eventual consistency existed and how it was bounded (reconciliation job, alert on drift).
+    - **Takeaway:** consistency is per-boundary mechanisms, not a property you "have".
+
+### How did you handle third-party service failures?
+
+??? question "Reveal answer"
+    - **Timeouts, bounded retries with backoff+jitter, queued persistence of intent, and a defined degraded mode.**
+    - **The key detail:** persist the *intent* before calling the provider (outbox/pending record) so a crash mid-call doesn't lose the obligation — retry from the durable record, not from the request.
+    - **Reconciliation:** poll status for unknown outcomes; alert on the dead-letter/backlog, not on every failure.
+    - **Takeaway:** third-party failure design = durable intent + bounded retries + unknown-outcome recovery.
+
+### How did you prevent duplicate notifications?
+
+??? question "Reveal answer"
+    - **Dedup at multiple layers, because no single layer is airtight: idempotency key at the API, unique constraint at the DB, provider dedupe at send.**
+    - **Mechanism:** `(userId, notificationType, dedupeKey)` unique constraint makes the write itself idempotent; retries return the existing record.
+    - **Provider side:** provider-supplied dedupe/collapse keys; at-least-once queues mean the send path itself must be idempotent.
+    - **Takeaway:** "exactly once" is a lie — the answer is *at-least-once + deduplication at every effect boundary*.
+
+### How did you handle concurrent processing?
+
+??? question "Reveal answer"
+    - **Partition the work and make claiming atomic: per-key serialization or SKIP LOCKED-style claiming, plus idempotent handlers.**
+    - **Mechanism:** workers claim records via `FOR UPDATE SKIP LOCKED` or keyed partition assignment; per-entity ordering via the claim, not a global lock.
+    - **Why not synchronized:** instances run on many pods — concurrency control has to live in the data (constraints, conditional updates), not in one JVM.
+    - **Takeaway:** distributed concurrency = atomic claiming + conditional writes + idempotent effects.
+
+### How did you protect sensitive patient data?
+
+??? question "Reveal answer"
+    - **Minimize, encrypt, scope, audit — and be able to say what data never leaves the DB.**
+    - **Concretely:** TLS in transit, encryption at rest, least-privilege DB roles, no PII in logs/traces (mask at the logging boundary), scoped API access, retention policy, audit trail on reads where required (HIPAA-style).
+    - **The senior detail:** what you *didn't* log — exception messages and payloads are the leak path nobody reviews.
+    - **Takeaway:** data protection is a data-flow decision made at design time — logs and caches are where it usually fails.
+
+### How did you monitor and troubleshoot the application?
+
+??? question "Reveal answer"
+    - **Metrics for the what, logs for the why, traces for the where — plus the alert that actually fired.**
+    - **Concrete stack story:** Micrometer/Prometheus metrics (send success rate, queue depth, provider error rate, p95 latency), structured logs with correlation IDs, dashboards + a small set of actionable alerts.
+    - **Troubleshooting example:** one real incident — the metric that moved, the log that explained it, the fix that followed.
+    - **Takeaway:** name the specific signals you watched and one incident they caught — generic "we used Datadog" doesn't answer the question.
+
+### What were the scalability limitations of your architecture?
+
+??? question "Reveal answer"
+    - **Honest answer = one known bottleneck + the trigger point + what you'd do at 10×.**
+    - **Typical answers:** single-scheduler polling (works until job volume forces partitioning), DB as coordination mechanism (fine until lock contention), synchronous provider calls (rate-limit ceiling).
+    - **Frame:** "the current limit is X; we'd hit it at roughly N× load; the fix is already designed (partition by key / queue-based leveling)".
+    - **Takeaway:** knowing your ceiling precisely signals seniority; claiming "it's fully scalable" signals the opposite.
+
+### What would you change if you redesigned the system today?
+
+??? question "Reveal answer"
+    - **Pick one real regret + explain what you'd do and what new cost it adds — trade-off awareness is the answer.**
+    - **Strong pattern:** "I'd move X from polling to event-driven — it would cut latency, but adds Kafka ops burden and replay complexity; worth it past Y volume."
+    - **Don't say "nothing" or "everything"** — one signals no reflection, the other no judgment.
+    - **Takeaway:** a redesign answer = regret + reason + the price of the alternative.
+
+### Tell me about a technical decision that turned out to be wrong.
+
+??? question "Reveal answer"
+    - **Real decision + why it seemed right + the evidence it was wrong + what you did — ownership, not self-flagellation.**
+    - **Structure:** the context that made it reasonable (deadline, partial info), the cost when it surfaced (not "it was obviously bad"), the correction and what you'd check earlier next time.
+    - **Example shape:** "we chose X for speed; at scale it cost Y; we migrated to Z over two sprints; now I validate assumption A first."
+    - **Takeaway:** they're testing honesty and learning loops — a wrong decision handled well is a senior answer.
+
+### How would your system behave at ten times the users?
+
+??? question "Reveal answer"
+    - **Walk the bottleneck chain: connection pool → DB → provider rate limit → worker throughput — name which one breaks first.**
+    - **Reason quantitatively:** 10× users → 10× enqueues; DB writes scale linearly (partition or queue-level), provider rate limits are the hard external wall, scheduler polls need partitioning.
+    - **Say what stays fine:** stateless API tier scales horizontally; what's shared (DB, provider quota, locks) doesn't.
+    - **Takeaway:** scale answers are bottleneck inventories ordered by break point, not "add more pods".
+
+### What measurable improvements did you contribute?
+
+??? question "Reveal answer"
+    - **Numbers or it didn't happen: latency %, error rate, delivery success %, cost, dev-time saved.**
+    - **Have 2–3 ready:** "cut duplicate notifications to ~0 by adding dedup keys", "reduced batch runtime from X to Y by batching writes", "alert coverage caught Z incidents before users".
+    - **If you lack metrics:** measurable = "tests caught regressions N times", "review cycle dropped", "on-call pages halved" — still quantified.
+    - **Takeaway:** impact claims need a before/after number — prepare them in advance.
+
+### How do you handle technical disagreements with another senior engineer?
+
+??? question "Reveal answer"
+    - **Reduce it to a falsifiable decision: agree on criteria, prototype if uncertain, and commit after the decision even if it isn't yours.**
+    - **Method:** state both options' trade-offs explicitly → pick the deciding criterion (latency target? team cost? risk?) → if still split, run a timeboxed spike or defer to whoever owns the consequence.
+    - **Escalation is legitimate:** "disagree and commit" then revisit with data — a recorded decision you can reverse beats an unrecorded stalemate.
+    - **Takeaway:** disagreement resolution = shared criteria + evidence + commit — seniority is shown by how you handle losing.
+
+### What would you do if a junior developer repeatedly missed deadlines?
+
+??? question "Reveal answer"
+    - **Diagnose before discipline: is it estimation, scope, skill, or process — each has a different fix.**
+    - **Steps:** private conversation to find the real cause → adjust (pairing, smaller tasks, earlier check-ins, better task breakdown) → set explicit expectations with a support plan → escalate only if the support plan fails.
+    - **The senior angle:** recurring misses are often a *team* signal — unclear requirements, no estimation practice, hidden blockers.
+    - **Takeaway:** treat it as a system-problem-first, person-problem-second — and document the support, not just the misses.
+
+### How do you mentor less experienced developers?
+
+??? question "Reveal answer"
+    - **Grow independence: guided questions over answers, review as teaching, and progressively bigger ownership.**
+    - **Mechanisms:** pair on hard parts, review PRs with "why" comments not fixes, let them own a small feature end-to-end with you as safety net, deliberate "let them struggle briefly" calibrated to stakes.
+    - **Measure:** they take bigger work unassisted over time; your review comments drop in volume.
+    - **Takeaway:** mentoring = structured delegation + calibrated struggle — not code-rewriting.
+
+### How do you make architectural decisions when requirements are unclear?
+
+??? question "Reveal answer"
+    - **Decide reversibly, bound the unknowns, and pay for flexibility only where requirements are genuinely unstable.**
+    - **Method:** list what's likely to change (scale? rules? integrations?) → isolate the volatile parts behind interfaces → choose the option cheapest to reverse → prototype the riskiest assumption first.
+    - **Heuristic:** reversible decisions get made fast with less data; irreversible ones (schema, public API, vendor lock-in) justify slowing down.
+    - **Takeaway:** under uncertainty, optimize for change-cost, not for the most-likely single future.
+
+### How do you convince stakeholders to prioritize technical debt?
+
+??? question "Reveal answer"
+    - **Translate to business impact + give them a choice, not a complaint.**
+    - **Frame:** "this debt adds ~X days to every change in this area; paying it down costs Y days once" — concrete numbers, tied to upcoming features they want.
+    - **Bundle, don't beg:** attach debt work to the feature it unblocks; a standing small capacity for debt beats periodic rescue projects.
+    - **Takeaway:** stakeholders fund outcomes — sell the velocity/risk improvement, not the architecture.
+
+### What would you do if business requirements conflicted with technical best practices?
+
+??? question "Reveal answer"
+    - **Deliver the business value with the risk made explicit and bounded — flag irreversible costs, negotiate on those.**
+    - **Distinguish:** reversible shortcut (acceptable with a tracked debt item + follow-up date) vs irreversible compromise (data integrity, security — escalate, don't silently comply).
+    - **Record the trade:** a one-line "we chose X because Y, revisit when Z" in the ticket makes the debt honest.
+    - **Takeaway:** your job is informed consent + bounded risk, not vetoing business needs — but some lines you name and escalate.
+
+### How do you estimate a technically complex feature?
+
+??? question "Reveal answer"
+    - **Decompose to known-size units, estimate ranges with assumptions, and flag the unknowns as risks — never one number.**
+    - **Method:** break into tasks ≤2–3 days → estimate each with a range → add explicit risk items (integration unknowns, data migration, unclear requirements) → buffer the uncertainty, not the total.
+    - **Communication:** give the estimate *with* the assumptions; re-estimate when assumptions change — an estimate is a model, not a promise.
+    - **Takeaway:** a senior estimate is decomposition + stated uncertainty — false precision is the junior move.
+
+### Tell me about a time you took ownership of a production issue.
+
+??? question "Reveal answer"
+    - **STAR with the ownership at the center: you detected, triaged, communicated, fixed, and followed through.**
+    - **Hit the senior beats:** you declared/escalated appropriately, communicated status to stakeholders during the incident, found root cause (not just mitigation), and drove the follow-up action items.
+    - **Detail that sells:** what *you* did vs the team, and the systemic fix that prevented recurrence.
+    - **Takeaway:** ownership = detection-to-postmortem arc, with your hand on every step.
+
+### How do you ensure code quality across a development team?
+
+??? question "Reveal answer"
+    - **Quality is enforced by systems, not vigilance: standards-as-code, review norms, and quality gates in CI.**
+    - **Mechanisms:** automated checks (Spotless/Error Prone/static analysis — the repo's own convention), PR review norms (blocker vs nit, review time SLA), Definition of Done (tests, docs, migration), shared examples of "good".
+    - **The culture part:** reviews framed as mentoring, not gatekeeping; quality debt made visible, not moralized.
+    - **Takeaway:** you don't watch every line — you build the system where quality is the default.
+
+### How do you use AI tools in development, and how do you validate their output?
+
+??? question "Reveal answer"
+    - **Use them for breadth and boilerplate; validate like a strong intern's PR — tests, review, and distrust of fluent output.**
+    - **Where it helps:** scaffolding, test generation, explaining unfamiliar code, boilerplate refactors, rubber-ducking.
+    - **Where it fails:** subtle concurrency/transaction bugs, made-up APIs, plausible-but-wrong business logic — output is fluent, not verified.
+    - **Validation:** compile + tests always; read every line; verify claims against docs/source; never paste secrets/prod data.
+    - **Takeaway:** AI output is a draft — same review rigor as any contributor's, plus skepticism about confident wrongness.
+
+### Why do you want to join Rakuten?
+
+??? question "Reveal answer"
+    - **Specific > flattering: connect what you do well to what they actually need.**
+    - **Structure:** what about the domain/scale/team appeals → what you bring that's relevant (e-commerce-scale backend, Java/Spring depth, reliability work) → what you want to grow into there.
+    - **Homework signal:** reference a real Rakuten engineering practice, tech blog post, or the team's actual product — shows interest, not a template.
+    - **Takeaway:** "I want the scale you have + I bring the reliability you've described needing" — concrete fit beats enthusiasm.
+
+### Why are you leaving your current company?
+
+??? question "Reveal answer"
+    - **Forward-looking and neutral: what you're moving toward, not what you're escaping.**
+    - **Good framing:** scope/growth ceiling, want e-commerce scale, want to deepen X — all true, none bitter.
+    - **Never:** complain about people, management, or pay in the answer — even if true, it reads as risk.
+    - **Takeaway:** "pulled toward" beats "pushed away" — one sentence about leaving, the rest about joining.
+
+### What do you expect from your Technical Lead?
+
+??? question "Reveal answer"
+    - **Show what you give, then what you want: context + autonomy + honest feedback.**
+    - **Reasonable asks:** clarity on priorities and why, room to own technical decisions, direct feedback, advocacy for the team's technical needs.
+    - **The flip side:** say what they'll get — proactive flagging, no-surprises delivery, mentoring the team alongside them.
+    - **Takeaway:** the question tests whether you're a load or a multiplier — answer as a partner, not a subordinate.
+
+### What are your career goals for the next three years?
+
+??? question "Reveal answer"
+    - **Direction + concrete skills, aligned with what the role offers — not a title grab.**
+    - **Frame:** deepen distributed-systems/reliability expertise → grow into broader ownership (tech lead scope) → specific capabilities to build (system design, mentoring, cross-team influence).
+    - **Alignment:** the growth you name should be something the role can provide — that's also your filter for them.
+    - **Takeaway:** a good answer is a growth vector they can sponsor, not a ladder you're climbing past them.
+
+### What differentiates you from other senior software engineers?
+
+??? question "Reveal answer"
+    - **One specific spike + evidence — depth in one area beats a list of adjectives.**
+    - **Structure:** the thing you're unusually good at (e.g., production debugging, reliability design, translating business↔technical) + a story with a measurable outcome.
+    - **Honest complement:** the thing you're still improving — shows self-awareness, not weakness.
+    - **Takeaway:** differentiation = spike + proof + self-awareness — "I'm a fast learner" is what everyone says.
