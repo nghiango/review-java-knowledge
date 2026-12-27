@@ -44,6 +44,9 @@ theme:
     - search.share
     - search.suggest
 
+hooks:
+  - scripts/search_boost.py
+
 plugins:
   - search
   - glightbox

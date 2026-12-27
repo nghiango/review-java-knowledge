@@ -4,6 +4,13 @@
 
 ## Documentation follow-up
 
+Concept pages now receive a default search boost of 2 through `scripts/search_boost.py`,
+registered as a MkDocs hook. This covers current and future `concepts.md` pages in topics and
+tracks while preserving explicit page-level overrides. Strict MkDocs build passed; generated
+search-index checks confirmed 1,595 boosted entries across 65 concept pages and no boost on
+7,905 other entries. Hook checks covered track pages, overrides, and existing search metadata.
+Java builds were not run for this search-only change. Existing informational docs notices remain.
+
 Added observability Q36 (Intermediate), a predict-the-log interaction showing missing MDC on a
 fresh worker, stale job IDs on a reused worker, and submit-time propagation with guaranteed
 cleanup. Its dedicated Logback example compiles on JDK 21 via
